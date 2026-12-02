@@ -3,15 +3,20 @@ id: 583bd319-d3a7-4d69-a5d2-402460d03f27
 title: "CU-MOD5-04: Actualizar Datos Personales"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-11-09"
 issue_type: use-case
 status: done
+assignee: camilo
 labels:
   - ai-generated
 relations:
   - type: parent
     id: 008c7c85-2835-4265-b266-065495eaf5e7
-integrity_hash: "sha256:a66635be334013b7f3a62ab3ecf5f1c9d6169cc0ba6099d171a16531369a71a2"
+start_date: "2026-11-07"
+end_date: "2026-11-09"
+duration: 2
+sprint_id: d2918cfa-e65f-46c1-93ba-2c6e4b191ceb
+integrity_hash: "sha256:a159313843312741caab4639067ff6059466c68de7a58c1378cdb294bbaa7c37"
 ---
 
 ## Actores

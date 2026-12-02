@@ -3,15 +3,20 @@ id: 52ea6f77-5dc4-47a8-bf2a-a15c8c79bcc7
 title: "CU-MOD5-01: Asignar Perfil a Usuarios"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-11-06"
 issue_type: use-case
 status: done
+assignee: camily
 labels:
   - ai-generated
 relations:
   - type: parent
     id: 008c7c85-2835-4265-b266-065495eaf5e7
-integrity_hash: "sha256:2d644e389bc9b64e04b275e22c2da662398197e829a2ffca2718fa1b063d5de0"
+start_date: "2026-11-04"
+end_date: "2026-11-06"
+duration: 2
+sprint_id: d2918cfa-e65f-46c1-93ba-2c6e4b191ceb
+integrity_hash: "sha256:adade9b406251612ad6a55f98680b54c8a678dbb31d828d6829c214890cab280"
 ---
 
 ## Actores

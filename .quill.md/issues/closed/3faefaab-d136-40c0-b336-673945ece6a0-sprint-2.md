@@ -3,16 +3,18 @@ id: 3faefaab-d136-40c0-b336-673945ece6a0
 title: Sprint 2
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-10-05"
 issue_type: sprint
 status: done
+assignee: camilo
 labels:
   - ai-generated
   - jira-synced
 start_date: "2026-09-28"
 end_date: "2026-10-05"
+duration: 7
 estimate: 10
-integrity_hash: "sha256:80abbc638656d7b98c014524fd701d29efdc13184dea1f2cac9eb92c8174b222"
+integrity_hash: "sha256:87b51829a52dc3530cd7c44646570d5ea6c52d570916fbd77e3aee68360637a1"
 ---
 
 ## Fechas y Metas

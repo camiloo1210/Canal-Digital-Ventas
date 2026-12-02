@@ -3,10 +3,10 @@ id: 3dceb6e9-d542-4069-b3d0-0a8de651f7bc
 title: EPIC-02 Exploración y Búsqueda de Productos
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-10-05"
 issue_type: epic
 status: done
-assignee: camily-solorzano
+assignee: camilo
 labels:
   - ai-generated
   - jira-synced
@@ -17,9 +17,10 @@ relations:
     id: 3faefaab-d136-40c0-b336-673945ece6a0
 start_date: "2026-09-28"
 end_date: "2026-10-05"
+duration: 7
 sprint_id: 3faefaab-d136-40c0-b336-673945ece6a0
 jira_key: CDV-31
-integrity_hash: "sha256:ceee3f76fb68d86aac756b8e159143b6f50ca259d38a8e0a9720228f17a5f6cb"
+integrity_hash: "sha256:d4b16b3f88876f8f968f1f2e85426e7de2a1feec07515952502692fac6ed104c"
 ---
 
 ## Description

@@ -3,10 +3,10 @@ id: 0815a777-53d4-4426-b843-8b81b666d0af
 title: EPIC-05 Integración y Notificaciones por WhatsApp
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-10-26"
 issue_type: epic
 status: done
-assignee: camily-solorzano
+assignee: camilo
 labels:
   - ai-generated
   - jira-synced
@@ -17,9 +17,10 @@ relations:
     id: 73ce796f-a7ee-413c-8518-b8dbf09f2ef4
 start_date: "2026-10-19"
 end_date: "2026-10-26"
+duration: 7
 sprint_id: 73ce796f-a7ee-413c-8518-b8dbf09f2ef4
 jira_key: CDV-34
-integrity_hash: "sha256:cdc3a74f2ea57e74c5177ffa10fd9c34fb2c576e170e17923d255fc164f0f9f8"
+integrity_hash: "sha256:d2c36bd3f499199c62aa9c68622c130c88ca986c4305228e9c12423aa6a9125d"
 ---
 
 ## Description

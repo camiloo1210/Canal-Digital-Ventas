@@ -3,15 +3,19 @@ id: a80dfdb8-a769-4a1a-8f93-ba7c29cd16a6
 title: "MOD-03: Módulo de Gestión de Pedidos y Pagos"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-10-19"
 issue_type: module
 status: done
+assignee: camilo
 labels:
   - ai-generated
 relations:
   - type: parent
     id: e651f3ed-4102-4e1b-9a94-9f5a179dd2b1
-integrity_hash: "sha256:9706c43b2d0a7db4206d76c8d7e85a7e3089089525f1246e64d2b66b86ddd0f3"
+start_date: "2026-10-05"
+end_date: "2026-10-19"
+duration: 14
+integrity_hash: "sha256:5262993d67494350db4d588a481c0c88baaf3132ba1c779bc8c6c3622990ebe3"
 ---
 
 ## Descripción del Módulo

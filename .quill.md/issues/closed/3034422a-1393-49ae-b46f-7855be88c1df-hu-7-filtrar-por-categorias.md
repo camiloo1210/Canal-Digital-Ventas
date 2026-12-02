@@ -3,9 +3,10 @@ id: 3034422a-1393-49ae-b46f-7855be88c1df
 title: "HU-7: Filtrar por Categorías"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-10-05"
 issue_type: user-story
 status: done
+assignee: camily
 labels:
   - ai-generated
   - jira-synced
@@ -16,13 +17,16 @@ relations:
     id: 3faefaab-d136-40c0-b336-673945ece6a0
   - type: relates_to
     id: dc57d213-f9b8-4e02-80bb-23d2c0b278ff
+start_date: "2026-10-03"
+end_date: "2026-10-05"
+duration: 2
 sprint_id: 3faefaab-d136-40c0-b336-673945ece6a0
 estimate: 2
 priority: Should
 story_points: "2"
 jira_key: CDV-7
 jira_priority: Medium
-integrity_hash: "sha256:74577128be8ed791116681001a3776e2712388342683e0c17bfe5c071fb5aa76"
+integrity_hash: "sha256:bedc8d6b62e966f1979591208f7e3a5acdb1c04fa9e331a4aef7d3f25ed7bcb5"
 ---
 
 ## User story

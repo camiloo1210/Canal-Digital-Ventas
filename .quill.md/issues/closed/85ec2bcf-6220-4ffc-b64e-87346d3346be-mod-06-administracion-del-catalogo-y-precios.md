@@ -3,15 +3,19 @@ id: 85ec2bcf-6220-4ffc-b64e-87346d3346be
 title: "MOD-06: Administración del Catálogo y Precios"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-10-21"
 issue_type: module
 status: done
+assignee: camilo
 labels:
   - ai-generated
 relations:
   - type: parent
     id: e651f3ed-4102-4e1b-9a94-9f5a179dd2b1
-integrity_hash: "sha256:a49d55db23291ed099cb4aa0159284c11beb223dd99ce673e7496553a2511a16"
+start_date: "2026-09-21"
+end_date: "2026-10-21"
+duration: 30
+integrity_hash: "sha256:842f36754e237b4e462a194fb11bddfa00d90cc1e7f414add8b04f549d55cd5a"
 ---
 
 ## Descripción del Módulo

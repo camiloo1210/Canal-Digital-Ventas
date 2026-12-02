@@ -3,18 +3,23 @@ id: 3402b937-36ec-4dd3-ac6f-36a903e542f6
 title: "CU-MOD6-02: Configurar Precios al Por Mayor"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-09-28"
 issue_type: use-case
 status: done
+assignee: camilo
 labels:
   - ai-generated
 relations:
   - type: parent
     id: 85ec2bcf-6220-4ffc-b64e-87346d3346be
+start_date: "2026-09-25"
+end_date: "2026-09-28"
+duration: 3
+sprint_id: e25c5218-a0d5-46bd-977a-b0cb37a47d25
 frecuencia: Alta
 importancia: Vital
 urgencia: Media
-integrity_hash: "sha256:6f96b6471d2a86a9fbd03e54a4f69f4fedbd8c15315640660adc2a75a49aff23"
+integrity_hash: "sha256:c631351dc1b9456fb29c392e14d3af9075ff2359fe0df7ceaf7c15c193c7b03f"
 ---
 
 ## Actores

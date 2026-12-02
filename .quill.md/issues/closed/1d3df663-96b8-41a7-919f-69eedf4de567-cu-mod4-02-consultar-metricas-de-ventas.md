@@ -3,15 +3,20 @@ id: 1d3df663-96b8-41a7-919f-69eedf4de567
 title: "CU-MOD4-02: Consultar Métricas de Ventas"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-11-14"
 issue_type: use-case
 status: done
+assignee: camilo
 labels:
   - ai-generated
 relations:
   - type: parent
     id: d8174760-fde6-41ca-9d33-30567f9a1ca6
-integrity_hash: "sha256:661c92c92119ef559395c4b75bec5d7af9775ed8600b039552d945a8d8b2b625"
+start_date: "2026-11-12"
+end_date: "2026-11-14"
+duration: 2
+sprint_id: b794c8e6-b73a-42e2-b8ae-115405dbd5ed
+integrity_hash: "sha256:3657621f17bb51c2d1138b5b51890dcdd5275fc8fbd85a72dfee001184452e96"
 ---
 
 ## Actores

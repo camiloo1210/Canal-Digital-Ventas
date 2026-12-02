@@ -3,9 +3,10 @@ id: 6b561f0f-5266-41cb-99d8-fdfc68416eea
 title: "HU-4: Visualizar Catálogo y Precios"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-10-01"
 issue_type: user-story
 status: done
+assignee: camily
 labels:
   - ai-generated
   - jira-synced
@@ -16,13 +17,16 @@ relations:
     id: 3faefaab-d136-40c0-b336-673945ece6a0
   - type: relates_to
     id: 522238b4-2ae2-4651-af4e-d7483b816725
+start_date: "2026-09-28"
+end_date: "2026-10-01"
+duration: 3
 sprint_id: 3faefaab-d136-40c0-b336-673945ece6a0
 estimate: 3
 priority: Must
 story_points: "3"
 jira_key: CDV-4
 jira_priority: High
-integrity_hash: "sha256:9718ccebfc5408aa186dfe10c95886676fc4d1063c3fe7c382a05ec38157ca74"
+integrity_hash: "sha256:b488c430e1ba43a86d1822a748844563b1468105f88bc504e20f3492c6ed1037"
 ---
 
 ## User story

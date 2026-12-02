@@ -3,15 +3,20 @@ id: a5e30029-f97c-48ff-ad04-7fadfc9003a2
 title: "CU-MOD4-03: Consultar Métricas de Pedidos"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-11-16"
 issue_type: use-case
 status: done
+assignee: camilo
 labels:
   - ai-generated
 relations:
   - type: parent
     id: d8174760-fde6-41ca-9d33-30567f9a1ca6
-integrity_hash: "sha256:e086146c15ed62d47baec5ca08972c1fd03cbdce37040c5af3cf2ae5400a8bc2"
+start_date: "2026-11-14"
+end_date: "2026-11-16"
+duration: 2
+sprint_id: b794c8e6-b73a-42e2-b8ae-115405dbd5ed
+integrity_hash: "sha256:d5573eac29e3e839c04094538ea47199ae18143ffb8309c6ff2afdc34040f803"
 ---
 
 ## Actores

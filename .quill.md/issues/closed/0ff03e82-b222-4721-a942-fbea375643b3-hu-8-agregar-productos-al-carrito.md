@@ -3,9 +3,10 @@ id: 0ff03e82-b222-4721-a942-fbea375643b3
 title: "HU-8: Agregar Productos al Carrito"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-10-08"
 issue_type: user-story
 status: done
+assignee: camilo
 labels:
   - ai-generated
   - jira-synced
@@ -16,13 +17,16 @@ relations:
     id: ffba52b9-fb70-4c04-b274-a0f34f41361f
   - type: relates_to
     id: b16a27c2-19c3-4e75-bf77-55440bfe7a23
+start_date: "2026-10-05"
+end_date: "2026-10-08"
+duration: 3
 sprint_id: ffba52b9-fb70-4c04-b274-a0f34f41361f
 estimate: 3
 priority: Must
 story_points: "3"
 jira_key: CDV-8
 jira_priority: High
-integrity_hash: "sha256:fe80b1240e37077b5e6527161ff404a485efd5c435824c1ad7c49ef816b61436"
+integrity_hash: "sha256:4aa859fce20d98e695b290efdf8c930548baebf846fbbd598a6d55ed98fb628b"
 ---
 
 ## User story

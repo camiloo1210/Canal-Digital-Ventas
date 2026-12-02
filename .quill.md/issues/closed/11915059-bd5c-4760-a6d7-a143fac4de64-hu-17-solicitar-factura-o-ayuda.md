@@ -3,9 +3,10 @@ id: 11915059-bd5c-4760-a6d7-a143fac4de64
 title: "HU-17: Solicitar Factura o Ayuda"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-11-02"
 issue_type: user-story
 status: done
+assignee: camily
 labels:
   - ai-generated
   - jira-synced
@@ -16,13 +17,16 @@ relations:
     id: 808e9718-a771-462f-8f77-d2c729444f59
   - type: relates_to
     id: 21e348a9-70da-49f2-a0fb-3b53aefb36ba
+start_date: "2026-10-30"
+end_date: "2026-11-02"
+duration: 3
 sprint_id: 808e9718-a771-462f-8f77-d2c729444f59
 estimate: 2
 priority: Could
 story_points: "2"
 jira_key: CDV-17
 jira_priority: Low
-integrity_hash: "sha256:cd9d7f2c63dcca3d0c4c2d7acc38c2eb1af7a8ed0d31322a00f1e6689d62b29c"
+integrity_hash: "sha256:0b1712f84fbd0b2f9879574b15cc7be5392e027e0a9f6b77eba096abed537808"
 ---
 
 ## User story

@@ -3,18 +3,23 @@ id: b16a27c2-19c3-4e75-bf77-55440bfe7a23
 title: "CU-MOD3-01: Agregar Productos al Carrito"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-10-08"
 issue_type: use-case
 status: done
+assignee: camily
 labels:
   - ai-generated
 relations:
   - type: parent
     id: a80dfdb8-a769-4a1a-8f93-ba7c29cd16a6
+start_date: "2026-10-05"
+end_date: "2026-10-08"
+duration: 3
+sprint_id: ffba52b9-fb70-4c04-b274-a0f34f41361f
 frecuencia: Alta
 importancia: Alta
 urgencia: Inmediata
-integrity_hash: "sha256:62ad27df77000366cbf0424409f2e86560ad986c5bcd967e0dd85eaad65269db"
+integrity_hash: "sha256:c9cd80feaeef45f31a8b97812797d2d76b0dbc26758d3d82e54ff8171c248873"
 ---
 
 ## Actores

@@ -3,9 +3,10 @@ id: bc37155d-20de-49c9-ab98-fdc95a126258
 title: "HU-1: Gestión de Catálogo Maestro"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-09-24"
 issue_type: user-story
 status: done
+assignee: camilo
 labels:
   - ai-generated
   - jira-synced
@@ -16,13 +17,16 @@ relations:
     id: e25c5218-a0d5-46bd-977a-b0cb37a47d25
   - type: relates_to
     id: 4e827f18-62cf-4a56-913a-fcda56ac82e0
+start_date: "2026-09-21"
+end_date: "2026-09-24"
+duration: 3
 sprint_id: e25c5218-a0d5-46bd-977a-b0cb37a47d25
 estimate: 5
 priority: Must
 story_points: "5"
 jira_key: CDV-1
 jira_priority: High
-integrity_hash: "sha256:ff57cb1bcc04afb3ddea317dafc7b50ebb1b67fdb4fd1739d8f6a7add3088348"
+integrity_hash: "sha256:9bd4f6306ceefc04d0fcff17e1ec209197dbb2f6e4ad16d087a1fd7be59ec066"
 ---
 
 ## User story

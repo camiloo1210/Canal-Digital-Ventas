@@ -3,16 +3,18 @@ id: b794c8e6-b73a-42e2-b8ae-115405dbd5ed
 title: Sprint 8
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-11-17"
 issue_type: sprint
 status: done
+assignee: camily
 labels:
   - ai-generated
   - jira-synced
 start_date: "2026-11-10"
 end_date: "2026-11-17"
+duration: 7
 estimate: 11
-integrity_hash: "sha256:6c32215fdc567f085a9a1ad2fd5bc55f97d7c4f1254add74464fbb5656070baa"
+integrity_hash: "sha256:f88499c6d386db433fe958e7155cc10e9d5b1faba3765bf3429502abbe03b894"
 ---
 
 ## Fechas y Metas

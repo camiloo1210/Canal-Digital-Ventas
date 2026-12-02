@@ -51,8 +51,12 @@
 	],
 	"users": [
 		{
-			"id": "camily-solorzano",
-			"name": "Camily Solórzano"
+			"id": "camily",
+			"name": "Camily"
+		},
+		{
+			"id": "camilo",
+			"name": "Camilo"
 		}
 	],
 	"kanban": {

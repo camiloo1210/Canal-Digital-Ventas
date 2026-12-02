@@ -3,18 +3,23 @@ id: d6bf2136-7619-472e-abb0-b4b3d6d1aa5f
 title: "CU-MOD1-02: Enviar Notificación Automatizada"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-10-26"
 issue_type: use-case
 status: done
+assignee: camily
 labels:
   - ai-generated
 relations:
   - type: parent
     id: fa9bc998-0e3e-4ade-a972-073717068208
+start_date: "2026-10-22"
+end_date: "2026-10-26"
+duration: 4
+sprint_id: 73ce796f-a7ee-413c-8518-b8dbf09f2ef4
 frecuencia: Alta
 importancia: Alta
 urgencia: Media
-integrity_hash: "sha256:8997162f6a5c3a5218e51668d475a7d26594ee3ef45e06e8ab8288cdeddb515f"
+integrity_hash: "sha256:d62c3fb40a4d0507c6d5d2f2787c5af05f65ce437b5c4212f7b26be5b6cccc68"
 ---
 
 ## Actores

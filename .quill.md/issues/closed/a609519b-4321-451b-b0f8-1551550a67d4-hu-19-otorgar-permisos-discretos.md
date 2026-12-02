@@ -3,9 +3,10 @@ id: a609519b-4321-451b-b0f8-1551550a67d4
 title: "HU-19: Otorgar Permisos Discretos"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-11-08"
 issue_type: user-story
 status: done
+assignee: camily
 labels:
   - ai-generated
   - jira-synced
@@ -16,13 +17,16 @@ relations:
     id: d2918cfa-e65f-46c1-93ba-2c6e4b191ceb
   - type: relates_to
     id: 86f96ef9-2b61-4b6c-9b51-5b2b8f33bf6c
+start_date: "2026-11-05"
+end_date: "2026-11-08"
+duration: 3
 sprint_id: d2918cfa-e65f-46c1-93ba-2c6e4b191ceb
 estimate: 5
 priority: Must
 story_points: "5"
 jira_key: CDV-19
 jira_priority: High
-integrity_hash: "sha256:8f19aba7ff1626c43a49cfcbb028b3f9de5518cafe6eea79ea2cbc688dec0d18"
+integrity_hash: "sha256:ea896954f62ef345cc3063c06e6b284c2cb98489279a63fe6d05b497d37d8047"
 ---
 
 ## User story

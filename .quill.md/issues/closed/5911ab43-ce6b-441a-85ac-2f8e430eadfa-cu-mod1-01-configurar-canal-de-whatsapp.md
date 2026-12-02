@@ -3,18 +3,23 @@ id: 5911ab43-ce6b-441a-85ac-2f8e430eadfa
 title: "CU-MOD1-01: Configurar Canal de WhatsApp"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-10-23"
 issue_type: use-case
 status: done
+assignee: camily
 labels:
   - ai-generated
 relations:
   - type: parent
     id: fa9bc998-0e3e-4ade-a972-073717068208
+start_date: "2026-10-21"
+end_date: "2026-10-23"
+duration: 2
+sprint_id: 73ce796f-a7ee-413c-8518-b8dbf09f2ef4
 frecuencia: Muy baja
 importancia: Vital
 urgencia: Alta
-integrity_hash: "sha256:29fc5de5867f860853a61587814438f0a83777ac0b56251926a4b6851a11d9a7"
+integrity_hash: "sha256:efc66e05da34042c31ccc0b39428b5ef2646f9be54b36c47159e3a405bbb2d15"
 ---
 
 ## Actores

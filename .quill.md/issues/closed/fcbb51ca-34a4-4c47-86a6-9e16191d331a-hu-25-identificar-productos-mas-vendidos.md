@@ -3,9 +3,10 @@ id: fcbb51ca-34a4-4c47-86a6-9e16191d331a
 title: "HU-25: Identificar Productos Más Vendidos"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-11-17"
 issue_type: user-story
 status: done
+assignee: camily
 labels:
   - ai-generated
   - jira-synced
@@ -16,13 +17,16 @@ relations:
     id: b794c8e6-b73a-42e2-b8ae-115405dbd5ed
   - type: relates_to
     id: 26f63f2d-9bad-4fee-8c88-8d959672ced3
+start_date: "2026-11-15"
+end_date: "2026-11-17"
+duration: 2
 sprint_id: b794c8e6-b73a-42e2-b8ae-115405dbd5ed
 estimate: 3
 priority: Could
 story_points: "3"
 jira_key: CDV-25
 jira_priority: Low
-integrity_hash: "sha256:6781b925440f09c76f8d53c2817ccfa9ae872b0448d1a8e51a3aab69de49a2bc"
+integrity_hash: "sha256:94504afca40a730bc136308048c8e1e5142b02b3f211122aab945972ecab2b17"
 ---
 
 ## User story

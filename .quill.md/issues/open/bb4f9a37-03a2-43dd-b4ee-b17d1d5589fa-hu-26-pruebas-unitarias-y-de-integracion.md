@@ -6,6 +6,7 @@ creation_date: "2026-07-29"
 updated_date: "2026-12-02"
 issue_type: user-story
 status: in_progress
+assignee: camily
 labels:
   - ai-generated
   - jira-synced
@@ -14,13 +15,16 @@ relations:
     id: cb3e6de8-90eb-413c-925f-a722f89536ae
   - type: relates_to
     id: ad2865f9-cda3-47ad-95d9-5e34a5d4708e
+start_date: "2026-11-17"
+end_date: "2026-11-21"
+duration: 4
 sprint_id: ad2865f9-cda3-47ad-95d9-5e34a5d4708e
 estimate: 5
 priority: Must
 story_points: "5"
 jira_key: CDV-26
 jira_priority: High
-integrity_hash: "sha256:dc1485d6d6f42a742a2092234db5dce04bd24862293a6e332f697a33780f1417"
+integrity_hash: "sha256:4c7d110889467fbc40aca13f8249393b237803193ac256b2a6f52404c920e459"
 ---
 
 ## User story

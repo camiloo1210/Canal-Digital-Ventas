@@ -3,9 +3,10 @@ id: e80adb50-cdfc-4453-a802-1e47d4b056a3
 title: "HU-24: Consultar Métricas de Pedidos"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-11-16"
 issue_type: user-story
 status: done
+assignee: camilo
 labels:
   - ai-generated
   - jira-synced
@@ -16,13 +17,16 @@ relations:
     id: b794c8e6-b73a-42e2-b8ae-115405dbd5ed
   - type: relates_to
     id: a5e30029-f97c-48ff-ad04-7fadfc9003a2
+start_date: "2026-11-14"
+end_date: "2026-11-16"
+duration: 2
 sprint_id: b794c8e6-b73a-42e2-b8ae-115405dbd5ed
 estimate: 2
 priority: Could
 story_points: "2"
 jira_key: CDV-24
 jira_priority: Low
-integrity_hash: "sha256:d6b97c02e093513329b2bdd2bc1512be6ddc60b7147249536435e2b20da8dd24"
+integrity_hash: "sha256:0dc5cc5abd78d78b8bcf00ad07f557ef7b0c9d3c64238ca1937f93701751f328"
 ---
 
 ## User story

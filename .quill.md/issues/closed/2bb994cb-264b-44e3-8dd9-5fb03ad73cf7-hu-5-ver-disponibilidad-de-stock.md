@@ -3,9 +3,10 @@ id: 2bb994cb-264b-44e3-8dd9-5fb03ad73cf7
 title: "HU-5: Ver Disponibilidad de Stock"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-10-02"
 issue_type: user-story
 status: done
+assignee: camily
 labels:
   - ai-generated
   - jira-synced
@@ -16,13 +17,16 @@ relations:
     id: 3faefaab-d136-40c0-b336-673945ece6a0
   - type: relates_to
     id: 7578823e-3d83-4583-9d92-f1746f3b08db
+start_date: "2026-09-30"
+end_date: "2026-10-02"
+duration: 2
 sprint_id: 3faefaab-d136-40c0-b336-673945ece6a0
 estimate: 2
 priority: Must
 story_points: "2"
 jira_key: CDV-5
 jira_priority: High
-integrity_hash: "sha256:226ae494fe487099f11d5075e28638b3e745951461cc8c7c6da3934f7e287abb"
+integrity_hash: "sha256:7bfc5ace21c725ecb231da22813cf950c2057fe7459997366ea6ef6ea43e1f65"
 ---
 
 ## User story

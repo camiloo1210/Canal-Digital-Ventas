@@ -3,9 +3,10 @@ id: ec093a5d-4a73-4015-ae5d-b1d865297d0d
 title: EPIC-08 Analítica e Indicadores de Gestión Comercial
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-11-17"
 issue_type: epic
 status: done
+assignee: camilo
 labels:
   - ai-generated
   - jira-synced
@@ -16,9 +17,10 @@ relations:
     id: b794c8e6-b73a-42e2-b8ae-115405dbd5ed
 start_date: "2026-11-10"
 end_date: "2026-11-17"
+duration: 7
 sprint_id: b794c8e6-b73a-42e2-b8ae-115405dbd5ed
 jira_key: CDV-37
-integrity_hash: "sha256:85f6e0aa824839477a32636d02c26beabb3388e2b6160d1ac49165e89d5eefd2"
+integrity_hash: "sha256:38b489d0a4252e788195acc299ae4ef2a4ec5b65d658d3fa95afcbd8cd29d095"
 ---
 
 ## Description

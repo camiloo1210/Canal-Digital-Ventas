@@ -3,9 +3,10 @@ id: c26fdfec-18db-4294-ba1e-cbf403557540
 title: "HU-10: Cancelar Pedido"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-10-12"
 issue_type: user-story
 status: done
+assignee: camily
 labels:
   - ai-generated
   - jira-synced
@@ -16,13 +17,16 @@ relations:
     id: ffba52b9-fb70-4c04-b274-a0f34f41361f
   - type: relates_to
     id: b38b42c1-8959-46dc-94fc-24522b847167
+start_date: "2026-10-10"
+end_date: "2026-10-12"
+duration: 2
 sprint_id: ffba52b9-fb70-4c04-b274-a0f34f41361f
 estimate: 2
 priority: Must
 story_points: "2"
 jira_key: CDV-10
 jira_priority: High
-integrity_hash: "sha256:8135dad6ac4aafcb6e2db7bde8e64c6522dfd37a64d0eb8b387185e4c2dd245c"
+integrity_hash: "sha256:922bbd3c4f441291e38fa2c319424afeb100455ab7d7fab60ce7309b8e34d263"
 ---
 
 ## User story

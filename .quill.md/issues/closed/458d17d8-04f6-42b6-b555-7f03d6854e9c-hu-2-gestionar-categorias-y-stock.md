@@ -3,9 +3,10 @@ id: 458d17d8-04f6-42b6-b555-7f03d6854e9c
 title: "HU-2: Gestionar Categorías y Stock"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-09-26"
 issue_type: user-story
 status: done
+assignee: camily
 labels:
   - ai-generated
   - jira-synced
@@ -16,13 +17,16 @@ relations:
     id: e25c5218-a0d5-46bd-977a-b0cb37a47d25
   - type: relates_to
     id: 000e03fb-32bf-4228-920a-1ea3ae81a362
+start_date: "2026-09-23"
+end_date: "2026-09-26"
+duration: 3
 sprint_id: e25c5218-a0d5-46bd-977a-b0cb37a47d25
 estimate: 3
 priority: Must
 story_points: "3"
 jira_key: CDV-2
 jira_priority: High
-integrity_hash: "sha256:3c0262363257a3d86d9b9d96465d060634e89e787971effa04b5262cb9a4771e"
+integrity_hash: "sha256:28a503b2f5ed69e3760aaf94689f4920fc8a9e40d19d0ccd764a6fc937ca0dc0"
 ---
 
 ## User story

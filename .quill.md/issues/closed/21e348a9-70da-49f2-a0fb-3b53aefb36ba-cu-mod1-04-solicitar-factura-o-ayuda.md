@@ -3,18 +3,23 @@ id: 21e348a9-70da-49f2-a0fb-3b53aefb36ba
 title: "CU-MOD1-04: Solicitar Factura o Ayuda"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-11-02"
 issue_type: use-case
 status: done
+assignee: camilo
 labels:
   - ai-generated
 relations:
   - type: parent
     id: fa9bc998-0e3e-4ade-a972-073717068208
+start_date: "2026-10-30"
+end_date: "2026-11-02"
+duration: 3
+sprint_id: 808e9718-a771-462f-8f77-d2c729444f59
 frecuencia: Media
 importancia: Media
 urgencia: Media
-integrity_hash: "sha256:997676b793c67ea5227182a02085e7fdc8004e268b48ca70af5c5087a77d3308"
+integrity_hash: "sha256:318ec641397c61335338ae2eb60c7955526345f400d79c61199a3b8da9b7b6ea"
 ---
 
 ## Actores

@@ -6,6 +6,7 @@ creation_date: "2026-07-29"
 updated_date: "2026-12-02"
 issue_type: user-story
 status: open
+assignee: camilo
 labels:
   - ai-generated
   - jira-synced
@@ -14,13 +15,16 @@ relations:
     id: cb3e6de8-90eb-413c-925f-a722f89536ae
   - type: relates_to
     id: 78096126-aded-4762-a4f1-3adc6f4763a1
+start_date: "2026-11-27"
+end_date: "2026-12-01"
+duration: 4
 sprint_id: 78096126-aded-4762-a4f1-3adc6f4763a1
 estimate: 8
 priority: Must
 story_points: "8"
 jira_key: CDV-29
 jira_priority: High
-integrity_hash: "sha256:32737af2d655e1e3484db742a881165c36f7985fd479e2c4206345b5b2534002"
+integrity_hash: "sha256:c058de0ebf93101270ab792963a140418afd00420505a2db0c7882f0f37817db"
 ---
 
 ## User story

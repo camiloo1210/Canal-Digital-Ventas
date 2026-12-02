@@ -3,16 +3,18 @@ id: 73ce796f-a7ee-413c-8518-b8dbf09f2ef4
 title: Sprint 5
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-10-26"
 issue_type: sprint
 status: done
+assignee: camilo
 labels:
   - ai-generated
   - jira-synced
 start_date: "2026-10-19"
 end_date: "2026-10-26"
+duration: 7
 estimate: 11
-integrity_hash: "sha256:ad5dc52a5aab97183c47258004e4c9135cd41d77fdd205c8cfd57df69f4e645d"
+integrity_hash: "sha256:2557451dad37b108426a6062f20fcbce1b54f156fa7213a9771212be6d27d6bb"
 ---
 
 ## Fechas y Metas

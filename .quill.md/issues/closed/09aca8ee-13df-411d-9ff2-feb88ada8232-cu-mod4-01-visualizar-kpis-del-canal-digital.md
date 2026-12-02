@@ -3,15 +3,20 @@ id: 09aca8ee-13df-411d-9ff2-feb88ada8232
 title: "CU-MOD4-01: Visualizar KPIs del Canal Digital"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-11-12"
 issue_type: use-case
 status: done
+assignee: camilo
 labels:
   - ai-generated
 relations:
   - type: parent
     id: d8174760-fde6-41ca-9d33-30567f9a1ca6
-integrity_hash: "sha256:28bd4d43a1ddfe5031a03880d37130e883f42b4eb8706d83c11dabc9b79763cd"
+start_date: "2026-11-10"
+end_date: "2026-11-12"
+duration: 2
+sprint_id: b794c8e6-b73a-42e2-b8ae-115405dbd5ed
+integrity_hash: "sha256:0e06975753164ba58986eb0c7edd6e498c019ee140bf6765fbedbe1a6a553014"
 ---
 
 ## Actores

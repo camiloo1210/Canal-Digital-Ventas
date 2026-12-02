@@ -3,10 +3,10 @@ id: b066c973-0eba-4aae-a9e4-96e96b3c02b0
 title: EPIC-07 Gestión de Usuarios, Roles y Permisos
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-11-09"
 issue_type: epic
 status: done
-assignee: camily-solorzano
+assignee: camilo
 labels:
   - ai-generated
   - jira-synced
@@ -17,9 +17,10 @@ relations:
     id: d2918cfa-e65f-46c1-93ba-2c6e4b191ceb
 start_date: "2026-11-04"
 end_date: "2026-11-09"
+duration: 5
 sprint_id: d2918cfa-e65f-46c1-93ba-2c6e4b191ceb
 jira_key: CDV-36
-integrity_hash: "sha256:5855d440227db24dc9c178af72f3659a86233e5a492bc57eec7e9c9d18004585"
+integrity_hash: "sha256:66432ef013bfad20acab8cd4acbd97f27cc61fddc26bdbd53eff1933df702886"
 ---
 
 ## Description

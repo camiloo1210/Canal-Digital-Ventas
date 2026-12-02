@@ -2,11 +2,11 @@
 id: 6c8f3a1d-7e2b-4d9c-8a5e-2f4b9c1d6e38
 title: EPIC-06 Autoservicio y Consulta de Pedidos
 author: Camily Solórzano
-creation_date: "2026-11-14"
-updated_date: "2026-12-02"
+creation_date: "2026-07-29"
+updated_date: "2026-11-02"
 issue_type: epic
 status: done
-assignee: camily-solorzano
+assignee: camily
 labels:
   - ai-generated
   - jira-synced
@@ -17,9 +17,10 @@ relations:
     id: 808e9718-a771-462f-8f77-d2c729444f59
 start_date: "2026-10-26"
 end_date: "2026-11-02"
+duration: 7
 sprint_id: 808e9718-a771-462f-8f77-d2c729444f59
 jira_key: CDV-35
-integrity_hash: "sha256:af3fa9dd278cbe74b14bf116fad24ef04a50a0ada5d93066f866ffb97b8d2f7e"
+integrity_hash: "sha256:8a8b4fa58ecfd7f3af0fbd0c81c79ede537b02eb13105b0066b573bc6e069435"
 ---
 
 ## Description

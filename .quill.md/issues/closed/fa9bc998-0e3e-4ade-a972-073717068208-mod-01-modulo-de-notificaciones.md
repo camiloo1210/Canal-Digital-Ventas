@@ -3,15 +3,19 @@ id: fa9bc998-0e3e-4ade-a972-073717068208
 title: "MOD-01: Módulo de Notificaciones"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-11-02"
 issue_type: module
 status: done
+assignee: camily
 labels:
   - ai-generated
 relations:
   - type: parent
     id: e651f3ed-4102-4e1b-9a94-9f5a179dd2b1
-integrity_hash: "sha256:f3163e94583cde29860f67f535f66c26ffb61da540e379273d806f5495a9c4d9"
+start_date: "2026-10-19"
+end_date: "2026-11-02"
+duration: 14
+integrity_hash: "sha256:27f36930918837c755858cbb6beb301d56bca3b028c92d3c4306e66871d56a6c"
 ---
 
 ## Descripción del Módulo

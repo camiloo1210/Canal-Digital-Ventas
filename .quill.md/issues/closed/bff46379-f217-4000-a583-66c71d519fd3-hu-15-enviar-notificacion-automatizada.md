@@ -3,9 +3,10 @@ id: bff46379-f217-4000-a583-66c71d519fd3
 title: "HU-15: Enviar Notificación Automatizada"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-10-26"
 issue_type: user-story
 status: done
+assignee: camilo
 labels:
   - ai-generated
   - jira-synced
@@ -16,13 +17,16 @@ relations:
     id: 73ce796f-a7ee-413c-8518-b8dbf09f2ef4
   - type: relates_to
     id: d6bf2136-7619-472e-abb0-b4b3d6d1aa5f
+start_date: "2026-10-22"
+end_date: "2026-10-26"
+duration: 4
 sprint_id: 73ce796f-a7ee-413c-8518-b8dbf09f2ef4
 estimate: 5
 priority: Should
 story_points: "5"
 jira_key: CDV-15
 jira_priority: Medium
-integrity_hash: "sha256:9bdda7f9ac8220f58317eff634d50248d9501f8eee0744e99c233700580c5d9c"
+integrity_hash: "sha256:24eccb8bf8b3c1119d351e9e6670bf395f9126c2f347b3746a8fec319fe89deb"
 ---
 
 ## User story

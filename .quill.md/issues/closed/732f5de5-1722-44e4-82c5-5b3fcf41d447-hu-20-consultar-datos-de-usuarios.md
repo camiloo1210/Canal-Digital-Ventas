@@ -3,9 +3,10 @@ id: 732f5de5-1722-44e4-82c5-5b3fcf41d447
 title: "HU-20: Consultar Datos de Usuarios"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-11-08"
 issue_type: user-story
 status: done
+assignee: camily
 labels:
   - ai-generated
   - jira-synced
@@ -16,13 +17,16 @@ relations:
     id: d2918cfa-e65f-46c1-93ba-2c6e4b191ceb
   - type: relates_to
     id: 32ef6ff2-110c-4ff4-8ab7-a5a57b6c8ad5
+start_date: "2026-11-06"
+end_date: "2026-11-08"
+duration: 2
 sprint_id: d2918cfa-e65f-46c1-93ba-2c6e4b191ceb
 estimate: 2
 priority: Must
 story_points: "2"
 jira_key: CDV-20
 jira_priority: High
-integrity_hash: "sha256:78d8c0520f7ac7add7536c8875b8593cf7819003cc5e1a586e3c60367c9e00fc"
+integrity_hash: "sha256:2d2ce335236f7305b4710ae708c92907156922fbc13d821712fc479fa843e93a"
 ---
 
 ## User story

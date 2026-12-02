@@ -3,18 +3,23 @@ id: 000e03fb-32bf-4228-920a-1ea3ae81a362
 title: "CU-MOD6-03: Gestionar Categorías y Niveles de Stock"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-09-26"
 issue_type: use-case
 status: done
+assignee: camilo
 labels:
   - ai-generated
 relations:
   - type: parent
     id: 85ec2bcf-6220-4ffc-b64e-87346d3346be
+start_date: "2026-09-23"
+end_date: "2026-09-26"
+duration: 3
+sprint_id: e25c5218-a0d5-46bd-977a-b0cb37a47d25
 frecuencia: Alta
 importancia: Vital
 urgencia: Media
-integrity_hash: "sha256:2b7b04620acbe903a768bd500ce324d8763543d13e13bfe14a1405bf46aed92e"
+integrity_hash: "sha256:e3f6da04923e34bf4f7ac509e55412d32dcd1e99b0d78352e253f26d7114cfbc"
 ---
 
 ## Actores

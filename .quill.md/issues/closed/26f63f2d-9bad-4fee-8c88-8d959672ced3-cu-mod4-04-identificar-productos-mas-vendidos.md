@@ -3,15 +3,20 @@ id: 26f63f2d-9bad-4fee-8c88-8d959672ced3
 title: "CU-MOD4-04: Identificar Productos Más Vendidos"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-11-17"
 issue_type: use-case
 status: done
+assignee: camilo
 labels:
   - ai-generated
 relations:
   - type: parent
     id: d8174760-fde6-41ca-9d33-30567f9a1ca6
-integrity_hash: "sha256:0301601544feeb492d797917255de12419df252d2293ddd90b64402ae46cba3e"
+start_date: "2026-11-15"
+end_date: "2026-11-17"
+duration: 2
+sprint_id: b794c8e6-b73a-42e2-b8ae-115405dbd5ed
+integrity_hash: "sha256:6c286a9ebd89ab449f5e0197df5c3e13905af908642477e3f5480034a4533a95"
 ---
 
 ## Actores

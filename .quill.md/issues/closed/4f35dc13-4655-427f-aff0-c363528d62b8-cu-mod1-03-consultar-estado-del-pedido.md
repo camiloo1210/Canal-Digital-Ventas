@@ -3,18 +3,23 @@ id: 4f35dc13-4655-427f-aff0-c363528d62b8
 title: "CU-MOD1-03: Consultar Estado del Pedido"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-10-30"
 issue_type: use-case
 status: done
+assignee: camily
 labels:
   - ai-generated
 relations:
   - type: parent
     id: fa9bc998-0e3e-4ade-a972-073717068208
+start_date: "2026-10-26"
+end_date: "2026-10-30"
+duration: 4
+sprint_id: 808e9718-a771-462f-8f77-d2c729444f59
 frecuencia: Alta
 importancia: Alta
 urgencia: Media
-integrity_hash: "sha256:5bd878641a723891ccd617da9c60113c52250a9db7673f7c13281ac294f39bae"
+integrity_hash: "sha256:b328841654f9c9efa7050fdebc779f4e5e4da35b408c184d0071a2036b859b6e"
 ---
 
 ## Actores

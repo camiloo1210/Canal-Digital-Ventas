@@ -3,9 +3,10 @@ id: 1e6454b1-6929-4b58-8fab-532ce5adffca
 title: "HU-11: Pagar y Procesar Pedido"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-10-17"
 issue_type: user-story
 status: done
+assignee: camilo
 labels:
   - ai-generated
   - jira-synced
@@ -16,13 +17,16 @@ relations:
     id: 969ea942-0560-448d-9fe0-10911755ff0e
   - type: relates_to
     id: cffa6a0e-d424-42b7-9439-26b9f2c17cc4
+start_date: "2026-10-12"
+end_date: "2026-10-17"
+duration: 5
 sprint_id: 969ea942-0560-448d-9fe0-10911755ff0e
 estimate: 8
 priority: Must
 story_points: "8"
 jira_key: CDV-11
 jira_priority: High
-integrity_hash: "sha256:3db76d2191b4b86d2639800c4f6b6d179d127a3f0e1d4832f09d8f51f38e46d1"
+integrity_hash: "sha256:4aa572c9a04b275a1a0c92372f031861c9459e057b41f95bd98d5274b98b03eb"
 ---
 
 ## User story

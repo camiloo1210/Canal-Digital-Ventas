@@ -3,9 +3,10 @@ id: 70e78a11-2428-46e9-9322-b7ae9a6d00f4
 title: "HU-14: Configurar Canal WhatsApp"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-10-23"
 issue_type: user-story
 status: done
+assignee: camilo
 labels:
   - ai-generated
   - jira-synced
@@ -16,13 +17,16 @@ relations:
     id: 73ce796f-a7ee-413c-8518-b8dbf09f2ef4
   - type: relates_to
     id: 5911ab43-ce6b-441a-85ac-2f8e430eadfa
+start_date: "2026-10-21"
+end_date: "2026-10-23"
+duration: 2
 sprint_id: 73ce796f-a7ee-413c-8518-b8dbf09f2ef4
 estimate: 3
 priority: Must
 story_points: "3"
 jira_key: CDV-14
 jira_priority: High
-integrity_hash: "sha256:db22a7056234dce5ce8288d9fecd7a87099df4e8c97e334ab64243a7832a72d7"
+integrity_hash: "sha256:8ba8ef899362828e0f8ab1b37b2759367afbd7d349847f0a77a781c4d8e34cda"
 ---
 
 ## User story

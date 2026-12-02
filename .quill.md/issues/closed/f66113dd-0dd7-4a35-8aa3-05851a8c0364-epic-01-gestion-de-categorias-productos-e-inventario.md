@@ -3,10 +3,10 @@ id: f66113dd-0dd7-4a35-8aa3-05851a8c0364
 title: EPIC-01 Gestión de Categorías, Productos e Inventario
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-09-28"
 issue_type: epic
 status: done
-assignee: camily-solorzano
+assignee: camilo
 labels:
   - ai-generated
   - jira-synced
@@ -17,9 +17,10 @@ relations:
     id: e25c5218-a0d5-46bd-977a-b0cb37a47d25
 start_date: "2026-09-21"
 end_date: "2026-09-28"
+duration: 7
 sprint_id: e25c5218-a0d5-46bd-977a-b0cb37a47d25
 jira_key: CDV-30
-integrity_hash: "sha256:97e663e3522dd482180dfd0e3e866676defad01f38c1b197a95514b29f278b80"
+integrity_hash: "sha256:8e5a1464e5adf2188d2ffc6bdff7bf827d2a136399b65358149e450dbd147e64"
 ---
 
 ## Description

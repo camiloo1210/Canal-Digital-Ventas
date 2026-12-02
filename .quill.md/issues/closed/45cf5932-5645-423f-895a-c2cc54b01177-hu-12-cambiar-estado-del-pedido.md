@@ -3,9 +3,10 @@ id: 45cf5932-5645-423f-895a-c2cc54b01177
 title: "HU-12: Cambiar Estado del Pedido"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-10-19"
 issue_type: user-story
 status: done
+assignee: camilo
 labels:
   - ai-generated
   - jira-synced
@@ -16,13 +17,16 @@ relations:
     id: 969ea942-0560-448d-9fe0-10911755ff0e
   - type: relates_to
     id: 8a3bb7ac-f7f7-4816-b696-270bbcb5b1f9
+start_date: "2026-10-16"
+end_date: "2026-10-19"
+duration: 3
 sprint_id: 969ea942-0560-448d-9fe0-10911755ff0e
 estimate: 3
 priority: Must
 story_points: "3"
 jira_key: CDV-12
 jira_priority: High
-integrity_hash: "sha256:60c80f5cf6fb724e59fa66341890fa2f779bbd47821f1bd061e177665fa27c3b"
+integrity_hash: "sha256:6a856ba193a1511967f64b12ca0aded347804804ceadd71b4cbbcf3f142be981"
 ---
 
 ## User story

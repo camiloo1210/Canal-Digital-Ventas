@@ -6,9 +6,13 @@ creation_date: "2026-07-29"
 updated_date: "2026-12-02"
 issue_type: module
 status: in_progress
+assignee: camily
 labels:
   - ai-generated
-integrity_hash: "sha256:fd4106e3fe3bcb1b8d37ff4a9fb5d50dd2b678c3ed8abc44922f7d5482ab686f"
+start_date: "2026-09-21"
+end_date: "2026-12-01"
+duration: 71
+integrity_hash: "sha256:a94e35362948e500cfe1d7d855a9961de062e0f5f4d75845868ffe84713fdd4d"
 ---
 
 ## Descripción del Módulo

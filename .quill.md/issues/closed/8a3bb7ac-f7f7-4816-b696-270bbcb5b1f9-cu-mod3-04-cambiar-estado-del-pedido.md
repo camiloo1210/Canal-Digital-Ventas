@@ -3,18 +3,23 @@ id: 8a3bb7ac-f7f7-4816-b696-270bbcb5b1f9
 title: "CU-MOD3-04: Cambiar Estado del Pedido"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-10-19"
 issue_type: use-case
 status: done
+assignee: camilo
 labels:
   - ai-generated
 relations:
   - type: parent
     id: a80dfdb8-a769-4a1a-8f93-ba7c29cd16a6
+start_date: "2026-10-16"
+end_date: "2026-10-19"
+duration: 3
+sprint_id: 969ea942-0560-448d-9fe0-10911755ff0e
 frecuencia: Alta
 importancia: Alta
 urgencia: Media
-integrity_hash: "sha256:6a319e2e84eaf399be9da7bab2b6367c89d02daafdfee0b20582c0b982b6b9c0"
+integrity_hash: "sha256:80f4a9d88731de8e3423d09bcb169d89cb5505099930b46417e7ecad8bcbf0b4"
 ---
 
 ## Actores

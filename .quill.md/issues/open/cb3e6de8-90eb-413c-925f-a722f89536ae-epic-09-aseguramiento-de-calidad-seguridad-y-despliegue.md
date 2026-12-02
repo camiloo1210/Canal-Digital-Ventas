@@ -6,6 +6,7 @@ creation_date: "2026-07-29"
 updated_date: "2026-12-02"
 issue_type: epic
 status: in_progress
+assignee: camilo
 labels:
   - ai-generated
   - jira-synced
@@ -17,10 +18,11 @@ relations:
   - type: relates_to
     id: 78096126-aded-4762-a4f1-3adc6f4763a1
 start_date: "2026-11-17"
-end_date: "2026-11-24"
+end_date: "2026-12-01"
+duration: 14
 sprint_id: 78096126-aded-4762-a4f1-3adc6f4763a1
 jira_key: CDV-38
-integrity_hash: "sha256:d5eb995e671db0e87ad306dfb375faf527ee13737731629a1e803a40a62e015d"
+integrity_hash: "sha256:d5ca6c88a7681cb7d2412aaafeac87d2024a772e82ff41cd404edbd4e49744ad"
 ---
 
 ## Description
@@ -29,7 +31,7 @@ Implementación de pruebas unitarias, de integración y E2E, análisis de seguri
 
 Como Equipo de Desarrollo, QA y DevSecOps, Quiero garantizar la calidad del código, ejecutar pruebas automatizadas, auditar seguridad (SAST/DAST) y automatizar el despliegue continuo.
 
-**Trazabilidad Jira:** `CDV-38` | **Estado Jira:** Por hacer (Sprint 9 En curso) | **Módulo:** Canal Digital Ventas (Transversal) | **Ventana:** 2026-11-17 → 2026-11-24
+**Trazabilidad Jira:** `CDV-38` | **Estado Jira:** Por hacer (Sprint 9 En curso) | **Módulo:** Canal Digital Ventas (Transversal) | **Ventana:** 2026-11-17 → 2026-12-01
 
 > Nota PM: En Jira esta épica figura en estado "Por hacer", pero se marca `in_progress` en Quill.md dado que HU-26 y HU-27 ya están en curso en Sprint 9.
 <!-- [SECTION_END: Description] -->

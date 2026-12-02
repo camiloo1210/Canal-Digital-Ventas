@@ -3,18 +3,23 @@ id: 79bf540e-9f2d-47cc-a1cf-c6b1a648ecfd
 title: "CU-MOD2-03: Buscar Productos por Texto"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-10-04"
 issue_type: use-case
 status: done
+assignee: camilo
 labels:
   - ai-generated
 relations:
   - type: parent
     id: b8072b66-d3b9-401c-85fa-622de372ea1c
+start_date: "2026-10-01"
+end_date: "2026-10-04"
+duration: 3
+sprint_id: 3faefaab-d136-40c0-b336-673945ece6a0
 frecuencia: Alta
 importancia: Alta
 urgencia: Media
-integrity_hash: "sha256:08e539ec5154385b15eb015a681d5804879d106ea2ddb881df539d0e83fdaee2"
+integrity_hash: "sha256:cf028451bb8605f0bc42914f2028fb77539aec7fba3dbde25b46630760331d90"
 ---
 
 ## Actores

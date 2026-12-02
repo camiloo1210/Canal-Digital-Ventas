@@ -3,15 +3,20 @@ id: 86f96ef9-2b61-4b6c-9b51-5b2b8f33bf6c
 title: "CU-MOD5-02: Otorgar Permisos Discretos"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-11-08"
 issue_type: use-case
 status: done
+assignee: camily
 labels:
   - ai-generated
 relations:
   - type: parent
     id: 008c7c85-2835-4265-b266-065495eaf5e7
-integrity_hash: "sha256:23b906c9ecd92389d2ac550a0ef9ca4c0d5ea91cdaf11c55ff893361651d06ce"
+start_date: "2026-11-05"
+end_date: "2026-11-08"
+duration: 3
+sprint_id: d2918cfa-e65f-46c1-93ba-2c6e4b191ceb
+integrity_hash: "sha256:6ba084b80afb428445b2c0fb5e86379149a79edb1689b01c5bce15366489e13f"
 ---
 
 ## Actores

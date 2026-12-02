@@ -3,18 +3,23 @@ id: 5d87afd7-6504-4757-b166-9015bd7c9493
 title: "CU-MOD6-04: Configurar Canal de WhatsApp (Tokens)"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-10-21"
 issue_type: use-case
 status: done
+assignee: camily
 labels:
   - ai-generated
 relations:
   - type: parent
     id: 85ec2bcf-6220-4ffc-b64e-87346d3346be
+start_date: "2026-10-19"
+end_date: "2026-10-21"
+duration: 2
+sprint_id: 73ce796f-a7ee-413c-8518-b8dbf09f2ef4
 frecuencia: Muy Baja
 importancia: Alta
 urgencia: Alta
-integrity_hash: "sha256:8c572a4081112fb1ca4e580314ac43704ae932659e1c1de6a12e5deeeea5c097"
+integrity_hash: "sha256:fef01765e2f58bd035a4add6628220a898412d9b8b7ef9a0ba9b090c83b703f5"
 ---
 
 ## Actores

@@ -3,10 +3,10 @@ id: cf450a16-dfd6-4b5c-bbc5-ee3e0d247053
 title: EPIC-03 Gestión del Carrito y Pedidos
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-12-02"
+updated_date: "2026-10-12"
 issue_type: epic
 status: done
-assignee: camily-solorzano
+assignee: camily
 labels:
   - ai-generated
   - jira-synced
@@ -17,9 +17,10 @@ relations:
     id: ffba52b9-fb70-4c04-b274-a0f34f41361f
 start_date: "2026-10-05"
 end_date: "2026-10-12"
+duration: 7
 sprint_id: ffba52b9-fb70-4c04-b274-a0f34f41361f
 jira_key: CDV-32
-integrity_hash: "sha256:9003732264f9189acd91a1a0bddd358815713f3274e10a28e48adfe0af8e0e7d"
+integrity_hash: "sha256:c5ebd55630c616e66a9e7d2a8ecb4647e0b7bce02df4d14278c6fd4d0f5a0d9a"
 ---
 
 ## Description
