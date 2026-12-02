@@ -5,7 +5,7 @@ author: AI Agent (MCP)
 creation_date: "2026-07-29"
 updated_date: "2026-12-02"
 issue_type: user-story
-status: ready
+status: open
 assignee: camily
 labels:
   - ai-generated
@@ -24,7 +24,7 @@ priority: Should
 story_points: "5"
 jira_key: CDV-28
 jira_priority: Medium
-integrity_hash: "sha256:5c0d510700ea2e266a7e1347d5afbc3cfc46c30eb3ea2bbb4634905410429738"
+integrity_hash: "sha256:f76d11afc69737d901e83756809c9d68c54cc8b6fc91efaa9970b681ad897d74"
 ---
 
 ## User story
