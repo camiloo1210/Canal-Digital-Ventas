@@ -3,7 +3,7 @@ id: dc57d213-f9b8-4e02-80bb-23d2c0b278ff
 title: "CU-MOD2-04: Filtrar Productos por Categoría"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-09-25"
+updated_date: "2026-12-02"
 issue_type: use-case
 status: done
 labels:
@@ -14,7 +14,7 @@ relations:
 frecuencia: Media
 importancia: Media
 urgencia: Media
-integrity_hash: "sha256:e3401e9a0ca9e3cdb97d96242559b688dbe141be25fb2818fbd1f8155f7af53f"
+integrity_hash: "sha256:05605a6055715221b555aef4fed619184aaf2c2bc2d124a2eb8868bb66b1b71b"
 ---
 
 ## Actores

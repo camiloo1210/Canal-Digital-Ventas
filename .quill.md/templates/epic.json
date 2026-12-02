@@ -1,24 +1,63 @@
 {
-  "id": "epic",
-  "name": "Epic",
-  "icon": "book-open",
-  "color": "#8b5cf6",
-  "default_status": "open",
-  "fields": [],
-  "sections": [
-    {
-      "id": 1,
-      "key": "description",
-      "name": "Description",
-      "obligatory": true,
-      "default": ""
-    },
-    {
-      "id": 2,
-      "key": "acceptance",
-      "name": "Acceptance criteria",
-      "obligatory": true,
-      "default": ""
-    }
-  ]
+	"id": "epic",
+	"name": "Epic",
+	"icon": "book-open",
+	"color": "#8b5cf6",
+	"default_status": "open",
+	"fields": [
+		{
+			"id": -3,
+			"key": "assignee",
+			"name": "Assignee",
+			"type": "select",
+			"obligatory": false,
+			"options_source": "config.users"
+		},
+		{
+			"id": 100,
+			"key": "status",
+			"name": "Status",
+			"type": "select",
+			"obligatory": true,
+			"options_source": "config.statuses"
+		},
+		{
+			"id": 102,
+			"key": "labels",
+			"name": "Labels",
+			"type": "multi-select",
+			"obligatory": false,
+			"options_source": "config.labels"
+		},
+		{
+			"id": 103,
+			"key": "relations",
+			"name": "Relations",
+			"type": "relations",
+			"obligatory": false
+		},
+		{
+			"id": 104,
+			"key": "jira_key",
+			"name": "Jira Key",
+			"type": "text",
+			"obligatory": false
+		}
+	],
+	"sections": [
+		{
+			"id": 1,
+			"key": "description",
+			"name": "Description",
+			"obligatory": true,
+			"default": ""
+		},
+		{
+			"id": 2,
+			"key": "acceptance",
+			"name": "Acceptance criteria",
+			"obligatory": true,
+			"default": ""
+		}
+	]
 }

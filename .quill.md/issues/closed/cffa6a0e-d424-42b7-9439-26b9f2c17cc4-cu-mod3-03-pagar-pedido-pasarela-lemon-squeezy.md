@@ -3,7 +3,7 @@ id: cffa6a0e-d424-42b7-9439-26b9f2c17cc4
 title: "CU-MOD3-03: Pagar Pedido (Pasarela Lemon Squeezy)"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-08-29"
+updated_date: "2026-12-02"
 issue_type: use-case
 status: done
 labels:
@@ -14,7 +14,7 @@ relations:
 frecuencia: Alta
 importancia: Vital
 urgencia: Alta
-integrity_hash: "sha256:9da631a191c469dfe1a76a29c11a7703d4f799dd9ef3419c2c12a7b252d9ca61"
+integrity_hash: "sha256:b5e7701584e1841d205e663dbc2e96a6be6b37b1e0d28bdb9cd3d88c6a8b188f"
 ---
 
 ## Actores

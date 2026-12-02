@@ -3,12 +3,12 @@ id: e651f3ed-4102-4e1b-9a94-9f5a179dd2b1
 title: Canal Digital Ventas
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-08-24"
+updated_date: "2026-12-02"
 issue_type: module
-status: open
+status: in_progress
 labels:
   - ai-generated
-integrity_hash: "sha256:daf4a2931aad505a7f6a6cd2f60c68445551b526d0b2433379d8548726749a51"
+integrity_hash: "sha256:fd4106e3fe3bcb1b8d37ff4a9fb5d50dd2b678c3ed8abc44922f7d5482ab686f"
 ---
 
 ## Descripción del Módulo

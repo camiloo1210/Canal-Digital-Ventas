@@ -3,7 +3,7 @@ id: 008c7c85-2835-4265-b266-065495eaf5e7
 title: "MOD-05: Módulo de Control de Perfiles y Permisos"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-09-16"
+updated_date: "2026-12-02"
 issue_type: module
 status: done
 labels:
@@ -11,7 +11,7 @@ labels:
 relations:
   - type: parent
     id: e651f3ed-4102-4e1b-9a94-9f5a179dd2b1
-integrity_hash: "sha256:289af2a61d269470e34ba99d9e9c729bdfce339a56e79077cba9c8b68e1acba6"
+integrity_hash: "sha256:0df546528ae71e32061444853f5f5e355c9c1740b581107538173f1dbd4fe9d2"
 ---
 
 ## Descripción del Módulo

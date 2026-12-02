@@ -64,6 +64,25 @@
 				"Could",
 				"Won't"
 			]
+		},
+		{
+			"id": 106,
+			"key": "jira_key",
+			"name": "Jira Key",
+			"type": "text",
+			"obligatory": false
+		},
+		{
+			"id": 107,
+			"key": "jira_priority",
+			"name": "Prioridad Jira",
+			"type": "select",
+			"obligatory": false,
+			"options": [
+				"High",
+				"Medium",
+				"Low"
+			]
 		}
 	],
 	"sections": [

@@ -3,7 +3,7 @@ id: 75e284c4-d7cc-4f16-b54b-dae116adaa65
 title: "CU-MOD3-02: Generar Pedido Comercial"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-08-29"
+updated_date: "2026-12-02"
 issue_type: use-case
 status: done
 labels:
@@ -14,7 +14,7 @@ relations:
 frecuencia: Alta
 importancia: Vital
 urgencia: Inmediata
-integrity_hash: "sha256:d805c53b987957edbe95be7dbdeacb1b14b18d57e9c7dc13829b418aaaf9378b"
+integrity_hash: "sha256:b089f86198429ba441b8a683c7fdbbd2a388084025b766f9866bcf70907be3db"
 ---
 
 ## Actores

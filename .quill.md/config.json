@@ -37,8 +37,24 @@
 		}
 	],
 	"default_status": "open",
-	"labels": [],
-	"users": [],
+	"labels": [
+		{
+			"id": "ai-generated",
+			"name": "AI Generated",
+			"color": "#8b5cf6"
+		},
+		{
+			"id": "jira-synced",
+			"name": "Jira Synced",
+			"color": "#2563eb"
+		}
+	],
+	"users": [
+		{
+			"id": "camily-solorzano",
+			"name": "Camily Solórzano"
+		}
+	],
 	"kanban": {
 		"columns": [
 			"open",

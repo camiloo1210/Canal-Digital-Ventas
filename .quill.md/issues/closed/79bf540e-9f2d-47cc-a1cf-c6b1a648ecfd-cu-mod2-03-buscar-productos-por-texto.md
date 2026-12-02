@@ -3,7 +3,7 @@ id: 79bf540e-9f2d-47cc-a1cf-c6b1a648ecfd
 title: "CU-MOD2-03: Buscar Productos por Texto"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-09-25"
+updated_date: "2026-12-02"
 issue_type: use-case
 status: done
 labels:
@@ -14,7 +14,7 @@ relations:
 frecuencia: Alta
 importancia: Alta
 urgencia: Media
-integrity_hash: "sha256:9b7f39e0c792f36804810b128abc860b13f7519f932cda5fcd2797e8ce5d244f"
+integrity_hash: "sha256:08e539ec5154385b15eb015a681d5804879d106ea2ddb881df539d0e83fdaee2"
 ---
 
 ## Actores

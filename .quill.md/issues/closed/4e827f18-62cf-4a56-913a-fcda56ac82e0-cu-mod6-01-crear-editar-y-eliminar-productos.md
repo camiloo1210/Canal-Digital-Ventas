@@ -3,7 +3,7 @@ id: 4e827f18-62cf-4a56-913a-fcda56ac82e0
 title: "CU-MOD6-01: Crear, Editar y Eliminar Productos"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-09-19"
+updated_date: "2026-12-02"
 issue_type: use-case
 status: done
 labels:
@@ -14,7 +14,7 @@ relations:
 frecuencia: Alta
 importancia: Vital
 urgencia: Alta
-integrity_hash: "sha256:7f0820283d87fe28e6102891431721b6a11f7cd11a77feb422133a467997957d"
+integrity_hash: "sha256:b3f75dab3d966911483ca984c227a67a8596aaf1d41ac9fff72511917c6c005a"
 ---
 
 ## Actores

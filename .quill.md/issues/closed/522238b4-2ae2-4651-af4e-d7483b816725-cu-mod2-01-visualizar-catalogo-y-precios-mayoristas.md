@@ -3,7 +3,7 @@ id: 522238b4-2ae2-4651-af4e-d7483b816725
 title: "CU-MOD2-01: Visualizar Catálogo y Precios Mayoristas"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-09-25"
+updated_date: "2026-12-02"
 issue_type: use-case
 status: done
 labels:
@@ -14,7 +14,7 @@ relations:
 frecuencia: Muy alta
 importancia: Vital
 urgencia: Inmediata
-integrity_hash: "sha256:b5fad0d45dcc533ef40db8ab6e044ad2d41db7c3b2e4c08c54c2fb4cc84898da"
+integrity_hash: "sha256:f77255de5932a3a22d0063fdd6aba71f5ef095d3eb4b42fe0b9e107afb8eb9fa"
 ---
 
 ## Actores

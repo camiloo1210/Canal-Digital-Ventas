@@ -3,7 +3,7 @@ id: 7578823e-3d83-4583-9d92-f1746f3b08db
 title: "CU-MOD2-02: Ver Disponibilidad de Stock"
 author: AI Agent (MCP)
 creation_date: "2026-07-29"
-updated_date: "2026-09-29"
+updated_date: "2026-12-02"
 issue_type: use-case
 status: done
 labels:
@@ -14,7 +14,7 @@ relations:
 frecuencia: Muy alta
 importancia: Alta
 urgencia: Alta
-integrity_hash: "sha256:9546b472a005945e1ffcd343f1461359315689bce02d31f1a6b648e5bc6b8b33"
+integrity_hash: "sha256:a03efdb695bd190f11ca138f0864fb7d9857783af771feafd8a1cf0c48ab14a5"
 ---
 
 ## Actores
