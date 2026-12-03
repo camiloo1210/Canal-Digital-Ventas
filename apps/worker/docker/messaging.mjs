@@ -7,7 +7,15 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
-const compose = ['compose', '--env-file', 'apps/worker/.env', '-f', 'compose.rabbitmq.yml'];
+const compose = [
+  'compose',
+  '--env-file',
+  'apps/worker/.env',
+  '-f',
+  'compose.rabbitmq.yml',
+  '-f',
+  'compose.rabbitmq.local.yml',
+];
 const localImage = 'canaldigital-messaging-worker:local';
 const buildkitImage =
   'moby/buildkit:v0.34.0@sha256:b059f8d7226d0b326bc871af489a5dddf65e36af4d20d14251b072974d9ee87c';

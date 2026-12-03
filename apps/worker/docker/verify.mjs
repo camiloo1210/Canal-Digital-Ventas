@@ -10,7 +10,15 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 class MessagingVerificationException extends Error {}
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
-const compose = ['compose', '--env-file', 'apps/worker/.env', '-f', 'compose.rabbitmq.yml'];
+const compose = [
+  'compose',
+  '--env-file',
+  'apps/worker/.env',
+  '-f',
+  'compose.rabbitmq.yml',
+  '-f',
+  'compose.rabbitmq.local.yml',
+];
 const suffix = randomUUID();
 const broker = `cdv-limits-broker-${suffix}`;
 const network = `cdv-limits-network-${suffix}`;

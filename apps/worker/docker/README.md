@@ -1,6 +1,6 @@
 # RabbitMQ and workers
 
-All runtime configuration is in `compose.rabbitmq.yml`. Python, systemd services, and a `deploy` directory are not required.
+All production worker runtime configuration is in `compose.rabbitmq.yml` (connecting to the shared RabbitMQ broker over `RABBITMQ_SHARED_NETWORK`, default `coolify`). Local development adds a private broker via `compose.rabbitmq.local.yml`. Python, systemd services, and a `deploy` directory are not required.
 
 ## Local use
 
@@ -30,7 +30,7 @@ pnpm messaging:down
 
 ## Coolify
 
-Use `/compose.rabbitmq.yml` from the repository root as Compose, without automatic network or port changes. Configure variables from `apps/worker/.env.example` in Coolify. `PAYMENTS_CGROUP_PARENT` is unused and no Linux units need installing.
+Use `/compose.rabbitmq.yml` from the repository root as Compose, with **Connect to Predefined Network** kept OFF (otherwise Coolify injects `networks` onto `payment-reconciliation`, which conflicts with `network_mode: service:payment-egress`). Only the four AMQP workers (`outbox-worker`, `notification-worker`, `payment-relay`, `payment-orders`) join the external `RABBITMQ_SHARED_NETWORK` (`coolify` by default) to reach the shared RabbitMQ broker. Configure variables from `apps/worker/.env.example` in Coolify (no `RABBITMQ_USER`/`RABBITMQ_PASSWORD`/`RABBITMQ_VHOST` needed; set `RABBITMQ_URL` to the shared broker and its `canaldigital` vhost). `PAYMENTS_CGROUP_PARENT` is unused and no Linux units need installing.
 
 `outbox-worker` declares the only Compose `build:`. The other nine workers reuse the resulting image. Publishing our image to GHCR or configuring registry tokens is unnecessary. Public base images still download from their official registries.
 
@@ -38,8 +38,8 @@ Before deploying, configure Coolify:
 
 1. Base Directory: `/`; Docker Compose Location: `/compose.rabbitmq.yml`.
 2. **Custom Build Command:** `bash apps/worker/docker/build-coolify.sh`.
-3. Keep the default Compose start command, without domains or public ports.
-4. Enable **Preserve repository during deployment** to retain the mounted RabbitMQ configuration file.
+3. Keep the default Compose start command, without domains, public ports, or automatic predefined-network injection.
+4. Set `RABBITMQ_URL` to the shared RabbitMQ broker on `RABBITMQ_SHARED_NETWORK` (default `coolify`); remove obsolete `RABBITMQ_USER`/`RABBITMQ_PASSWORD`/`RABBITMQ_VHOST` variables.
 5. Remove the old `PAYMENTS_WORKER_IMAGE` variable; the Compose image name is fixed. Complete the other template variables.
 6. Reload Compose from Git and deploy. Do not mark runtime credentials as build arguments; the script does not need them.
 
