@@ -17,9 +17,6 @@ x-worker: &worker # Built once from this repository; shared by all worker servic
     core: { soft: 0, hard: 0 }
     nofile: { soft: 1024, hard: 4096 }
   stop_grace_period: 90s
-  depends_on:
-    rabbitmq:
-      condition: service_healthy
   healthcheck:
     test: ['CMD', 'node', 'healthcheck.mjs']
     interval: 30s
@@ -34,46 +31,6 @@ x-worker: &worker # Built once from this repository; shared by all worker servic
       max-file: '3'
 
 services:
-  rabbitmq:
-    image: rabbitmq:4.3.6-alpine@sha256:6931816af1a943f471c038b278835d36692d55dec769232739296bb91b7de0f5
-    hostname: canaldigital-rabbitmq
-    # Private broker: no host ports or Coolify public domains are required.
-    # The official entrypoint chowns the data volume, then drops to rabbitmq with su-exec.
-    cap_drop: [ALL]
-    cap_add: [CHOWN, SETUID, SETGID]
-    security_opt:
-      - no-new-privileges:true
-    pids_limit: 512
-    mem_limit: 768m
-    memswap_limit: 768m
-    cpus: 1.0
-    environment:
-      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?Configure RABBITMQ_USER}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Configure RABBITMQ_PASSWORD}
-      RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_VHOST:-canaldigital}
-      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: '+S 2:2'
-    volumes:
-      - rabbitmq-data:/var/lib/rabbitmq
-    configs:
-      - source: rabbitmq-resource-limits
-        target: /etc/rabbitmq/conf.d/20-resource-limits.conf
-    healthcheck:
-      test: ['CMD', 'su-exec', 'rabbitmq', 'rabbitmq-diagnostics', '-q', 'check_running']
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 60s
-      start_interval: 5s
-    restart: unless-stopped
-    ulimits:
-      core: { soft: 0, hard: 0 }
-      nofile: { soft: 4096, hard: 4096 }
-    logging:
-      driver: json-file
-      options:
-        max-size: '10m'
-        max-file: '3'
-
   outbox-worker:
     <<: *worker
     # Coolify builds this service once before starting the shared worker image.
@@ -83,20 +40,22 @@ services:
       dockerfile: apps/worker/Dockerfile
       target: runtime
     command: ['src/main.ts']
+    networks: [default, rabbitmq_shared]
     environment:
       WORKER_HEALTH_PORT: '8081'
       OUTBOX_DATABASE_URL: ${OUTBOX_DATABASE_URL:?Configure OUTBOX_DATABASE_URL}
-      RABBITMQ_URL: ${RABBITMQ_URL:?Configure RABBITMQ_URL with host rabbitmq}
+      RABBITMQ_URL: ${RABBITMQ_URL:?Configure RABBITMQ_URL}
       RABBITMQ_QUEUE: ${RABBITMQ_QUEUE:-canaldigital.notifications}
       OUTBOX_POLL_INTERVAL_MS: ${OUTBOX_POLL_INTERVAL_MS:-1000}
 
   notification-worker:
     <<: *worker
     command: ['src/notifications.ts']
+    networks: [default, rabbitmq_shared]
     environment:
       WORKER_HEALTH_PORT: '8081'
       NOTIFICATION_DATABASE_URL: ${NOTIFICATION_DATABASE_URL:?Configure NOTIFICATION_DATABASE_URL}
-      RABBITMQ_URL: ${RABBITMQ_URL:?Configure RABBITMQ_URL with host rabbitmq}
+      RABBITMQ_URL: ${RABBITMQ_URL:?Configure RABBITMQ_URL}
       RABBITMQ_QUEUE: ${RABBITMQ_QUEUE:-canaldigital.notifications}
       SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
       SMTP_PORT: ${SMTP_PORT:-587}
@@ -119,18 +78,20 @@ services:
   payment-relay:
     <<: *worker
     command: ['src/payment-relay.ts']
+    networks: [default, rabbitmq_shared]
     environment:
       OUTBOX_DATABASE_URL: ${PAYMENT_RELAY_DATABASE_URL:?Configure PAYMENT_RELAY_DATABASE_URL}
-      RABBITMQ_URL: ${RABBITMQ_URL:?Configure RABBITMQ_URL with host rabbitmq}
+      RABBITMQ_URL: ${RABBITMQ_URL:?Configure RABBITMQ_URL}
       PAYMENT_DOMAIN_QUEUE: ${PAYMENT_DOMAIN_QUEUE:-canaldigital.payments.domain}
       OUTBOX_POLL_INTERVAL_MS: ${OUTBOX_POLL_INTERVAL_MS:-1000}
 
   payment-orders:
     <<: *worker
     command: ['src/payment-orders.ts']
+    networks: [default, rabbitmq_shared]
     environment:
       PAYMENT_DOMAIN_DATABASE_URL: ${PAYMENT_DOMAIN_DATABASE_URL:?Configure PAYMENT_DOMAIN_DATABASE_URL}
-      RABBITMQ_URL: ${RABBITMQ_URL:?Configure RABBITMQ_URL with host rabbitmq}
+      RABBITMQ_URL: ${RABBITMQ_URL:?Configure RABBITMQ_URL}
       PAYMENT_DOMAIN_QUEUE: ${PAYMENT_DOMAIN_QUEUE:-canaldigital.payments.domain}
 
   payment-dispatch:
@@ -196,7 +157,6 @@ services:
   # Does not consume RabbitMQ.
   shipment-tracking:
     <<: *worker
-    depends_on: []
     command: ['src/shipment-tracking.ts']
     environment:
       WORKER_HEALTH_PORT: '8081'
@@ -215,7 +175,6 @@ services:
   # Does not consume RabbitMQ.
   shipment-creation:
     <<: *worker
-    depends_on: []
     command: ['src/shipment-creation.ts']
     environment:
       WORKER_HEALTH_PORT: '8081'
@@ -240,9 +199,10 @@ services:
       WORKER_HEALTH_PORT: '8081'
       CART_RETENTION_DATABASE_URL: ${CART_RETENTION_DATABASE_URL:?Configure CART_RETENTION_DATABASE_URL}
 
-volumes:
-  rabbitmq-data:
-
-configs:
-  rabbitmq-resource-limits:
-    file: ./apps/worker/docker/rabbitmq.conf
+networks:
+  default:
+  # Shared host broker network (e.g. Coolify's predefined network); only AMQP workers join it so
+  # payment-reconciliation keeps network_mode: service:payment-egress without conflicts.
+  rabbitmq_shared:
+    external: true
+    name: ${RABBITMQ_SHARED_NETWORK:-coolify}

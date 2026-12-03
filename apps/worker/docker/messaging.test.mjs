@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -19,7 +20,10 @@ describe('bounded worker image construction', () => {
     const config = (services) => JSON.stringify({ services });
     expect(
       workerImage(
-        config({ rabbitmq: { image: 'rabbitmq:any' }, 'outbox-worker': { image: 'fixture:local' } }),
+        config({
+          rabbitmq: { image: 'rabbitmq:any' },
+          'outbox-worker': { image: 'fixture:local' },
+        }),
       ),
     ).toBe('fixture:local');
     expect(() => workerImage(config({ rabbitmq: { image: 'rabbitmq:any' } }))).toThrow(
@@ -55,5 +59,16 @@ describe('bounded worker image construction', () => {
     });
     expect(nested).toBe(true);
     expect(() => build('fixture:local', () => '')).not.toThrow();
+  });
+
+  it('keeps compose.rabbitmq.yml brokerless and joins only AMQP workers to the shared network', () => {
+    const prod = readFileSync(resolve('compose.rabbitmq.yml'), 'utf8');
+    const local = readFileSync(resolve('compose.rabbitmq.local.yml'), 'utf8');
+    expect(prod).not.toMatch(/^\s{2}rabbitmq:\s*$/m);
+    expect(prod).toContain('name: ${RABBITMQ_SHARED_NETWORK:-coolify}');
+    expect(prod.match(/networks:\s*\[default,\s*rabbitmq_shared\]/g)).toHaveLength(4);
+    expect(prod).toContain("network_mode: 'service:payment-egress'");
+    expect(local).toMatch(/^\s{2}rabbitmq:\s*$/m);
+    expect(local).toContain('external: false');
   });
 });
