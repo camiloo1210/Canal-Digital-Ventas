@@ -85,6 +85,7 @@ export default async function DashboardPage({
                 period={period}
                 access={{
                   orders: visible.includes('orders'),
+                  reports: visible.includes('businessIntelligence'),
                   catalog: visible.includes('products'),
                   manageCatalog:
                     member?.baseRole === 'OWNER' ||

@@ -28,6 +28,7 @@ export interface DashboardOverviewAccess {
   orders: boolean;
   catalog: boolean;
   manageCatalog: boolean;
+  reports: boolean;
 }
 
 export async function DashboardOverview({
@@ -123,15 +124,88 @@ export async function DashboardOverview({
     );
   return (
     <div className="space-y-6">
+      <section aria-labelledby="dashboard-sales-title" className="space-y-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h2 id="dashboard-sales-title" className="text-lg font-semibold tracking-tight">
+            {t('kpiTitle')}
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            {t('kpiPeriod', {
+              from: shortDate.format(new Date(kpis.periodStart)),
+              to: shortDate.format(new Date(kpis.periodEnd)),
+            })}
+          </p>
+        </div>
+        {kpis.excludedCurrencyOrders > 0 && (
+          <p role="status" className="rounded-lg border bg-card p-3 text-sm text-muted-foreground">
+            {t('currencyScope', { currency: kpis.currency, count: kpis.excludedCurrencyOrders })}
+          </p>
+        )}
+        <div className="rounded-xl border bg-card">
+          <dl className="grid divide-y sm:grid-cols-[1.25fr_1fr_1fr] sm:divide-x sm:divide-y-0">
+            {periodMetrics.map((metric): React.JSX.Element => (
+              <div key={metric.key} className="min-w-0 space-y-1 px-4 py-3 sm:p-4">
+                <dt className="text-sm text-muted-foreground">{metric.label}</dt>
+                <dd className="text-3xl font-semibold tracking-tight sm:text-4xl tracking-tight tabular-nums [overflow-wrap:anywhere]">
+                  {metric.value}
+                </dd>
+                <dd className={'text-sm ' + metric.tone}>{metric.help}</dd>
+              </div>
+            ))}
+          </dl>
+          <dl
+            aria-label={t('lifetimeTitle')}
+            className="flex flex-wrap gap-x-8 gap-y-3 border-t px-4 py-3 text-sm"
+          >
+            <div className="flex flex-wrap items-baseline gap-x-2">
+              <dt className="text-muted-foreground">{t('kpiLifetimeRevenue')}</dt>
+              <dd className="font-semibold tabular-nums">
+                {formatMoney(kpis.lifetimeRevenueCents, kpis.currency, locale)}
+              </dd>
+              <dd className="basis-full text-xs text-muted-foreground">
+                {t('kpiLifetimeHelp', { count: kpis.lifetimeOrderCount })}
+              </dd>
+            </div>
+            <div className="flex flex-wrap items-baseline gap-x-2">
+              <dt className="text-muted-foreground">{t('kpiCustomers')}</dt>
+              <dd className="font-semibold tabular-nums">{number.format(kpis.totalCustomers)}</dd>
+            </div>
+          </dl>
+        </div>
+        {salesFilters}
+      </section>
+
+      {access.reports && (
+        <nav aria-label={t('reportAreas')} className="flex flex-wrap gap-2">
+          {(['sales', 'finance', 'inventory', 'logistics'] as const).map(
+            (area): React.JSX.Element => (
+              <Button
+                key={area}
+                nativeButton={false}
+                variant="outline"
+                className="min-h-11"
+                render={
+                  <Link
+                    href={`/dashboard/business-intelligence?from=${kpis.periodStart}&to=${kpis.periodEnd}#bi-${area}`}
+                  />
+                }
+              >
+                {t(`reportArea.${area}`)}
+                <ArrowRight aria-hidden="true" className="size-4" />
+              </Button>
+            ),
+          )}
+        </nav>
+      )}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <section
           aria-labelledby="dashboard-order-queues"
-          className="min-w-0 rounded-xl border border-primary/15 bg-accent/75 p-4 sm:p-5"
+          className="min-w-0 rounded-xl border bg-card p-4 sm:p-5"
         >
           <h2 id="dashboard-order-queues" className="text-lg font-semibold tracking-tight">
             {t('ordersTitle')}
           </h2>
-          <ul className="mt-4 divide-y divide-primary/15 border-y border-primary/15">
+          <ul className="mt-4 divide-y divide-border border-y">
             {queues.map((queue): React.JSX.Element => {
               const rowClass =
                 'grid min-h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-md px-1.5 py-2.5';
@@ -242,56 +316,6 @@ export async function DashboardOverview({
         </section>
       </div>
 
-      <section aria-labelledby="dashboard-sales-title" className="space-y-3">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h2 id="dashboard-sales-title" className="text-lg font-semibold tracking-tight">
-            {t('kpiTitle')}
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            {t('kpiPeriod', {
-              from: shortDate.format(new Date(kpis.periodStart)),
-              to: shortDate.format(new Date(kpis.periodEnd)),
-            })}
-          </p>
-        </div>
-        {kpis.excludedCurrencyOrders > 0 && (
-          <p role="status" className="rounded-lg border bg-card p-3 text-sm text-muted-foreground">
-            {t('currencyScope', { currency: kpis.currency, count: kpis.excludedCurrencyOrders })}
-          </p>
-        )}
-        <div className="rounded-xl border bg-card">
-          <dl className="grid divide-y sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-            {periodMetrics.map((metric): React.JSX.Element => (
-              <div key={metric.key} className="min-w-0 space-y-1 px-4 py-3 sm:p-4">
-                <dt className="text-sm text-muted-foreground">{metric.label}</dt>
-                <dd className="text-2xl font-semibold tracking-tight tabular-nums [overflow-wrap:anywhere]">
-                  {metric.value}
-                </dd>
-                <dd className={'text-sm ' + metric.tone}>{metric.help}</dd>
-              </div>
-            ))}
-          </dl>
-          <dl
-            aria-label={t('lifetimeTitle')}
-            className="flex flex-wrap gap-x-8 gap-y-3 border-t px-4 py-3 text-sm"
-          >
-            <div className="flex flex-wrap items-baseline gap-x-2">
-              <dt className="text-muted-foreground">{t('kpiLifetimeRevenue')}</dt>
-              <dd className="font-semibold tabular-nums">
-                {formatMoney(kpis.lifetimeRevenueCents, kpis.currency, locale)}
-              </dd>
-              <dd className="basis-full text-xs text-muted-foreground">
-                {t('kpiLifetimeHelp', { count: kpis.lifetimeOrderCount })}
-              </dd>
-            </div>
-            <div className="flex flex-wrap items-baseline gap-x-2">
-              <dt className="text-muted-foreground">{t('kpiCustomers')}</dt>
-              <dd className="font-semibold tabular-nums">{number.format(kpis.totalCustomers)}</dd>
-            </div>
-          </dl>
-        </div>
-        {salesFilters}
-      </section>
       <Card className="gap-5">
         <CardHeader className="flex flex-wrap items-start justify-between gap-4 sm:flex-row">
           <div className="space-y-1.5">

@@ -14,6 +14,7 @@ interface SnapshotRow {
   products: IntelligenceSnapshot['products'];
   orders: IntelligenceSnapshot['orders'];
   flow_orders: IntelligenceSnapshot['flowOrders'];
+  commerce: NonNullable<IntelligenceSnapshot['commerce']>;
 }
 
 export class PostgresBusinessIntelligenceReadAdapter implements BusinessIntelligenceReadPort {
@@ -63,7 +64,33 @@ export class PostgresBusinessIntelligenceReadAdapter implements BusinessIntellig
               (fo.created_at>=fb.ends - fb.days * interval '1 day' AND fo.created_at<fb.ends)
               OR fo.status IN ('confirmed','pending_payment','paid','processing','shipped'))
           ),'[]'::jsonb) AS flow_orders
-        FROM authorized a`;
+        , jsonb_build_object(
+            'buyers', buyers.total,
+            'returningBuyers', buyers.returning,
+            'refundedCents', (
+              SELECT coalesce(sum(p.refunded_amount_cents),0)::text
+              FROM sales.payments p
+              JOIN sales.orders o ON o.id=p.order_id AND o.tenant_id=p.tenant_id
+              WHERE p.tenant_id=a.id AND p.currency=a.base_currency
+                AND p.environment='production' AND p.refunded_amount_cents>0
+                AND o.created_at>=b.ends-b.days*interval '1 day' AND o.created_at<b.ends
+            )
+          ) AS commerce
+        FROM authorized a CROSS JOIN bounds b
+        CROSS JOIN LATERAL (
+          SELECT count(*)::int AS total,
+            count(*) FILTER (WHERE EXISTS (
+              SELECT 1 FROM sales.orders prior
+              WHERE prior.tenant_id=a.id AND prior.customer_id=current_buyer.customer_id
+                AND prior.status IN ('paid','processing','shipped','delivered')
+                AND prior.created_at<b.ends-b.days*interval '1 day'
+            ))::int AS returning
+          FROM (
+            SELECT DISTINCT o.customer_id FROM sales.orders o
+            WHERE o.tenant_id=a.id AND o.status IN ('paid','processing','shipped','delivered')
+              AND o.created_at>=b.ends-b.days*interval '1 day' AND o.created_at<b.ends
+          ) current_buyer
+        ) buyers`;
       const row = rows[0];
       return row
         ? analyzeBusinessIntelligence(
@@ -73,6 +100,7 @@ export class PostgresBusinessIntelligenceReadAdapter implements BusinessIntellig
               products: row.products,
               orders: row.orders,
               flowOrders: row.flow_orders,
+              commerce: row.commerce,
             },
             query,
           )

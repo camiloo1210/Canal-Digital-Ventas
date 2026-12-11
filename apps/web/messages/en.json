@@ -45,6 +45,31 @@
     "unavailable": "The service is temporarily unavailable. Please try again shortly."
   },
   "BusinessIntelligence": {
+    "areas": {
+      "sales": "Sales and customers",
+      "finance": "Profitability",
+      "inventory": "Inventory",
+      "logistics": "Fulfillment"
+    },
+    "areasLabel": "Report areas",
+    "averageOrder": "Average order value",
+    "averageOrderHelp": "Merchandise revenue per paid order in the store currency.",
+    "returningBuyers": "Returning customers",
+    "returningBuyersHelp": "Customers who purchased during the period and had purchased before it began.",
+    "conversionPending": "Conversion rate · Requires tracking which visits result in a purchase.",
+    "refunds": "Refunded amount",
+    "refundsHelp": "Refunds recorded to date for orders placed during the period in the store currency.",
+    "operatingProfitPending": "Operating profit · Requires historical cost of goods sold and recorded expenses.",
+    "expensesPending": "Operating expenses by category · Requires tracking store expenses.",
+    "contributionPending": "Contribution per order · Requires historical costs and actual variable costs such as fees and shipping.",
+    "stockValue": "Inventory value",
+    "stockValueHelp": "Current stock valued at current cost. Excludes products with variants.",
+    "unsoldInventory": "Inventory with no sales",
+    "unsoldInventoryHelp": "{count, plural, one {# product} other {# products}} in stock today with no recorded sales in the period. Excludes products with variants.",
+    "turnoverPending": "Inventory turnover · Requires historical inventory value and cost of goods sold.",
+    "cancellations": "Cancellation rate",
+    "cancellationsHelp": "Share of orders placed during the period that are currently cancelled. Excludes drafts.",
+    "deliveryPending": "Overdue orders and on-time delivery · Require a promised dispatch or delivery date.",
     "unknownSinceCount": "{count, plural, one {# open order has no verifiable status timestamp.} other {# open orders have no verifiable status timestamp.}}",
     "title": "Reports",
     "metadata": "Reports | Canal Digital",
@@ -218,6 +243,13 @@
     "currencyScope": "Amounts and margins cover {currency} only. Money from {count} orders in other currencies was excluded without conversion; their orders and units remain included in counts."
   },
   "AdminOverview": {
+    "reportAreas": "Report areas",
+    "reportArea": {
+      "sales": "Sales and customers",
+      "finance": "Profitability",
+      "inventory": "Inventory",
+      "logistics": "Fulfillment"
+    },
     "title": "Store overview",
     "metadata": "Your store overview | Canal Digital",
     "description": "See which orders at {store} need attention and how sales are doing.",

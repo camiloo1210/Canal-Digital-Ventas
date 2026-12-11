@@ -45,6 +45,31 @@
     "unavailable": "El servicio no está disponible temporalmente. Inténtalo de nuevo en unos momentos."
   },
   "BusinessIntelligence": {
+    "areas": {
+      "sales": "Ventas y clientes",
+      "finance": "Rentabilidad",
+      "inventory": "Inventario",
+      "logistics": "Logística"
+    },
+    "areasLabel": "Áreas de análisis",
+    "averageOrder": "Ticket promedio",
+    "averageOrderHelp": "Ingresos de productos por pedido pagado en la moneda de la tienda.",
+    "returningBuyers": "Clientes que vuelven a comprar",
+    "returningBuyersHelp": "Compradores del período con alguna compra antes del inicio.",
+    "conversionPending": "Tasa de conversión · Requiere medir las visitas que terminan en compra.",
+    "refunds": "Monto reembolsado",
+    "refundsHelp": "Reembolsos registrados hasta hoy de pedidos del período en la moneda de la tienda.",
+    "operatingProfitPending": "Utilidad operativa · Requiere costos históricos de los productos vendidos y gastos registrados.",
+    "expensesPending": "Gastos operativos por categoría · Requiere registrar los gastos de la tienda.",
+    "contributionPending": "Ganancia por pedido · Requiere costos históricos y costos variables reales, como comisiones y envíos.",
+    "stockValue": "Valor del inventario",
+    "stockValueHelp": "Existencias actuales valoradas al costo de hoy. Excluye productos con variantes.",
+    "unsoldInventory": "Inventario sin ventas",
+    "unsoldInventoryHelp": "{count, plural, one {# producto} other {# productos}} con stock actual y sin ventas registradas en el período. Excluye productos con variantes.",
+    "turnoverPending": "Rotación de inventario · Requiere el historial del valor de las existencias y el costo de los productos vendidos.",
+    "cancellations": "Tasa de cancelación",
+    "cancellationsHelp": "Pedidos del período que figuran como cancelados. Excluye borradores.",
+    "deliveryPending": "Entregas a tiempo y pedidos atrasados · Requieren registrar la fecha prometida de despacho o entrega.",
     "unknownSinceCount": "{count, plural, one {# pedido abierto no tiene una fecha de estado verificable.} other {# pedidos abiertos no tienen una fecha de estado verificable.}}",
     "title": "Reportes",
     "metadata": "Reportes | Canal Digital",
@@ -218,6 +243,13 @@
     "currencyScope": "Los importes y márgenes se calculan solo en {currency}. Se excluyeron {count} pedidos en otras monedas de esos importes, sin convertirlos; sus pedidos y unidades sí se incluyen en los conteos."
   },
   "AdminOverview": {
+    "reportAreas": "Áreas de análisis",
+    "reportArea": {
+      "sales": "Ventas y clientes",
+      "finance": "Rentabilidad",
+      "inventory": "Inventario",
+      "logistics": "Logística"
+    },
     "title": "Resumen de la tienda",
     "metadata": "Resumen de tu tienda | Canal Digital",
     "description": "Revisa qué pedidos de {store} necesitan atención y cómo van las ventas.",

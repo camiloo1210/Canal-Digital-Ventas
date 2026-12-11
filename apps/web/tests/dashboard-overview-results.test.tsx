@@ -7,15 +7,16 @@ import { DashboardOverviewResults } from '@/features/dashboard/components/dashbo
 
 const mocks = vi.hoisted((): { find: ReturnType<typeof vi.fn> } => ({ find: vi.fn() }));
 vi.mock('next-intl/server', (): object => ({
-  getTranslations: async (): Promise<ReturnType<typeof createTranslator>> =>
-    createTranslator({ locale: 'es', messages: es.AdminOverview }),
+  getTranslations: async (): Promise<
+    ReturnType<typeof createTranslator<typeof es.AdminOverview>>
+  > => createTranslator({ locale: 'es', messages: es.AdminOverview }),
 }));
 vi.mock('@/features/dashboard/di/dashboard.di', (): object => ({
   getDashboardOverviewReadRepository: (): object => ({ findForManager: mocks.find }),
 }));
 
 const period = { days: 30 };
-const access = { orders: true, catalog: true, manageCatalog: true };
+const access = { orders: true, catalog: true, manageCatalog: true, reports: true };
 
 describe('overview recovery and access', (): void => {
   it('does not present unauthorized data as zero activity', async (): Promise<void> => {
