@@ -71,11 +71,11 @@ export async function DashboardOverviewResults({
 export function DashboardOverviewSkeleton({ label }: { label: string }): React.JSX.Element {
   return (
     <div role="status" aria-label={label} aria-busy="true" className="space-y-6">
+      <Skeleton aria-hidden="true" className="h-56 rounded-xl motion-reduce:animate-none" />
       <div aria-hidden="true" className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Skeleton className="h-80 rounded-xl motion-reduce:animate-none" />
         <Skeleton className="h-48 rounded-xl motion-reduce:animate-none lg:h-80" />
       </div>
-      <Skeleton aria-hidden="true" className="h-56 rounded-xl motion-reduce:animate-none" />
     </div>
   );
 }

@@ -132,6 +132,13 @@ describe('business intelligence delivery', (): void => {
     expect(html).toContain('Rendimiento');
     expect(html).toContain('Inventario');
     expect(html).toContain('Cómo calculamos los indicadores');
+    for (const area of ['sales', 'finance', 'inventory', 'logistics']) {
+      expect(html).toContain(`href="#bi-${area}"`);
+      expect(html).toContain(`id="bi-${area}"`);
+    }
+    expect(html).toContain('Utilidad operativa');
+    expect(html).toContain('Ticket promedio');
+    expect(html).toContain('Entregas a tiempo');
   });
   it('accepts a valid custom date range and falls back to presets when it is invalid', (): void => {
     const now = new Date('2026-10-25T12:00:00Z');

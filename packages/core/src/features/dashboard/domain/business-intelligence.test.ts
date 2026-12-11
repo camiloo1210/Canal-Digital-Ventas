@@ -55,6 +55,51 @@ const snapshot: IntelligenceSnapshot = {
 };
 
 describe('business intelligence policy', (): void => {
+  it('keeps ticket and refund currencies and order cohorts explicit', (): void => {
+    const report = analyzeBusinessIntelligence(
+      {
+        ...snapshot,
+        orders: [...snapshot.orders, { ...snapshot.orders[0], id: 'foreign', currency: 'EUR' }],
+        flowOrders: [
+          {
+            id: 'cancel',
+            orderNumber: '1',
+            createdAt: '2026-10-24T12:00:00Z',
+            status: 'cancelled',
+            transitions: [],
+          },
+          {
+            id: 'sale',
+            orderNumber: '2',
+            createdAt: '2026-10-24T12:00:00Z',
+            status: 'paid',
+            transitions: [],
+          },
+        ],
+        commerce: { buyers: 4, returningBuyers: 1, refundedCents: '300' },
+      },
+      query,
+    );
+    expect(report).toMatchObject({
+      averageOrderCents: 2199,
+      cancellationRateBps: 5000,
+      returningBuyerRateBps: 2500,
+      refundedCents: 300,
+    });
+  });
+
+  it('values inventory with no sales and leaves ratios without a denominator empty', (): void => {
+    const report = analyzeBusinessIntelligence({ ...snapshot, orders: [] }, query);
+    expect(report).toMatchObject({
+      averageOrderCents: null,
+      cancellationRateBps: null,
+      returningBuyerRateBps: null,
+      refundedCents: null,
+      unsoldProductCount: 2,
+      unsoldInventoryCents: 2600,
+    });
+  });
+
   it('ranks by the selected measure rather than confusing expensive products with high demand', (): void => {
     const report = analyzeBusinessIntelligence(
       {

@@ -27,6 +27,11 @@ export interface IntelligenceProduct {
 export interface IntelligenceSnapshot {
   readonly observedAt: string;
   readonly currency: string;
+  readonly commerce?: {
+    readonly buyers: number;
+    readonly returningBuyers: number;
+    readonly refundedCents: string;
+  };
   readonly products: readonly IntelligenceProduct[];
   readonly orders: readonly {
     id: string;
@@ -123,6 +128,12 @@ export interface BusinessIntelligenceReport {
   /** Orders in either comparison window whose money is excluded because its currency differs. */
   readonly excludedCurrencyOrders: number;
   readonly orderCount: number;
+  readonly averageOrderCents: number | null;
+  readonly returningBuyerRateBps: number | null;
+  readonly cancellationRateBps: number | null;
+  readonly refundedCents: number | null;
+  readonly unsoldProductCount: number;
+  readonly unsoldInventoryCents: number;
   readonly orderFlow: OrderFlowReport;
   readonly unitsSold: number;
   readonly restockCount: number;
@@ -310,6 +321,7 @@ export function analyzeBusinessIntelligence(
   let previousRevenue = BigInt(0);
   let profit = BigInt(0);
   let orderCount = 0;
+  let baseCurrencyOrderCount = BigInt(0);
   let unitsSold = 0;
   let excludedCurrencyOrders = 0;
   for (const order of snapshot.orders) {
@@ -331,6 +343,7 @@ export function analyzeBusinessIntelligence(
     if (current) {
       revenue += net;
       orderCount++;
+      if (sameCurrency) baseCurrencyOrderCount++;
       bucket.revenueCents = safe(BigInt(bucket.revenueCents) + net);
     } else {
       previousRevenue += net;
@@ -370,6 +383,8 @@ export function analyzeBusinessIntelligence(
   }
   let inventoryCost = BigInt(0);
   let restockCount = 0;
+  let unsoldProductCount = 0;
+  let unsoldInventoryCents = BigInt(0);
   for (const product of products) {
     product.marginBps = ratio(product.estimatedProfitCents, product.revenueCents);
     const sellable = product.status === 'active' || product.status === 'out_of_stock';
@@ -401,9 +416,16 @@ export function analyzeBusinessIntelligence(
     else if (product.unitsSold === 0) product.signal = 'noSales';
     else if (product.marginBps !== null && product.marginBps < 2000) product.signal = 'lowMargin';
     else product.signal = 'healthy';
+    if (product.signal === 'noSales') {
+      unsoldProductCount++;
+      unsoldInventoryCents += BigInt(product.stock) * BigInt(product.costCents);
+    }
     if (product.signal === 'restock' || product.signal === 'outOfStock') restockCount++;
     else product.restockUnits = 0;
   }
+  const orderFlow = analyzeOrderFlow(snapshot.flowOrders, start, end, observed.getTime());
+  const cancellations = orderFlow.statusCounts.find((row): boolean => row.status === 'cancelled');
+  const commerce = snapshot.commerce;
   return {
     observedAt: snapshot.observedAt,
     currency: snapshot.currency,
@@ -417,8 +439,17 @@ export function analyzeBusinessIntelligence(
     estimatedProfitCents: safe(profit),
     marginBps: ratio(safe(profit), safe(revenue)),
     orderCount,
+    averageOrderCents:
+      baseCurrencyOrderCount === BigInt(0)
+        ? null
+        : safe((revenue + baseCurrencyOrderCount / BigInt(2)) / baseCurrencyOrderCount),
+    returningBuyerRateBps: commerce ? ratio(commerce.returningBuyers, commerce.buyers) : null,
+    cancellationRateBps: ratio(cancellations?.count ?? 0, orderFlow.totalOrders),
+    refundedCents: commerce ? safe(BigInt(commerce.refundedCents)) : null,
+    unsoldProductCount,
+    unsoldInventoryCents: safe(unsoldInventoryCents),
     excludedCurrencyOrders,
-    orderFlow: analyzeOrderFlow(snapshot.flowOrders, start, end, observed.getTime()),
+    orderFlow,
     unitsSold,
     restockCount,
     inventoryCostCents: safe(inventoryCost),

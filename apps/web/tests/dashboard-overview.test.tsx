@@ -9,8 +9,9 @@ import { TenantScope } from '@/features/dashboard/components/tenant-scope';
 
 vi.mock('next-intl/server', (): object => ({
   getLocale: async (): Promise<string> => 'es',
-  getTranslations: async (): Promise<ReturnType<typeof createTranslator>> =>
-    createTranslator({ locale: 'es', messages: es.AdminOverview }),
+  getTranslations: async (): Promise<
+    ReturnType<typeof createTranslator<typeof es.AdminOverview>>
+  > => createTranslator({ locale: 'es', messages: es.AdminOverview }),
 }));
 vi.mock('@/features/orders/components/order-status-badge', (): object => ({
   OrderStatusBadge: ({ status }: { status: string }): React.JSX.Element => <span>{status}</span>,
@@ -44,10 +45,10 @@ const overview: DashboardOverviewReadModel = {
   withoutImage: 0,
   recentOrders: [],
 };
-const access = { orders: true, catalog: true, manageCatalog: true };
+const access = { orders: true, catalog: true, manageCatalog: true, reports: true };
 
 describe('dashboard overview presentation', (): void => {
-  it('places the operational queues before sales and keeps their tenant and filter', async (): Promise<void> => {
+  it('leads with sales indicators and links to authorized reports for the same store', async (): Promise<void> => {
     const tenantId = '550e8400-e29b-41d4-a716-446655440000';
     const content = await DashboardOverview({
       overview,
@@ -59,7 +60,10 @@ describe('dashboard overview presentation', (): void => {
     for (const status of ['paid', 'processing', 'pending_payment']) {
       expect(html).toContain(`href="/dashboard/orders?status=${status}&amp;tenant=${tenantId}"`);
     }
-    expect(html.indexOf('?status=paid')).toBeLessThan(html.indexOf('Ingresos del período'));
+    expect(html.indexOf('Ingresos del período')).toBeLessThan(html.indexOf('?status=paid'));
+    expect(html).toContain(
+      `/dashboard/business-intelligence?from=2026-10-12&amp;to=2026-10-18&amp;tenant=${tenantId}#bi-inventory`,
+    );
     expect(html).toContain('Filtrar ventas');
     expect(html.indexOf('Ingresos del período')).toBeLessThan(html.indexOf('Filtrar ventas'));
   });
@@ -67,12 +71,13 @@ describe('dashboard overview presentation', (): void => {
     const html = renderToStaticMarkup(
       await DashboardOverview({
         overview: { ...overview, awaitingPreparation: 37 },
-        access: { orders: false, catalog: false, manageCatalog: false },
+        access: { orders: false, catalog: false, manageCatalog: false, reports: false },
       }),
     );
     expect(html).toContain('37');
     expect(html).not.toContain('href="/dashboard/orders');
     expect(html).not.toContain('href="/dashboard/catalog');
+    expect(html).not.toContain('href="/dashboard/business-intelligence');
   });
   it('shows channel KPIs: period and lifetime revenue, customers and paid orders', async (): Promise<void> => {
     const html = renderToStaticMarkup(await DashboardOverview({ overview, access }));
