@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { TenantLink as Link } from '@/features/dashboard/components/tenant-scope';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowUpRight, ChevronDown, CircleHelp } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, CircleHelp, SlidersHorizontal } from 'lucide-react';
 import type { BusinessIntelligenceReport } from '@canaldigital/packages/core';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -20,8 +20,10 @@ import {
 
 export function BusinessIntelligenceDashboard({
   report,
+  filters,
 }: {
   report: BusinessIntelligenceReport;
+  filters?: React.ReactNode;
 }): React.JSX.Element {
   const t = useTranslations('BusinessIntelligence');
   const locale = useLocale();
@@ -38,38 +40,18 @@ export function BusinessIntelligenceDashboard({
   const areas = ['sales', 'finance', 'inventory', 'logistics'] as const;
   return (
     <div className="space-y-6">
-      {report.excludedCurrencyOrders > 0 && (
-        <p
-          role="status"
-          className="rounded-lg border bg-muted/40 p-4 text-sm text-muted-foreground"
-        >
-          {t('currencyScope', { currency: report.currency, count: report.excludedCurrencyOrders })}
-        </p>
-      )}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-        <p className="font-medium">
-          {t('appliedPeriod', {
-            from: shortDate(report.daily[0].date),
-            to: shortDate(report.daily[report.daily.length - 1].date),
-          })}
-        </p>
-        <p className="text-xs text-muted-foreground">{t('completeDays')}</p>
-      </div>
-      <nav aria-label={t('areasLabel')} className="flex flex-wrap gap-2">
-        {areas.map((area): React.JSX.Element => (
-          <a
-            key={area}
-            href={'#bi-' + area}
-            className="inline-flex min-h-11 items-center rounded-md border bg-card px-3 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
-          >
-            {t(`areas.${area}`)}
-          </a>
-        ))}
-      </nav>
       <section id="bi-sales" aria-labelledby="bi-sales-title" className="scroll-mt-20 space-y-4">
-        <h2 id="bi-sales-title" className="text-xl font-semibold tracking-tight">
-          {t('areas.sales')}
-        </h2>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h2 id="bi-sales-title" className="text-xl font-semibold tracking-tight">
+            {t('areas.sales')}
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            {t('appliedPeriod', {
+              from: shortDate(report.daily[0].date),
+              to: shortDate(report.daily[report.daily.length - 1].date),
+            })}
+          </p>
+        </div>
         <ReportMetrics
           metrics={[
             {
@@ -94,6 +76,41 @@ export function BusinessIntelligenceDashboard({
             },
           ]}
         />
+        {report.excludedCurrencyOrders > 0 && (
+          <p role="status" className="text-sm text-muted-foreground">
+            {t('currencyScope', {
+              currency: report.currency,
+              count: report.excludedCurrencyOrders,
+            })}
+          </p>
+        )}
+        <div className="space-y-3">
+          <p className="text-xs text-muted-foreground">{t('completeDays')}</p>
+          {filters && (
+            <details id="bi-filters" className="group/report-filters">
+              <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-md border bg-card px-3 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+                <SlidersHorizontal aria-hidden="true" className="size-4 shrink-0" />
+                <span>{t('filters')}</span>
+                <ChevronDown
+                  aria-hidden="true"
+                  className="size-4 shrink-0 group-open/report-filters:rotate-180"
+                />
+              </summary>
+              <div className="mt-3">{filters}</div>
+            </details>
+          )}
+          <nav aria-label={t('areasLabel')} className="flex flex-wrap gap-2">
+            {areas.map((area): React.JSX.Element => (
+              <a
+                key={area}
+                href={'#bi-' + area}
+                className="inline-flex min-h-11 items-center rounded-md border bg-card px-3 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                {t(`areas.${area}`)}
+              </a>
+            ))}
+          </nav>
+        </div>
         <p className="text-sm text-muted-foreground">{t('conversionPending')}</p>
         {report.orderCount === 0 && (
           <p className="text-sm text-muted-foreground">

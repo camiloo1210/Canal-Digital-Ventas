@@ -12,10 +12,12 @@ export async function BusinessIntelligenceResults({
   userId,
   tenantId,
   query,
+  filters,
 }: {
   userId: string;
   tenantId: string;
   query: IntelligenceQuery;
+  filters?: React.ReactNode;
 }): Promise<React.JSX.Element> {
   const t = await getTranslations('BusinessIntelligence');
   let report: BusinessIntelligenceReport | null = null;
@@ -53,5 +55,5 @@ export async function BusinessIntelligenceResults({
         </AlertDescription>
       </Alert>
     );
-  return <BusinessIntelligenceDashboard report={report} />;
+  return <BusinessIntelligenceDashboard report={report} filters={filters} />;
 }

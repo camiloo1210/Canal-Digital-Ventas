@@ -121,6 +121,24 @@ describe('business intelligence delivery', (): void => {
     expect(html).not.toContain('NaN');
     expect(html).not.toContain('Infinity');
   });
+  it('shows sales KPIs above collapsed filters and the detailed reports', (): void => {
+    const html = renderToStaticMarkup(
+      <NextIntlClientProvider locale="es" messages={es} timeZone="UTC">
+        <BusinessIntelligenceDashboard
+          report={report}
+          filters={<BusinessIntelligenceFilters query={report.query} maxDate="2026-10-25" />}
+        />
+      </NextIntlClientProvider>,
+    );
+    const disclosure = html.match(/<details id="bi-filters"[^>]*>/);
+    expect(disclosure).not.toBeNull();
+    expect(disclosure?.[0]).not.toMatch(/\sopen(?:\s|=|>)/);
+    expect(html.indexOf('aria-label="Configurar análisis y reposición"')).toBeGreaterThan(
+      disclosure?.index ?? Infinity,
+    );
+    expect(html.indexOf('Ticket promedio')).toBeLessThan(disclosure?.index ?? -1);
+    expect(disclosure?.index ?? Infinity).toBeLessThan(html.indexOf(es.BusinessIntelligence.trend));
+  });
   it('exposes comparative chart controls, rankings and separate inventory columns', (): void => {
     const html = renderToStaticMarkup(
       <NextIntlClientProvider locale="es" messages={es} timeZone="UTC">

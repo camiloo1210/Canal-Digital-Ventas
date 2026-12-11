@@ -28,10 +28,12 @@ function findFilters(
 ): React.ReactElement<{ query: IntelligenceQuery }> | null {
   let result: React.ReactElement<{ query: IntelligenceQuery }> | null = null;
   React.Children.forEach(node, (child): void => {
-    if (!React.isValidElement<{ children?: React.ReactNode }>(child)) return;
+    if (!React.isValidElement<{ children?: React.ReactNode; filters?: React.ReactNode }>(child))
+      return;
+    if (child.type === React.Suspense && child.key !== null) return;
     if (child.type === BusinessIntelligenceFilters)
       result = child as React.ReactElement<{ query: IntelligenceQuery }>;
-    else result = result ?? findFilters(child.props.children);
+    else result = result ?? findFilters(child.props.filters ?? child.props.children);
   });
   return result;
 }
