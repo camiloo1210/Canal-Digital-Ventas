@@ -1,42 +1,49 @@
-import Image from 'next/image';
+import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
+import { AuthSplitLayout } from '@/features/iam/ui/components/auth-split-layout';
 import { SignupBusinessForm } from '@/features/iam/ui/components/signup-business-form';
+import { resolvePublicStoreOrigin } from '@/features/iam/utils/store-url-origin';
 
-export const metadata = {
-  title: 'Business Signup | Canal Digital',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('Storefront.auth.business');
+  return {
+    title: t('metaTitle'),
+  };
+}
 
 export default async function BusinessSignupPage(props: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<React.JSX.Element> {
   const { error } = await props.searchParams;
-  const security = await getTranslations('Security');
+  const [tAuth, tBusiness, tSecurity, requestHeaders] = await Promise.all([
+    getTranslations('Storefront.auth'),
+    getTranslations('Storefront.auth.business'),
+    getTranslations('Security'),
+    headers(),
+  ]);
+
+  const host = requestHeaders.get('x-forwarded-host') ?? requestHeaders.get('host');
+  const protocol = requestHeaders.get('x-forwarded-proto');
+  const storeUrlOrigin = resolvePublicStoreOrigin(host, protocol);
+
+  const notice =
+    error === 'rate_limited'
+      ? tSecurity('rateLimited')
+      : typeof error === 'string' && error.length > 0
+        ? tAuth('errors.oauth')
+        : undefined;
+
   return (
-    <div className="grid min-h-svh lg:grid-cols-2">
-      <div className="flex flex-col gap-4 p-6 md:p-10">
-        <div className="flex justify-center gap-2 md:justify-start">
-          <a href="#" className="flex items-center gap-2 font-medium">
-            <Image src="/Logo.svg" alt="Canal Digital Logo" width={24} height={24} />
-            <span className="font-semibold text-lg">Canal Digital</span>
-          </a>
-        </div>
-        <div className="flex flex-1 items-center justify-center">
-          <div className="w-full max-w-xs">
-            <SignupBusinessForm
-              notice={error === 'rate_limited' ? security('rateLimited') : undefined}
-            />
-          </div>
-        </div>
-      </div>
-      <div className="bg-muted relative hidden lg:flex items-center justify-center sticky top-0 h-svh">
-        <Image
-          src="/Logo.svg"
-          alt="Canal Digital Logo"
-          width={400}
-          height={400}
-          className="object-contain"
-        />
-      </div>
-    </div>
+    <AuthSplitLayout
+      brandHref="/"
+      brandName={tAuth('platform')}
+      logoAlt={tAuth('logo')}
+      panelHeadline={tBusiness('panelHeadline')}
+      panelSummary={tBusiness('panelSummary')}
+      contentMaxWidth="md"
+    >
+      <SignupBusinessForm notice={notice} storeUrlOrigin={storeUrlOrigin} />
+    </AuthSplitLayout>
   );
 }

@@ -12,37 +12,51 @@ import { redirect } from 'next/navigation';
 import { headers } from 'next/headers';
 import { safeAuthReturnPath, buyerAuthHref } from '@/features/iam/utils/auth-return-path';
 
+export type LoginField = 'email' | 'password';
+
 export type ActionState = {
   success: boolean;
   error: string | null;
+  fieldErrors?: Partial<Record<LoginField, string>>;
+  email?: string;
 };
 
 const loginSchema = z.object({
-  email: z.string().email('Please enter a valid email address'),
-  password: z.string().min(1, 'Password is required'),
+  email: z.string().email('email'),
+  password: z.string().min(1, 'passwordRequired'),
 });
 
 export async function loginWithEmailAction(
-  prevState: ActionState,
+  _prevState: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const rawEmail = formData.get('email');
+  const submittedEmail = typeof rawEmail === 'string' ? rawEmail : '';
   const limitMessage = await authenticationLimitMessage();
-  if (limitMessage) return { success: false, error: limitMessage };
+  if (limitMessage) return { success: false, error: limitMessage, email: submittedEmail };
 
   const t = await getTranslations('Storefront.auth.errors');
-  const email = formData.get('email');
   const password = formData.get('password');
 
   // Parse, don't validate at the Server Action boundary
   const validatedFields = loginSchema.safeParse({
-    email: typeof email === 'string' ? resolveStaffLoginIdentifier(email) : email,
+    email: resolveStaffLoginIdentifier(submittedEmail),
     password,
   });
 
   if (!validatedFields.success) {
+    const fieldErrors: Partial<Record<LoginField, string>> = {};
+    for (const issue of validatedFields.error.issues) {
+      const key = issue.path[0];
+      if ((key === 'email' || key === 'password') && !fieldErrors[key]) {
+        fieldErrors[key] = t(key === 'email' ? 'email' : 'passwordRequired');
+      }
+    }
     return {
       success: false,
       error: t(validatedFields.error.issues[0]?.path[0] === 'email' ? 'email' : 'passwordRequired'),
+      fieldErrors,
+      email: submittedEmail,
     };
   }
 
@@ -59,10 +73,10 @@ export async function loginWithEmailAction(
     success = true;
   } catch (error: unknown) {
     if (error instanceof InvalidCredentialsException) {
-      return { success: false, error: t('credentials') };
+      return { success: false, error: t('credentials'), email: submittedEmail };
     }
-    console.error('Unexpected login error:', error);
-    return { success: false, error: t('unexpected') };
+    console.error('Unexpected login error:', error instanceof Error ? error.name : 'UnknownError');
+    return { success: false, error: t('unexpected'), email: submittedEmail };
   }
 
   if (success) {
@@ -70,7 +84,7 @@ export async function loginWithEmailAction(
     redirect(safeAuthReturnPath(formData.get('redirectTo'), '/login'));
   }
 
-  return { success: false, error: null };
+  return { success: false, error: null, email: submittedEmail };
 }
 
 import { cookies } from 'next/headers';
