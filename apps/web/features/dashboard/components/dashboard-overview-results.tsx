@@ -34,7 +34,7 @@ export async function DashboardOverviewResults({
   try {
     overview = await getDashboardOverviewReadRepository().findForManager(userId, tenantId, period);
   } catch (error: unknown) {
-    console.error('[DashboardOverview]', error);
+    console.error('[DashboardOverview]', error instanceof Error ? error.name : 'UnknownError');
     failed = true;
   }
   if (!overview)
@@ -71,10 +71,21 @@ export async function DashboardOverviewResults({
 export function DashboardOverviewSkeleton({ label }: { label: string }): React.JSX.Element {
   return (
     <div role="status" aria-label={label} aria-busy="true" className="space-y-6">
-      <Skeleton aria-hidden="true" className="h-56 rounded-xl motion-reduce:animate-none" />
-      <div aria-hidden="true" className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <Skeleton className="h-80 rounded-xl motion-reduce:animate-none" />
-        <Skeleton className="h-48 rounded-xl motion-reduce:animate-none lg:h-80" />
+      <div aria-hidden="true" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Skeleton className="h-28 rounded-xl motion-reduce:animate-none" />
+        <Skeleton className="h-28 rounded-xl motion-reduce:animate-none" />
+        <Skeleton className="h-28 rounded-xl motion-reduce:animate-none" />
+        <Skeleton className="h-28 rounded-xl motion-reduce:animate-none" />
+      </div>
+      <div aria-hidden="true" className="grid gap-6 lg:grid-cols-12">
+        <div className="space-y-6 lg:col-span-8">
+          <Skeleton className="h-64 rounded-xl motion-reduce:animate-none" />
+          <Skeleton className="h-72 rounded-xl motion-reduce:animate-none" />
+        </div>
+        <div className="space-y-6 lg:col-span-4">
+          <Skeleton className="h-64 rounded-xl motion-reduce:animate-none" />
+          <Skeleton className="h-52 rounded-xl motion-reduce:animate-none" />
+        </div>
       </div>
     </div>
   );

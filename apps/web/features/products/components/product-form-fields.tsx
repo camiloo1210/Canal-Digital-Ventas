@@ -12,7 +12,6 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Field, FieldLabel, FieldDescription, FieldError } from '@/components/ui/field';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import {
   Select,
   SelectTrigger,
@@ -25,8 +24,10 @@ import {
   type ProductFormValues,
   type ProductFieldName,
 } from '@/features/products/schemas/product-form.schema';
+import { cn } from '@/lib/utils';
 
 export type CategoryOption = ProductFormContextReadModel['categories'][number];
+
 interface ProductFormFieldsProps {
   revision: number;
   fieldErrors: Partial<Record<ProductFieldName, string[]>>;
@@ -37,6 +38,7 @@ interface ProductFormFieldsProps {
   currency: string;
   clearField: (name: string) => void;
   onUploadingChange?: (uploading: boolean) => void;
+  onFieldInteract?: () => void;
 }
 
 function ProductInput({
@@ -49,7 +51,9 @@ function ProductInput({
   error,
   revision,
   clearField,
+  onFieldInteract,
   money = false,
+  mono = false,
   fractionDigits,
   limits,
 }: {
@@ -62,13 +66,16 @@ function ProductInput({
   error?: string;
   revision: number;
   clearField: (name: string) => void;
+  onFieldInteract?: () => void;
   money?: boolean;
+  mono?: boolean;
   fractionDigits?: number;
   /** Native length/pattern limits that mirror the schema. */
   limits?: Partial<Pick<TextInputAttributes, 'minLength' | 'maxLength' | 'pattern'>>;
 }): React.JSX.Element {
+  const isNumeric = Boolean(inputMode || money || fractionDigits);
   return (
-    <Field data-invalid={Boolean(error)} className="min-w-0">
+    <Field data-invalid={Boolean(error)} className="min-w-0 gap-1.5">
       <FieldLabel htmlFor={name}>
         {label}
         {required && <span aria-hidden="true">*</span>}
@@ -90,8 +97,15 @@ function ProductInput({
           [help ? name + '-help' : '', error ? name + '-error' : ''].filter(Boolean).join(' ') ||
           undefined
         }
-        className="min-h-11 scroll-mt-6"
-        onChange={(): void => clearField(name)}
+        className={cn(
+          'min-h-11 h-11 bg-card scroll-mt-6',
+          isNumeric && 'tabular-nums',
+          mono && 'font-mono uppercase',
+        )}
+        onChange={(): void => {
+          clearField(name);
+          onFieldInteract?.();
+        }}
         onBlur={
           money || fractionDigits
             ? (event): void => {
@@ -104,7 +118,11 @@ function ProductInput({
             : undefined
         }
       />
-      {help && <FieldDescription id={name + '-help'}>{help}</FieldDescription>}
+      {help && (
+        <FieldDescription id={name + '-help'} className="text-xs">
+          {help}
+        </FieldDescription>
+      )}
       {error && <FieldError id={name + '-error'}>{error}</FieldError>}
     </Field>
   );
@@ -120,147 +138,162 @@ export function ProductFormFields({
   managed,
   currency,
   onUploadingChange,
+  onFieldInteract,
 }: ProductFormFieldsProps): React.JSX.Element {
   const t = useTranslations('CatalogForms');
   const p = useTranslations('Products');
   const errorFor = (name: ProductFieldName): string | undefined => fieldErrors[name]?.[0];
-  const common = { revision, clearField };
+  const common = { revision, clearField, onFieldInteract };
   const categoryError = errorFor('categoryId');
   const items = categories.map((category): { value: string; label: string } => ({
     value: category.id,
     label:
       category.name + (category.status !== 'active' ? ' (' + t('unavailableCategory') + ')' : ''),
   }));
+
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_26rem]">
-      <div className="min-w-0 space-y-6">
-        <Card id="section-basic" className="scroll-mt-32 shadow-none">
-          <CardHeader>
-            <CardTitle>
-              <h2>{t('basicTitle')}</h2>
-            </CardTitle>
-            <CardDescription>{t('basicDescription')}</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="grid gap-6 md:grid-cols-2">
-              <ProductInput
-                {...common}
-                name="name"
-                limits={{ minLength: 2, maxLength: 50 }}
-                label={p('form_name')}
-                value={defaultValues?.name}
-                required
-                help={t('productNameHelp')}
-                error={errorFor('name')}
-              />
-              <ProductInput
-                {...common}
-                name="sku"
-                limits={{
-                  minLength: SKU_INPUT.minLength,
-                  maxLength: SKU_INPUT.maxLength,
-                  pattern: SKU_INPUT.pattern,
-                }}
-                label={p('form_sku')}
-                value={defaultValues?.sku}
-                required
-                help={t('skuHelp')}
-                error={errorFor('sku')}
-              />
-            </div>
-            <Field data-invalid={Boolean(categoryError)}>
-              <FieldLabel htmlFor="categoryId">
-                {p('form_category')}
-                <span aria-hidden="true">*</span>
-              </FieldLabel>
-              <Select
-                key={'category-' + revision}
-                name="categoryId"
-                required
-                defaultValue={defaultValues?.categoryId || null}
-                items={items}
-                onValueChange={(): void => clearField('categoryId')}
+    <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_24rem] xl:gap-10">
+      <div className="min-w-0 space-y-8">
+        <section id="section-basic" className="scroll-mt-32 space-y-5">
+          <div className="space-y-1">
+            <h2 className="text-base font-semibold tracking-tight text-foreground">
+              {t('basicTitle')}
+            </h2>
+            <p className="text-sm text-muted-foreground">{t('basicDescription')}</p>
+          </div>
+          <div className="grid gap-5 md:grid-cols-2">
+            <ProductInput
+              {...common}
+              name="name"
+              limits={{ minLength: 2, maxLength: 50 }}
+              label={p('form_name')}
+              value={defaultValues?.name}
+              required
+              help={t('productNameHelp')}
+              error={errorFor('name')}
+            />
+            <ProductInput
+              {...common}
+              name="sku"
+              mono
+              limits={{
+                minLength: SKU_INPUT.minLength,
+                maxLength: SKU_INPUT.maxLength,
+                pattern: SKU_INPUT.pattern,
+              }}
+              label={p('form_sku')}
+              value={defaultValues?.sku}
+              required
+              help={t('skuHelp')}
+              error={errorFor('sku')}
+            />
+          </div>
+          <Field data-invalid={Boolean(categoryError)} className="gap-1.5">
+            <FieldLabel htmlFor="categoryId">
+              {p('form_category')}
+              <span aria-hidden="true">*</span>
+            </FieldLabel>
+            <Select
+              key={'category-' + revision}
+              name="categoryId"
+              required
+              defaultValue={defaultValues?.categoryId || null}
+              items={items}
+              onValueChange={(): void => {
+                clearField('categoryId');
+                onFieldInteract?.();
+              }}
+            >
+              <SelectTrigger
+                id="categoryId"
+                className="min-h-11 h-11 w-full bg-card scroll-mt-6"
+                aria-invalid={Boolean(categoryError)}
+                aria-describedby={categoryError ? 'categoryId-error' : 'categoryId-help'}
               >
-                <SelectTrigger
-                  id="categoryId"
-                  className="min-h-11 w-full scroll-mt-6"
-                  aria-invalid={Boolean(categoryError)}
-                  aria-describedby={categoryError ? 'categoryId-error' : 'categoryId-help'}
-                >
-                  <SelectValue placeholder={p('form_category_placeholder')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {items.map((item): React.JSX.Element => (
-                    <SelectItem
-                      key={item.value}
-                      value={item.value}
-                      className="min-h-11 whitespace-normal"
-                    >
-                      {item.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <FieldDescription id="categoryId-help">{t('categoryHelp')}</FieldDescription>
-              {categoryError && <FieldError id="categoryId-error">{categoryError}</FieldError>}
-            </Field>
-            <Field data-invalid={Boolean(errorFor('description'))}>
-              <FieldLabel htmlFor="description">
-                {p('form_description')}
-                <span className="font-normal text-muted-foreground">{t('optional')}</span>
-              </FieldLabel>
-              <Textarea
-                key={'description-' + revision}
-                id="description"
-                name="description"
-                maxLength={200}
-                defaultValue={defaultValues?.description ?? ''}
-                className="min-h-28 scroll-mt-6"
-                aria-invalid={Boolean(errorFor('description'))}
-                aria-describedby={
-                  'description-help' + (errorFor('description') ? ' description-error' : '')
-                }
-                onChange={(): void => clearField('description')}
-              />
-              <FieldDescription id="description-help">{t('descriptionHelp')}</FieldDescription>
-              {errorFor('description') && (
-                <FieldError id="description-error">{errorFor('description')}</FieldError>
-              )}
-            </Field>
-          </CardContent>
-        </Card>
-        <Card id="section-pricing" className="scroll-mt-32 shadow-none">
-          <CardHeader>
-            <CardTitle>
-              <h2>{t('pricingTitle')}</h2>
-            </CardTitle>
-            <CardDescription>{t('currencyHelp', { currency })}</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="grid gap-6 md:grid-cols-2">
-              <ProductInput
-                {...common}
-                name="price"
-                label={t('price', { currency })}
-                value={defaultValues?.price}
-                required
-                inputMode="decimal"
-                money
-                help={t('moneyHelp')}
-                error={errorFor('price')}
-              />
-              <ProductInput
-                {...common}
-                name="cost"
-                label={t('cost', { currency })}
-                value={defaultValues?.cost}
-                required
-                inputMode="decimal"
-                money
-                help={t('costHelp')}
-                error={errorFor('cost')}
-              />
-            </div>
+                <SelectValue placeholder={p('form_category_placeholder')} />
+              </SelectTrigger>
+              <SelectContent>
+                {items.map((item): React.JSX.Element => (
+                  <SelectItem
+                    key={item.value}
+                    value={item.value}
+                    className="min-h-11 whitespace-normal"
+                  >
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <FieldDescription id="categoryId-help" className="text-xs">
+              {t('categoryHelp')}
+            </FieldDescription>
+            {categoryError && <FieldError id="categoryId-error">{categoryError}</FieldError>}
+          </Field>
+          <Field data-invalid={Boolean(errorFor('description'))} className="gap-1.5">
+            <FieldLabel htmlFor="description">
+              {p('form_description')}
+              <span className="font-normal text-muted-foreground">{t('optional')}</span>
+            </FieldLabel>
+            <Textarea
+              key={'description-' + revision}
+              id="description"
+              name="description"
+              maxLength={200}
+              defaultValue={defaultValues?.description ?? ''}
+              className="min-h-24 bg-card scroll-mt-6"
+              aria-invalid={Boolean(errorFor('description'))}
+              aria-describedby={
+                'description-help' + (errorFor('description') ? ' description-error' : '')
+              }
+              onChange={(): void => {
+                clearField('description');
+                onFieldInteract?.();
+              }}
+            />
+            <FieldDescription id="description-help" className="text-xs">
+              {t('descriptionHelp')}
+            </FieldDescription>
+            {errorFor('description') && (
+              <FieldError id="description-error">{errorFor('description')}</FieldError>
+            )}
+          </Field>
+        </section>
+
+        <section
+          id="section-pricing"
+          className="scroll-mt-32 space-y-5 border-t border-border/80 pt-8"
+        >
+          <div className="space-y-1">
+            <h2 className="text-base font-semibold tracking-tight text-foreground">
+              {t('pricingTitle')}
+            </h2>
+            <p className="text-sm text-muted-foreground">{t('currencyHelp', { currency })}</p>
+          </div>
+          <div className="grid gap-5 md:grid-cols-2">
+            <ProductInput
+              {...common}
+              name="price"
+              label={t('price', { currency })}
+              value={defaultValues?.price}
+              required
+              inputMode="decimal"
+              money
+              help={t('moneyHelp')}
+              error={errorFor('price')}
+            />
+            <ProductInput
+              {...common}
+              name="cost"
+              label={t('cost', { currency })}
+              value={defaultValues?.cost}
+              required
+              inputMode="decimal"
+              money
+              help={t('costHelp')}
+              error={errorFor('cost')}
+            />
+          </div>
+          <div className="grid gap-5 md:grid-cols-2 md:items-start">
             <ProductInput
               {...common}
               name="stock"
@@ -271,8 +304,8 @@ export function ProductFormFields({
               help={t('stockHelp')}
               error={errorFor('stock')}
             />
-            <Field data-invalid={Boolean(errorFor('isVatExempt'))}>
-              <div className="flex min-h-11 items-center gap-3 rounded-lg border p-3">
+            <Field data-invalid={Boolean(errorFor('isVatExempt'))} className="md:pt-7">
+              <div className="flex min-h-11 items-center gap-3">
                 <Checkbox
                   key={'vat-' + revision}
                   id="isVatExempt"
@@ -281,7 +314,10 @@ export function ProductFormFields({
                   defaultChecked={
                     defaultValues?.isVatExempt === 'on' || defaultValues?.isVatExempt === 'true'
                   }
-                  onCheckedChange={(): void => clearField('isVatExempt')}
+                  onCheckedChange={(): void => {
+                    clearField('isVatExempt');
+                    onFieldInteract?.();
+                  }}
                   aria-invalid={Boolean(errorFor('isVatExempt'))}
                   aria-describedby={errorFor('isVatExempt') ? 'isVatExempt-error' : undefined}
                 />
@@ -293,108 +329,115 @@ export function ProductFormFields({
                 <FieldError id="isVatExempt-error">{errorFor('isVatExempt')}</FieldError>
               )}
             </Field>
-          </CardContent>
-        </Card>
-        <Card id="section-wholesale" className="scroll-mt-32 shadow-none">
-          <CardHeader>
-            <CardTitle>
-              <h2>{t('wholesaleTitle')}</h2>
-            </CardTitle>
-            <CardDescription>{t('wholesaleHelp')}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid gap-6 md:grid-cols-2">
-              <ProductInput
-                {...common}
-                name="wholesalePrice"
-                label={t('wholesalePrice', { currency })}
-                value={defaultValues?.wholesalePrice}
-                inputMode="decimal"
-                money
-                error={errorFor('wholesalePrice')}
-              />
-              <ProductInput
-                {...common}
-                name="wholesaleMinQuantity"
-                label={p('form_wholesale_min')}
-                value={defaultValues?.wholesaleMinQuantity}
-                inputMode="numeric"
-                help={t('wholesaleQuantityHelp')}
-                error={errorFor('wholesaleMinQuantity')}
-              />
-            </div>
-          </CardContent>
-        </Card>
-        <Card id="section-package" className="scroll-mt-32 shadow-none">
-          <CardHeader>
-            <CardTitle>
-              <h2>{t('packageTitle')}</h2>
-            </CardTitle>
-            <CardDescription>{t('packageHelp')}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid gap-6 md:grid-cols-2">
-              <ProductInput
-                {...common}
-                name="weightKg"
-                label={t('weightKg')}
-                value={defaultValues?.weightKg}
-                inputMode="decimal"
-                fractionDigits={3}
-                help={t('weightHelp')}
-                error={errorFor('weightKg')}
-              />
-              <ProductInput
-                {...common}
-                name="lengthCm"
-                label={t('lengthCm')}
-                value={defaultValues?.lengthCm}
-                inputMode="decimal"
-                fractionDigits={1}
-                help={t('dimensionHelp')}
-                error={errorFor('lengthCm')}
-              />
-              <ProductInput
-                {...common}
-                name="widthCm"
-                label={t('widthCm')}
-                value={defaultValues?.widthCm}
-                inputMode="decimal"
-                fractionDigits={1}
-                help={t('dimensionHelp')}
-                error={errorFor('widthCm')}
-              />
-              <ProductInput
-                {...common}
-                name="heightCm"
-                label={t('heightCm')}
-                value={defaultValues?.heightCm}
-                inputMode="decimal"
-                fractionDigits={1}
-                help={t('dimensionHelp')}
-                error={errorFor('heightCm')}
-              />
-            </div>
-          </CardContent>
-        </Card>
+          </div>
+        </section>
+
+        <section
+          id="section-wholesale"
+          className="scroll-mt-32 space-y-5 border-t border-border/80 pt-8"
+        >
+          <div className="space-y-1">
+            <h2 className="text-base font-semibold tracking-tight text-foreground">
+              {t('wholesaleTitle')}
+            </h2>
+            <p className="text-sm text-muted-foreground">{t('wholesaleHelp')}</p>
+          </div>
+          <div className="grid gap-5 md:grid-cols-2">
+            <ProductInput
+              {...common}
+              name="wholesalePrice"
+              label={t('wholesalePrice', { currency })}
+              value={defaultValues?.wholesalePrice}
+              inputMode="decimal"
+              money
+              error={errorFor('wholesalePrice')}
+            />
+            <ProductInput
+              {...common}
+              name="wholesaleMinQuantity"
+              label={p('form_wholesale_min')}
+              value={defaultValues?.wholesaleMinQuantity}
+              inputMode="numeric"
+              help={t('wholesaleQuantityHelp')}
+              error={errorFor('wholesaleMinQuantity')}
+            />
+          </div>
+        </section>
+
+        <section
+          id="section-package"
+          className="scroll-mt-32 space-y-5 border-t border-border/80 pt-8"
+        >
+          <div className="space-y-1">
+            <h2 className="text-base font-semibold tracking-tight text-foreground">
+              {t('packageTitle')}
+            </h2>
+            <p className="text-sm text-muted-foreground">{t('packageHelp')}</p>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <ProductInput
+              {...common}
+              name="weightKg"
+              label={t('weightKg')}
+              value={defaultValues?.weightKg}
+              inputMode="decimal"
+              fractionDigits={3}
+              help={t('weightHelp')}
+              error={errorFor('weightKg')}
+            />
+            <ProductInput
+              {...common}
+              name="lengthCm"
+              label={t('lengthCm')}
+              value={defaultValues?.lengthCm}
+              inputMode="decimal"
+              fractionDigits={1}
+              help={t('dimensionHelp')}
+              error={errorFor('lengthCm')}
+            />
+            <ProductInput
+              {...common}
+              name="widthCm"
+              label={t('widthCm')}
+              value={defaultValues?.widthCm}
+              inputMode="decimal"
+              fractionDigits={1}
+              help={t('dimensionHelp')}
+              error={errorFor('widthCm')}
+            />
+            <ProductInput
+              {...common}
+              name="heightCm"
+              label={t('heightCm')}
+              value={defaultValues?.heightCm}
+              inputMode="decimal"
+              fractionDigits={1}
+              help={t('dimensionHelp')}
+              error={errorFor('heightCm')}
+            />
+          </div>
+        </section>
       </div>
-      <Card id="section-images" className="min-w-0 scroll-mt-32 shadow-none">
-        <CardHeader>
-          <CardTitle>
-            <h2>{t('imageTitle')}</h2>
-          </CardTitle>
-          <CardDescription>{t('imageHelp')}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ProductGalleryField
-            initialUrls={galleryUrls ?? []}
-            managed={managed}
-            error={errorFor('image')}
-            clearField={clearField}
-            onUploadingChange={onUploadingChange}
-          />
-        </CardContent>
-      </Card>
+
+      <section
+        id="section-images"
+        className="min-w-0 scroll-mt-32 space-y-4 border-t border-border/80 pt-8 xl:sticky xl:top-24 xl:border-t-0 xl:border-l xl:pt-0 xl:pl-8"
+      >
+        <div className="space-y-1">
+          <h2 className="text-base font-semibold tracking-tight text-foreground">
+            {t('imageTitle')}
+          </h2>
+          <p className="text-sm text-muted-foreground">{t('imageHelp')}</p>
+        </div>
+        <ProductGalleryField
+          initialUrls={galleryUrls ?? []}
+          managed={managed}
+          error={errorFor('image')}
+          clearField={clearField}
+          onUploadingChange={onUploadingChange}
+          onGalleryChange={onFieldInteract}
+        />
+      </section>
     </div>
   );
 }

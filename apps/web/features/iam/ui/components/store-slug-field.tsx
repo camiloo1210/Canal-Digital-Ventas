@@ -111,7 +111,7 @@ export function StoreSlugField({
             onStoreNameChange(e.target.value)
           }
           onBlur={onStoreNameBlur}
-          className="h-11 text-base md:text-sm"
+          className="h-12 text-base"
         />
         {storeNameError && <FieldError id="storeName-error">{storeNameError}</FieldError>}
       </Field>
@@ -206,7 +206,7 @@ export function StoreSlugField({
             onStoreSlugChange(e.target.value)
           }
           onBlur={onStoreSlugBlur}
-          className="h-11 text-base tracking-normal placeholder:text-muted-foreground/60 md:text-sm"
+          className="h-12 text-base tracking-normal placeholder:text-muted-foreground/60"
         />
 
         {storeSlugError && <FieldError id="storeSlug-error">{storeSlugError}</FieldError>}

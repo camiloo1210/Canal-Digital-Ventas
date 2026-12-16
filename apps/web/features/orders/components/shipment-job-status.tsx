@@ -99,13 +99,10 @@ export function ShipmentJobStatus({ orderId, job }: ShipmentJobStatusProps): Rea
   const reason = reasonMessageKey(job.reason);
   const attention = job.state === 'needs_attention' || job.state === 'failed';
   return (
-    <section
-      aria-labelledby={'shipment-job-' + orderId}
-      className="space-y-3 rounded-lg border p-4 text-sm"
-    >
-      <h3 id={'shipment-job-' + orderId} className="font-semibold">
+    <section aria-labelledby={'shipment-job-' + orderId} className="space-y-3 text-sm">
+      <h4 id={'shipment-job-' + orderId} className="text-sm font-medium text-foreground">
         {t('title')}
-      </h3>
+      </h4>
       {job.state === 'queued' && <p role="status">{t('queued')}</p>}
       {job.state === 'creating' && <p role="status">{t('creating')}</p>}
       {job.state === 'done' && (

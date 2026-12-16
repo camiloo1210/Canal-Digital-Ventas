@@ -17,6 +17,7 @@ const row = {
   period_revenue: '50000',
   previous_revenue: '40000',
   period_orders: 5,
+  period_currency_orders: 5,
   lifetime_revenue: '900000',
   lifetime_orders: 40,
   buying_customers: 3,
@@ -24,6 +25,7 @@ const row = {
   active_products: 150,
   active_categories: 9,
   out_of_stock: 7,
+  low_stock: 4,
   without_image: 11,
   recent_orders: [
     {
@@ -49,6 +51,7 @@ describe('dashboard operational projection', (): void => {
       awaitingPreparation: 37,
       activeProducts: 150,
       outOfStock: 7,
+      lowStock: 4,
       observedAt: '2026-10-19T17:00:00.000Z',
     });
     expect(result?.recentOrders).toEqual([
@@ -78,6 +81,7 @@ describe('dashboard operational projection', (): void => {
       revenueChangeBps: 2500,
       excludedCurrencyOrders: 0,
       orderCount: 5,
+      averageOrderValueCents: 10000,
       lifetimeRevenueCents: 900000,
       lifetimeOrderCount: 40,
       totalCustomers: 21,
@@ -102,15 +106,23 @@ describe('dashboard operational projection', (): void => {
   });
   it('preserves real zero counts and an empty order list', async (): Promise<void> => {
     const adapter = new PostgresDashboardOverviewReadAdapter(
-      vi
-        .fn()
-        .mockResolvedValue([
-          { ...row, awaiting_preparation: 0, active_products: 0, recent_orders: [] },
-        ]) as unknown as postgres.Sql<Record<string, unknown>>,
+      vi.fn().mockResolvedValue([
+        {
+          ...row,
+          awaiting_preparation: 0,
+          active_products: 0,
+          period_orders: 0,
+          period_currency_orders: 0,
+          low_stock: 0,
+          recent_orders: [],
+        },
+      ]) as unknown as postgres.Sql<Record<string, unknown>>,
     );
     const result = await adapter.findForManager('actor', 'tenant', period);
     expect(result?.awaitingPreparation).toBe(0);
     expect(result?.activeProducts).toBe(0);
+    expect(result?.lowStock).toBe(0);
+    expect(result?.kpis.averageOrderValueCents).toBeNull();
     expect(result?.recentOrders).toEqual([]);
   });
   it('translates database errors instead of returning a misleading empty summary', async (): Promise<void> => {

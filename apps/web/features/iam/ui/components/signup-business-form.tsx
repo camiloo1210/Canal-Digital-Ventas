@@ -69,7 +69,7 @@ function GoogleSubmitButton({
       variant="outline"
       type="submit"
       disabled={pending}
-      className="min-h-11 h-11 w-full cursor-pointer font-medium focus-visible:ring-2 focus-visible:ring-ring"
+      className="min-h-12 h-12 w-full cursor-pointer text-base font-medium focus-visible:ring-2 focus-visible:ring-ring"
     >
       {pending ? (
         <Loader2
@@ -236,11 +236,11 @@ export function SignupBusinessForm({
 
   return (
     <div className={cn('flex flex-col gap-5', className)}>
-      <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-[-0.025em] text-foreground text-balance sm:text-[1.75rem]">
+      <header className="flex flex-col gap-1.5">
+        <h1 className="text-2xl font-semibold tracking-[-0.025em] text-foreground text-balance sm:text-[2rem] sm:leading-tight">
           {t('title')}
         </h1>
-        <p className="text-sm leading-relaxed text-muted-foreground text-pretty">
+        <p className="text-base leading-relaxed text-muted-foreground text-pretty">
           {t('description')}
         </p>
       </header>
@@ -316,7 +316,7 @@ export function SignupBusinessForm({
                     updateField('firstName', e.target.value)
                   }
                   onBlur={(): void => handleBlur('firstName')}
-                  className="h-11 text-base md:text-sm"
+                  className="h-12 text-base"
                 />
                 {firstNameError && <FieldError id="firstName-error">{firstNameError}</FieldError>}
               </Field>
@@ -340,7 +340,7 @@ export function SignupBusinessForm({
                     updateField('lastName', e.target.value)
                   }
                   onBlur={(): void => handleBlur('lastName')}
-                  className="h-11 text-base md:text-sm"
+                  className="h-12 text-base"
                 />
                 {lastNameError && <FieldError id="lastName-error">{lastNameError}</FieldError>}
               </Field>
@@ -366,7 +366,7 @@ export function SignupBusinessForm({
                   updateField('email', e.target.value)
                 }
                 onBlur={(): void => handleBlur('email')}
-                className="h-11 text-base md:text-sm"
+                className="h-12 text-base"
               />
               {emailError && <FieldError id="email-error">{emailError}</FieldError>}
             </Field>
@@ -429,7 +429,7 @@ export function SignupBusinessForm({
           <Button
             type="submit"
             disabled={isPending}
-            className="min-h-11 h-11 w-full cursor-pointer font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="min-h-12 h-12 w-full cursor-pointer text-base font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
             {isPending && (
               <Loader2

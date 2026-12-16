@@ -21,18 +21,21 @@ vi.mock('@/features/categories/components/category-card-actions', (): object => 
 }));
 
 describe('catalog presentation', (): void => {
-  it('shows the selected product category by name and keeps it in the search form', async (): Promise<void> => {
+  it('shows the selected product category by name in a flat auto-filtering toolbar without a redundant search button', async (): Promise<void> => {
     const id = '550e8400-e29b-41d4-a716-446655440000';
     const html = renderToStaticMarkup(
       await CatalogToolbar({
         kind: 'products',
-        query: parseCatalogQuery({ category: id }, 'products'),
+        query: parseCatalogQuery({ q: 'tempera', category: id }, 'products'),
         categoryOptions: [{ id, name: 'Útiles escolares' }],
       }),
     );
     expect(html).toContain('Útiles escolares');
     expect(html).toContain(`name="category" value="${id}"`);
     expect(html).toContain('Limpiar filtros');
+    expect(html).toContain('aria-label="Limpiar búsqueda"');
+    expect(html).not.toContain('>Buscar<');
+    expect(html).not.toContain('rounded-xl border bg-card p-4');
   });
   it('makes record 51 reachable and preserves filters in the next page URL', async (): Promise<void> => {
     const html = renderToStaticMarkup(
@@ -58,7 +61,7 @@ describe('catalog presentation', (): void => {
     expect(html).toContain('Página siguiente');
     expect(html).not.toContain('aria-current="page"');
   });
-  it('shows complete names and actual currency, SKU, stock and category without truncation', async (): Promise<void> => {
+  it('shows complete names, grouped stock counts, 0-stock alerts, and actual currency without truncation', async (): Promise<void> => {
     const name = 'Un producto con un nombre completo considerablemente más largo que una tarjeta';
     const html = renderToStaticMarkup(
       await ProductCatalogTable({
@@ -74,12 +77,38 @@ describe('catalog presentation', (): void => {
             status: 'out_of_stock',
             imageUrl: null,
           },
+          {
+            id: 'product-zero',
+            name: 'Sacapuntas',
+            sku: 'SAC-01',
+            categoryName: 'Útiles',
+            priceCents: 200000,
+            currency: 'USD',
+            stock: 0,
+            status: 'active',
+            imageUrl: null,
+          },
+          {
+            id: 'product-high',
+            name: 'Témpera',
+            sku: 'TEM-01',
+            categoryName: 'Arte',
+            priceCents: 500,
+            currency: 'USD',
+            stock: 8976,
+            status: 'active',
+            imageUrl: null,
+          },
         ],
       }),
     );
     expect(html).toContain(name);
     expect(html).toContain('SKU-51');
     expect(html).toContain('123,45');
+    expect(html).toContain('2.000,00');
+    expect(html).toContain('8.976');
+    expect(html).toContain('Sin stock');
+    expect(html).toContain('text-destructive');
     expect(html).toContain('€');
     expect(html).toContain('51 unidades');
     expect(html).toContain('Agotado');

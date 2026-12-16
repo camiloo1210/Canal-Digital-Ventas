@@ -93,7 +93,7 @@ export function PasswordField({
           aria-describedby={describedBy}
           onChange={(e: React.ChangeEvent<HTMLInputElement>): void => onChange(e.target.value)}
           onBlur={onBlur}
-          className="h-11 pr-11 text-base md:text-sm"
+          className="h-12 pr-12 text-base"
         />
         <button
           type="button"
@@ -102,13 +102,13 @@ export function PasswordField({
           aria-label={visible ? hideLabel : showLabel}
           aria-pressed={visible}
           className={cn(
-            'absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset motion-reduce:transition-none cursor-pointer disabled:pointer-events-none disabled:opacity-50',
+            'absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-lg text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset motion-reduce:transition-none cursor-pointer disabled:pointer-events-none disabled:opacity-50',
           )}
         >
           {visible ? (
-            <EyeOff className="size-4" aria-hidden="true" />
+            <EyeOff className="size-[18px]" aria-hidden="true" />
           ) : (
-            <Eye className="size-4" aria-hidden="true" />
+            <Eye className="size-[18px]" aria-hidden="true" />
           )}
         </button>
       </div>

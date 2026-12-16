@@ -40,10 +40,14 @@ export function ProductForm({
     initialState,
   );
   const [uploading, setUploading] = useState(false);
+  const [dirty, setDirty] = useState(!product);
   const uploadingRef = useRef(false);
   const handleUploadingChange = (value: boolean): void => {
     uploadingRef.current = value;
     setUploading(value);
+  };
+  const markDirty = (): void => {
+    setDirty(true);
   };
   const t = useTranslations('CatalogForms');
   const p = useTranslations('Products');
@@ -75,6 +79,8 @@ export function ProductForm({
       action={formAction}
       noValidate
       className="space-y-6"
+      onInput={markDirty}
+      onChange={markDirty}
       onReset={(event): void => event.preventDefault()}
       onSubmit={(event): void => {
         if (uploadingRef.current) {
@@ -119,6 +125,7 @@ export function ProductForm({
           fieldErrors={visibleErrors}
           clearField={clearField}
           onUploadingChange={handleUploadingChange}
+          onFieldInteract={markDirty}
         />
       </fieldset>
       <CatalogFormActions
@@ -127,6 +134,7 @@ export function ProductForm({
         pendingLabel={t('saving')}
         blocked={uploading}
         blockedMessage={t('saveBlockedWhileUploading')}
+        unchanged={Boolean(product) && !dirty && !state.error}
       />
     </form>
   );

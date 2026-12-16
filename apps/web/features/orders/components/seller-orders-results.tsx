@@ -121,8 +121,10 @@ export async function SellerOrdersResults({
         </Alert>
       )}
       <section aria-label={t('title')} className="overflow-hidden rounded-xl border bg-card">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-4 sm:px-5">
-          <p className="text-sm font-medium">{t('count', { count: result.totalItems })}</p>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3.5 sm:px-5">
+          <p className="text-sm font-medium tabular-nums">
+            {t('count', { count: result.totalItems })}
+          </p>
           <p className="text-xs text-muted-foreground">{t('sort')}</p>
         </div>
         {result.items.length === 0 ? (
@@ -153,8 +155,8 @@ export async function SellerOrdersResults({
         ) : (
           <SellerOrdersTable orders={result.items} query={query} />
         )}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t p-4 sm:px-5">
-          <p role="status" className="text-sm text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t px-4 py-3.5 sm:px-5">
+          <p role="status" className="text-sm text-muted-foreground tabular-nums">
             {t('range', {
               from: result.totalItems ? (query.page - 1) * 25 + 1 : 0,
               to: Math.min(query.page * 25, result.totalItems),

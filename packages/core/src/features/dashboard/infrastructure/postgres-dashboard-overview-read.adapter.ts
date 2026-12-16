@@ -19,6 +19,7 @@ interface OverviewRow {
   period_revenue: string;
   previous_revenue: string;
   period_orders: number;
+  period_currency_orders?: number;
   lifetime_revenue: string;
   lifetime_orders: number;
   foreign_currency_orders: number;
@@ -27,6 +28,7 @@ interface OverviewRow {
   active_products: number;
   active_categories: number;
   out_of_stock: number;
+  low_stock?: number;
   without_image: number;
   recent_orders: {
     id: string;
@@ -60,11 +62,11 @@ export class PostgresDashboardOverviewReadAdapter implements DashboardOverviewRe
       // One statement gives counts and the recent list the same database snapshot.
       const rows = await this.sql<OverviewRow[]>`
         SELECT t.name,t.slug,t.base_currency AS currency,current_timestamp AS observed_at,
-          k.period_ends,k.period_revenue,k.previous_revenue,k.period_orders,k.lifetime_revenue,
-          k.lifetime_orders,k.buying_customers,k.foreign_currency_orders,
+          k.period_ends,k.period_revenue,k.previous_revenue,k.period_orders,k.period_currency_orders,
+          k.lifetime_revenue,k.lifetime_orders,k.buying_customers,k.foreign_currency_orders,
           (SELECT count(*)::int FROM sales.customers cu WHERE cu.tenant_id=t.id) AS total_customers,
           o.awaiting_preparation,o.processing,o.shipped,o.pending_payment,
-          p.active_products,p.out_of_stock,p.without_image,
+          p.active_products,p.out_of_stock,p.low_stock,p.without_image,
           (SELECT count(*)::int FROM catalog.categories c WHERE c.tenant_id=t.id AND c.status='active') AS active_categories,
           coalesce((SELECT jsonb_agg(r ORDER BY r.created_at DESC,r.id DESC) FROM (
             SELECT ord.id,ord.order_number,ord.status,ord.created_at,ord.total_amount_cents,ord.currency,
@@ -86,6 +88,7 @@ export class PostgresDashboardOverviewReadAdapter implements DashboardOverviewRe
             coalesce(sum(n.net) FILTER (WHERE n.currency=t.base_currency AND n.created_at>=b.ends-${period.days}::int*interval '1 day' AND n.created_at<b.ends),0)::text AS period_revenue,
             coalesce(sum(n.net) FILTER (WHERE n.currency=t.base_currency AND n.created_at>=b.ends-${period.days}::int*2*interval '1 day' AND n.created_at<b.ends-${period.days}::int*interval '1 day'),0)::text AS previous_revenue,
             (count(*) FILTER (WHERE n.created_at>=b.ends-${period.days}::int*interval '1 day' AND n.created_at<b.ends))::int AS period_orders,
+            (count(*) FILTER (WHERE n.currency=t.base_currency AND n.created_at>=b.ends-${period.days}::int*interval '1 day' AND n.created_at<b.ends))::int AS period_currency_orders,
             coalesce(sum(n.net) FILTER (WHERE n.currency=t.base_currency),0)::text AS lifetime_revenue,
             (count(*) FILTER (WHERE n.currency<>t.base_currency))::int AS foreign_currency_orders,
             count(n.customer_id)::int AS lifetime_orders,
@@ -108,6 +111,7 @@ export class PostgresDashboardOverviewReadAdapter implements DashboardOverviewRe
         CROSS JOIN LATERAL (
           SELECT count(*) FILTER (WHERE status='active')::int AS active_products,
             count(*) FILTER (WHERE status IN ('active','out_of_stock') AND stock=0)::int AS out_of_stock,
+            count(*) FILTER (WHERE status='active' AND stock>0 AND stock<5)::int AS low_stock,
             count(*) FILTER (WHERE status='active' AND image_url IS NULL)::int AS without_image
           FROM catalog.products WHERE tenant_id=t.id
         ) p
@@ -118,6 +122,11 @@ export class PostgresDashboardOverviewReadAdapter implements DashboardOverviewRe
       const ends = row.period_ends.getTime();
       const revenue = BigInt(row.period_revenue);
       const previous = BigInt(row.previous_revenue);
+      const aovOrderCount = row.period_currency_orders ?? row.period_orders;
+      const averageOrderValueCents =
+        aovOrderCount > 0
+          ? safeInteger((revenue + BigInt(aovOrderCount) / BigInt(2)) / BigInt(aovOrderCount))
+          : null;
       return {
         kpis: {
           currency: row.currency,
@@ -131,6 +140,7 @@ export class PostgresDashboardOverviewReadAdapter implements DashboardOverviewRe
               : safeInteger(((revenue - previous) * BigInt(10000)) / previous),
           excludedCurrencyOrders: row.foreign_currency_orders ?? 0,
           orderCount: row.period_orders,
+          averageOrderValueCents,
           lifetimeRevenueCents: safeInteger(row.lifetime_revenue),
           lifetimeOrderCount: row.lifetime_orders,
           totalCustomers: row.total_customers,
@@ -146,6 +156,7 @@ export class PostgresDashboardOverviewReadAdapter implements DashboardOverviewRe
         activeProducts: row.active_products,
         activeCategories: row.active_categories,
         outOfStock: row.out_of_stock,
+        lowStock: row.low_stock ?? 0,
         withoutImage: row.without_image,
         recentOrders: row.recent_orders.map(
           (order): DashboardOverviewReadModel['recentOrders'][number] => ({

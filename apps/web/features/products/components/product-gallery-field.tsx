@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import { ImageIcon, RotateCcw, Star, X } from 'lucide-react';
+import { ImageIcon, RotateCcw, Star, Upload, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Field, FieldLabel, FieldDescription, FieldError } from '@/components/ui/field';
+import { Field, FieldDescription, FieldError } from '@/components/ui/field';
 import { useTenantId } from '@/features/dashboard/components/tenant-scope';
 import { createClient } from '@/lib/supabase/client';
 import { createProductImageUploadsAction } from '@/features/products/actions/product-image-uploads.actions';
@@ -34,6 +34,7 @@ interface ProductGalleryFieldProps {
   managed: boolean;
   clearField: (name: string) => void;
   onUploadingChange?: (uploading: boolean) => void;
+  onGalleryChange?: () => void;
 }
 
 interface GalleryTile {
@@ -76,6 +77,7 @@ export function ProductGalleryField({
   managed,
   clearField,
   onUploadingChange,
+  onGalleryChange,
 }: ProductGalleryFieldProps): React.JSX.Element {
   const t = useTranslations('CatalogForms');
   const tenantId = useTenantId();
@@ -104,6 +106,7 @@ export function ProductGalleryField({
     })),
   ];
   const remainingSlots = Math.max(0, PRODUCT_IMAGE_MAX_COUNT - existing.length);
+  const canAddMore = tiles.length < PRODUCT_IMAGE_MAX_COUNT;
 
   const commitPending = (next: PendingImage[]): void => {
     pendingRef.current = next;
@@ -169,7 +172,10 @@ export function ProductGalleryField({
     setRejectedCount(incoming.length - valid.length);
     setLimitHit(fresh.length > room);
     commitPending([...pendingRef.current, ...accepted]);
-    if (accepted.length > 0) startUploads(accepted);
+    if (accepted.length > 0) {
+      onGalleryChange?.();
+      startUploads(accepted);
+    }
   };
 
   const retryPending = (id: string): void => {
@@ -187,6 +193,7 @@ export function ProductGalleryField({
     const target = pendingRef.current.find((entry): boolean => entry.id === id);
     if (target) URL.revokeObjectURL(target.url);
     setLimitHit(false);
+    onGalleryChange?.();
     commitPending(pendingRef.current.filter((entry): boolean => entry.id !== id));
   };
   const pendingById = new Map(pending.map((entry): [string, PendingImage] => [entry.id, entry]));
@@ -201,9 +208,11 @@ export function ProductGalleryField({
   const removeExisting = (url: string): void => {
     clearField('image');
     setLimitHit(false);
+    onGalleryChange?.();
     setExisting((current): string[] => current.filter((entry): boolean => entry !== url));
   };
   const makeCover = (url: string): void => {
+    onGalleryChange?.();
     setExisting((current): string[] => [url, ...current.filter((entry): boolean => entry !== url)]);
   };
 
@@ -240,7 +249,7 @@ export function ProductGalleryField({
             <li
               key={tile.key}
               className={cn(
-                'relative overflow-hidden rounded-xl border bg-muted/30',
+                'relative overflow-hidden rounded-xl border border-border/80 bg-muted/30',
                 index === 0 ? 'col-span-2 aspect-[4/3]' : 'aspect-square',
               )}
             >
@@ -251,19 +260,19 @@ export function ProductGalleryField({
                 unoptimized
                 sizes={
                   index === 0
-                    ? '(min-width: 1280px) 26rem, 36rem'
-                    : '(min-width: 1280px) 13rem, 18rem'
+                    ? '(min-width: 1280px) 24rem, 36rem'
+                    : '(min-width: 1280px) 12rem, 18rem'
                 }
                 className={index === 0 ? 'object-contain' : 'object-cover'}
               />
-              <div className="absolute left-1.5 top-1.5 flex gap-1">
+              <div className="absolute left-2 top-2 flex gap-1">
                 {index === 0 && (
-                  <span className="rounded-md bg-primary px-1.5 py-0.5 text-xs font-medium text-primary-foreground">
+                  <span className="rounded-md bg-foreground/90 px-2 py-0.5 text-xs font-medium text-background">
                     {t('imageCover')}
                   </span>
                 )}
                 {tile.kind === 'new' && (
-                  <span className="rounded-md bg-secondary px-1.5 py-0.5 text-xs font-medium text-secondary-foreground">
+                  <span className="rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
                     {t('imageNewBadge')}
                   </span>
                 )}
@@ -271,33 +280,33 @@ export function ProductGalleryField({
               {tile.kind === 'new' && (
                 <span
                   role="status"
-                  className="absolute inset-x-1.5 top-9 rounded-md bg-background/90 px-1.5 py-0.5 text-xs"
+                  className="absolute inset-x-2 top-9 rounded-md bg-background/90 px-2 py-0.5 text-xs"
                 >
                   {statusText(pendingById.get(tile.id))}
                 </span>
               )}
-              <div className="absolute inset-x-1.5 bottom-1.5 flex justify-between gap-1">
+              <div className="absolute inset-x-2 bottom-2 flex justify-between gap-1.5">
                 {tile.kind === 'new' && pendingById.get(tile.id)?.failure === 'uploadFailed' ? (
                   <Button
                     type="button"
                     size="icon"
                     variant="secondary"
-                    className="size-11"
+                    className="size-11 shadow-sm"
                     aria-label={t('imageRetry', { n: index + 1 })}
                     onClick={(): void => retryPending(tile.id)}
                   >
-                    <RotateCcw aria-hidden="true" />
+                    <RotateCcw className="size-4" aria-hidden="true" />
                   </Button>
                 ) : tile.kind === 'existing' && index !== 0 ? (
                   <Button
                     type="button"
                     size="icon"
                     variant="secondary"
-                    className="size-11"
+                    className="size-11 bg-background/90 shadow-sm hover:bg-background"
                     aria-label={t('imageMakeCover', { n: index + 1 })}
                     onClick={(): void => makeCover(tile.url)}
                   >
-                    <Star aria-hidden="true" />
+                    <Star className="size-4" aria-hidden="true" />
                   </Button>
                 ) : (
                   <span />
@@ -305,8 +314,8 @@ export function ProductGalleryField({
                 <Button
                   type="button"
                   size="icon"
-                  variant="destructive"
-                  className="size-11"
+                  variant="secondary"
+                  className="size-11 bg-background/90 text-destructive shadow-sm hover:bg-destructive hover:text-destructive-foreground"
                   aria-label={
                     tile.kind === 'existing'
                       ? t('imageRemove', { n: index + 1 })
@@ -317,7 +326,7 @@ export function ProductGalleryField({
                     else removePending(tile.id);
                   }}
                 >
-                  <X aria-hidden="true" />
+                  <X className="size-4" aria-hidden="true" />
                 </Button>
               </div>
             </li>
@@ -329,27 +338,24 @@ export function ProductGalleryField({
           data-dropzone="product-images"
           onClick={(): void => inputRef.current?.click()}
           className={cn(
-            'flex aspect-[4/3] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed bg-muted/30 p-4 text-center text-sm text-muted-foreground transition-colors duration-200 hover:border-primary/60 hover:bg-accent/40 motion-reduce:transition-none',
-            dragging && 'border-primary bg-accent/60',
+            'flex aspect-[4/3] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border bg-card p-5 text-center text-sm text-muted-foreground transition-colors duration-150 outline-none hover:border-foreground/40 hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
+            dragging && 'border-primary bg-accent/50',
           )}
         >
-          <ImageIcon aria-hidden="true" className="size-8" />
+          <ImageIcon aria-hidden="true" className="size-7 text-muted-foreground" />
           <span className="font-medium text-foreground">{t('noImage')}</span>
           <span className="text-xs">{t('imageDropHint')}</span>
         </button>
       )}
-      <Field data-invalid={Boolean(error)}>
-        <FieldLabel htmlFor="image">
-          {t('imageAddMore')}
-          <span className="font-normal text-muted-foreground">{t('optional')}</span>
-        </FieldLabel>
+
+      <Field data-invalid={Boolean(error)} className="gap-2">
         <Input
           ref={inputRef}
           id="image"
           type="file"
           multiple
           accept="image/jpeg,image/png,image/webp"
-          className="min-h-11 w-full min-w-0 scroll-mt-6 text-sm"
+          className="sr-only"
           aria-invalid={Boolean(error)}
           aria-describedby={'image-help' + (error ? ' image-error' : '')}
           onChange={(event): void => {
@@ -359,11 +365,31 @@ export function ProductGalleryField({
             void addFiles(selected);
           }}
         />
-        <FieldDescription id="image-help">
-          {t('imageFormats')} {t('imageGalleryHelp')}
+
+        {tiles.length > 0 && canAddMore && (
+          <button
+            type="button"
+            data-dropzone="product-images"
+            onClick={(): void => inputRef.current?.click()}
+            className={cn(
+              'flex min-h-14 w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl border border-dashed border-border bg-card px-4 py-3 text-sm font-medium text-foreground transition-colors duration-150 outline-none hover:border-foreground/40 hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
+              dragging && 'border-primary bg-accent/50',
+            )}
+          >
+            <Upload className="size-4 text-muted-foreground" aria-hidden="true" />
+            <span>{t('imageAddMore')}</span>
+            <span className="text-xs font-normal text-muted-foreground tabular-nums">
+              ({tiles.length}/{PRODUCT_IMAGE_MAX_COUNT})
+            </span>
+          </button>
+        )}
+
+        <FieldDescription id="image-help" className="text-xs">
+          {t('imageFormats')} · {t('imageGalleryHelp')}
         </FieldDescription>
+
         {pending.length > 0 && (
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-muted-foreground tabular-nums">
             {t('imageNewSelected', { count: pending.length })}
           </p>
         )}

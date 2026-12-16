@@ -80,8 +80,10 @@ export async function CatalogResults({
       aria-label={t(kind === 'products' ? 'productsTitle' : 'categoriesTitle')}
       className="overflow-hidden rounded-xl border bg-card"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-4 sm:px-5">
-        <p className="text-sm font-medium">{t('results', { count: result.totalItems })}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3.5 sm:px-5">
+        <p className="text-sm font-medium tabular-nums">
+          {t('results', { count: result.totalItems })}
+        </p>
         <p className="text-xs text-muted-foreground">{t('sort')}</p>
       </div>
       {result.items.length === 0 ? (
@@ -143,12 +145,32 @@ export function CatalogResultsSkeleton({ label }: { label: string }): React.JSX.
       role="status"
       aria-label={label}
       aria-busy="true"
-      className="space-y-3 rounded-xl border p-5"
+      className="overflow-hidden rounded-xl border bg-card"
     >
-      <Skeleton aria-hidden="true" className="h-8 w-40 motion-reduce:animate-none" />
-      {[0, 1, 2, 3, 4].map((row): React.JSX.Element => (
-        <Skeleton key={row} aria-hidden="true" className="h-16 w-full motion-reduce:animate-none" />
-      ))}
+      <div className="flex items-center justify-between border-b px-5 py-4">
+        <Skeleton aria-hidden="true" className="h-4 w-28 motion-reduce:animate-none" />
+        <Skeleton aria-hidden="true" className="h-3.5 w-32 motion-reduce:animate-none" />
+      </div>
+      <div aria-hidden="true" className="divide-y divide-border px-5">
+        {[0, 1, 2, 3, 4, 5].map((row): React.JSX.Element => (
+          <div key={row} className="flex items-center justify-between gap-4 py-3.5">
+            <div className="flex items-center gap-3">
+              <Skeleton className="size-10 rounded-lg motion-reduce:animate-none" />
+              <div className="space-y-1.5">
+                <Skeleton className="h-4 w-40 motion-reduce:animate-none" />
+                <Skeleton className="h-3 w-28 motion-reduce:animate-none" />
+              </div>
+            </div>
+            <Skeleton className="hidden h-4 w-24 sm:block motion-reduce:animate-none" />
+            <Skeleton className="h-4 w-20 motion-reduce:animate-none" />
+            <Skeleton className="h-6 w-20 rounded-full motion-reduce:animate-none" />
+          </div>
+        ))}
+      </div>
+      <div className="flex items-center justify-between border-t px-5 py-4">
+        <Skeleton aria-hidden="true" className="h-4 w-36 motion-reduce:animate-none" />
+        <Skeleton aria-hidden="true" className="h-9 w-32 motion-reduce:animate-none" />
+      </div>
     </div>
   );
 }

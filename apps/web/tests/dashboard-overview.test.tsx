@@ -27,6 +27,7 @@ const overview: DashboardOverviewReadModel = {
     revenueChangeBps: 2500,
     excludedCurrencyOrders: 0,
     orderCount: 8,
+    averageOrderValueCents: 31250,
     lifetimeRevenueCents: 987600,
     lifetimeOrderCount: 41,
     totalCustomers: 17,
@@ -42,13 +43,14 @@ const overview: DashboardOverviewReadModel = {
   activeProducts: 0,
   activeCategories: 0,
   outOfStock: 0,
+  lowStock: 2,
   withoutImage: 0,
   recentOrders: [],
 };
 const access = { orders: true, catalog: true, manageCatalog: true, reports: true };
 
 describe('dashboard overview presentation', (): void => {
-  it('leads with sales indicators and links to authorized reports for the same store', async (): Promise<void> => {
+  it('leads with 4 period KPIs and links to authorized queues and sidebar reports for the same store', async (): Promise<void> => {
     const tenantId = '550e8400-e29b-41d4-a716-446655440000';
     const content = await DashboardOverview({
       overview,
@@ -60,13 +62,15 @@ describe('dashboard overview presentation', (): void => {
     for (const status of ['paid', 'processing', 'pending_payment']) {
       expect(html).toContain(`href="/dashboard/orders?status=${status}&amp;tenant=${tenantId}"`);
     }
-    expect(html.indexOf('Ingresos del período')).toBeLessThan(html.indexOf('?status=paid'));
+    expect(html.indexOf('Ingresos netos')).toBeLessThan(html.indexOf('?status=paid'));
     expect(html).toContain(
       `/dashboard/business-intelligence?from=2026-10-12&amp;to=2026-10-18&amp;tenant=${tenantId}#bi-inventory`,
     );
     expect(html).toContain('Filtrar ventas');
-    expect(html.indexOf('Ingresos del período')).toBeLessThan(html.indexOf('Filtrar ventas'));
+    expect(html.indexOf('Ingresos netos')).toBeLessThan(html.indexOf('Filtrar ventas'));
+    expect(html).not.toContain('UTC');
   });
+
   it('shows a queue count without linking to a section the member cannot open', async (): Promise<void> => {
     const html = renderToStaticMarkup(
       await DashboardOverview({
@@ -79,16 +83,21 @@ describe('dashboard overview presentation', (): void => {
     expect(html).not.toContain('href="/dashboard/catalog');
     expect(html).not.toContain('href="/dashboard/business-intelligence');
   });
-  it('shows channel KPIs: period and lifetime revenue, customers and paid orders', async (): Promise<void> => {
+
+  it('shows 4 period KPIs (net revenue, paid orders, AOV, buying customers) and low-stock health without mixing lifetime revenue', async (): Promise<void> => {
     const html = renderToStaticMarkup(await DashboardOverview({ overview, access }));
-    expect(html).toContain('Ingresos del período');
-    expect(html).toContain('2500,00');
-    expect(html).toContain('Ingresos totales');
-    expect(html).toContain('9876,00');
-    expect(html).toContain('Clientes totales');
-    expect(html).toContain('>17<');
+    expect(html).toContain('Ingresos netos');
+    expect(html).toContain('2.500,00');
+    expect(html).toContain('Pedidos pagados');
+    expect(html).toContain('Ticket promedio');
+    expect(html).toContain('312,50');
+    expect(html).toContain('Clientes que compraron');
+    expect(html).toContain('De 17 clientes registrados');
+    expect(html).toContain('Stock bajo (&lt; 5)');
     expect(html).toContain('25');
+    expect(html).not.toContain('Ingresos totales');
   });
+
   it('marks a revenue drop and a missing baseline honestly', async (): Promise<void> => {
     const drop = renderToStaticMarkup(
       await DashboardOverview({
@@ -105,6 +114,7 @@ describe('dashboard overview presentation', (): void => {
     );
     expect(none).toContain('Sin base de comparación');
   });
+
   it('shows honest empty states and the first category action', async (): Promise<void> => {
     const html = renderToStaticMarkup(await DashboardOverview({ overview, access }));
     expect(html).toContain('Todavía no hay pedidos');
@@ -113,7 +123,8 @@ describe('dashboard overview presentation', (): void => {
     expect(html).not.toContain('45,678');
     expect(html).not.toContain('Total Revenue');
   });
-  it('links recent orders to real details and formats persisted minor units', async (): Promise<void> => {
+
+  it('links recent orders to real details, truncates long order codes cleanly, and formats persisted minor units', async (): Promise<void> => {
     const html = renderToStaticMarkup(
       await DashboardOverview({
         access,
@@ -125,10 +136,10 @@ describe('dashboard overview presentation', (): void => {
           recentOrders: [
             {
               id: 'real-order',
-              orderNumber: 'ORD-42',
+              orderNumber: 'ORD-CC8F-XTB5-HEHX',
               status: 'paid',
               createdAt: '2026-10-19T16:00:00Z',
-              customerName: 'Customer',
+              customerName: 'Camila Mendoza',
               currency: 'USD',
               totalAmountCents: 12345,
             },
@@ -137,6 +148,9 @@ describe('dashboard overview presentation', (): void => {
       }),
     );
     expect(html).toContain('/dashboard/orders?order=real-order');
+    expect(html).toContain('Camila Mendoza');
+    expect(html).toContain('title="ORD-CC8F-XTB5-HEHX"');
+    expect(html).toContain('ORD-CC8F…HEHX');
     expect(html).toContain('123,45');
     expect(html).toContain('Revisar catálogo');
     expect(html).not.toContain('No tienes pedidos pagados pendientes');
