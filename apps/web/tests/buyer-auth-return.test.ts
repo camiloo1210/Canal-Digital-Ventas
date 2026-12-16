@@ -89,6 +89,7 @@ describe('buyer auth round trip', (): void => {
     expect(await loginWithEmailAction({ success: false, error: null }, data)).toEqual({
       success: false,
       error: 'credentials',
+      email: 'buyer@example.test',
     });
   });
   it('localizes invalid input before invoking authentication', async (): Promise<void> => {
@@ -98,6 +99,8 @@ describe('buyer auth round trip', (): void => {
     expect(await loginWithEmailAction({ success: false, error: null }, data)).toEqual({
       success: false,
       error: 'email',
+      fieldErrors: { email: 'email' },
+      email: 'invalid',
     });
     expect(mocks.execute).not.toHaveBeenCalled();
   });
