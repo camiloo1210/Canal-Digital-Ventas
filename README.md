@@ -36,6 +36,7 @@ El sistema está construido sobre un "Monolito Modular" siguiendo el patrón de 
 - **Mensajería Automatizada:** **WhatsApp Business Cloud API** (Meta) para notificaciones asíncronas y soporte de comandos de autoservicio (`!pedido`, `!factura`).
 - **UI/Estilos:** Interfaz responsiva y accesible ("mobile-first") apoyada en la librería de componentes **Shadcn**.
 - **Despliegue y CI/CD:** Infraestructura stateless sobre **Vercel** (Edge Network), orquestada mediante pipelines estrictos en **GitHub Actions** (que incluyen análisis SAST/DAST con OWASP ZAP, escaneos de contenedores con Trivy, seguridad de infraestructura con Checkov, así como pruebas unitarias y E2E). Monitoreo de errores a través de **Sentry**.
+- **Observabilidad y calidad:** Integración con el Collector, Prometheus, Grafana y SonarQube de Octopus. [Configuración y registro](observability/README.md).
 
 ## Módulos Principales
 
