@@ -23,7 +23,9 @@ export async function proxy(request: NextRequest, event: NextFetchEvent): Promis
   }
   const response = await updateSession(request);
   if (!request.cookies.has('NEXT_LOCALE')) {
-    response.cookies.set('NEXT_LOCALE', 'es');
+    const acceptLanguage = request.headers.get('accept-language')?.toLowerCase() ?? '';
+    const initialLocale = /^\s*en(?:\b|-)/.test(acceptLanguage) ? 'en' : 'es';
+    response.cookies.set('NEXT_LOCALE', initialLocale, { path: '/', sameSite: 'lax' });
   }
   return response;
 }

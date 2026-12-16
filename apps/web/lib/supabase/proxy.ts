@@ -35,7 +35,8 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
   const isAuthRoute =
     request.nextUrl.pathname.startsWith('/login') ||
     request.nextUrl.pathname.startsWith('/auth') ||
-    request.nextUrl.pathname.startsWith('/signup');
+    request.nextUrl.pathname.startsWith('/signup') ||
+    request.nextUrl.pathname.startsWith('/forgot-password');
   const isOnboardingPath = request.nextUrl.pathname.startsWith('/onboarding');
   const isDashboardRoute = request.nextUrl.pathname.startsWith('/dashboard');
 
