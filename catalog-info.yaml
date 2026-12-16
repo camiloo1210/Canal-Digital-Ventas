@@ -1,0 +1,15 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: canal-digital-ventas-web
+  description: Aplicación de ventas de Canal Digital Ventas (Next.js).
+  annotations:
+    github.com/project-slug: camiloo1210/Canal-Digital-Ventas
+    kiroku.dev/project: canal-digital-ventas
+    kiroku.dev/environment: production
+    kiroku.dev/sonar-main: canal-digital-ventas-main
+    kiroku.dev/sonar-develop: canal-digital-ventas-develop
+spec:
+  type: nextjs
+  lifecycle: production
+  owner: camiloo1210

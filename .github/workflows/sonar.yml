@@ -1,0 +1,50 @@
+name: SonarQube Quality Gate
+
+on:
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sonar-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  sonar:
+    name: Analyze and check the Quality Gate
+    if: ${{ (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop') && (vars.SONAR_ENABLED == 'true' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ${{ vars.SONAR_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check SonarQube configuration
+        env:
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL || secrets.SONAR_HOST_URL }}
+          SONAR_TOKEN: ${{ secrets[github.ref_name == 'main' && 'SONAR_MAIN_TOKEN' || 'SONAR_DEVELOP_TOKEN'] }}
+        run: |
+          if [[ -z "$SONAR_HOST_URL" || -z "$SONAR_TOKEN" ]]; then
+            echo '::error::Set SONAR_HOST_URL and the SonarQube analysis token for this branch.'
+            exit 1
+          fi
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: '10.26.1'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:coverage
+      - name: Scan and wait for the Quality Gate
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        env:
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL || secrets.SONAR_HOST_URL }}
+          SONAR_TOKEN: ${{ secrets[github.ref_name == 'main' && 'SONAR_MAIN_TOKEN' || 'SONAR_DEVELOP_TOKEN'] }}
+        with:
+          args: -Dsonar.projectKey=canal-digital-ventas-${{ github.ref_name }}
