@@ -137,4 +137,16 @@ describe('Buyer order detail', (): void => {
     expect(markup).toContain('Pedido cancelado');
     expect(markup).not.toContain('Progreso del pedido');
   });
+  it('aligns pending_payment status with Pago pendiente, avoids duplicating address, and removes inner boxes', (): void => {
+    const markup = render(order({ status: 'pending_payment', paymentStatus: 'unavailable' }));
+    expect(markup).toContain('Pago pendiente');
+    expect(markup).not.toContain('Información no disponible');
+    expect(markup).not.toContain('rounded-lg bg-muted/30 p-3');
+    expect(markup).toContain('Copiar guía');
+    expect(markup).toContain('lg:col-span-8');
+    expect(markup).toContain('lg:col-span-4');
+    // Address appears once in visible summary + once in hidden print summary (not duplicated twice on screen).
+    const addressMatches = markup.match(/Calle 1 #2-3, Bogotá/g) ?? [];
+    expect(addressMatches).toHaveLength(2);
+  });
 });

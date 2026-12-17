@@ -38,7 +38,7 @@ export function BuyerOrderProgress({
           >
             <span
               className={
-                'flex size-7 items-center justify-center rounded-full border text-xs font-semibold ' +
+                'flex size-7 items-center justify-center rounded-full border text-xs font-semibold tabular-nums ' +
                 (done
                   ? 'border-emerald-600 bg-emerald-600 text-white'
                   : active

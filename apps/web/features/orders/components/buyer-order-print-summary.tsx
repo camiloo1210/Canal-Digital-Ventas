@@ -3,6 +3,25 @@ import { useLocale, useTranslations } from 'next-intl';
 import type { BuyerOrderReadModel } from '@canaldigital/packages/core';
 import { formatMoney } from '@/lib/money';
 
+function resolvePrintPaymentStatus(
+  paymentStatus: BuyerOrderReadModel['paymentStatus'],
+  orderStatus: string,
+): string {
+  if (paymentStatus && paymentStatus !== 'unavailable') return paymentStatus;
+  const normalized = orderStatus.toLowerCase();
+  if (normalized === 'pending_payment' || normalized === 'confirmed') return 'pending';
+  if (
+    normalized === 'paid' ||
+    normalized === 'processing' ||
+    normalized === 'shipped' ||
+    normalized === 'delivered'
+  ) {
+    return 'completed';
+  }
+  if (normalized === 'refunded') return 'refunded';
+  return 'unavailable';
+}
+
 export function BuyerOrderPrintSummary({
   order,
 }: {
@@ -32,6 +51,7 @@ export function BuyerOrderPrintSummary({
     dateStyle: 'long',
     timeZone: 'America/Guayaquil',
   }).format(new Date(order.createdAt));
+  const paymentKey = resolvePrintPaymentStatus(order.paymentStatus, order.status);
 
   return (
     <article className="buyer-order-print hidden text-black print:block">
@@ -43,7 +63,7 @@ export function BuyerOrderPrintSummary({
       <dl className="grid grid-cols-2 gap-x-8 gap-y-3 py-5 text-sm">
         <div>
           <dt className="font-semibold">{detail('orderNumber')}</dt>
-          <dd>{order.orderNumber}</dd>
+          <dd className="font-mono tabular-nums">{order.orderNumber}</dd>
         </div>
         <div>
           <dt className="font-semibold">{card('store')}</dt>
@@ -51,7 +71,7 @@ export function BuyerOrderPrintSummary({
         </div>
         <div>
           <dt className="font-semibold">{detail('placedOn')}</dt>
-          <dd>{date}</dd>
+          <dd className="tabular-nums">{date}</dd>
         </div>
         <div>
           <dt className="font-semibold">{detail('printStatus')}</dt>
@@ -70,7 +90,7 @@ export function BuyerOrderPrintSummary({
         {order.shipment?.trackingNumber && (
           <div>
             <dt className="font-semibold">{card('shipmentTracking')}</dt>
-            <dd className="break-all">{order.shipment.trackingNumber}</dd>
+            <dd className="break-all font-mono tabular-nums">{order.shipment.trackingNumber}</dd>
           </div>
         )}
       </dl>
@@ -88,7 +108,7 @@ export function BuyerOrderPrintSummary({
               <tr key={item.id} className="border-b border-gray-300 align-top">
                 <td className="py-2">
                   <p className="font-semibold">{item.productName}</p>
-                  <p>
+                  <p className="tabular-nums">
                     {card('quantityAt', {
                       quantity: item.quantity,
                       price: money(item.unitPriceCents),
@@ -104,24 +124,24 @@ export function BuyerOrderPrintSummary({
       <dl className="ml-auto mt-5 w-full max-w-xs space-y-2 text-sm">
         <div className="flex justify-between gap-4">
           <dt>{card('subtotal')}</dt>
-          <dd>{money(order.subtotalCents)}</dd>
+          <dd className="tabular-nums">{money(order.subtotalCents)}</dd>
         </div>
         <div className="flex justify-between gap-4">
           <dt>{card('tax')}</dt>
-          <dd>{money(order.taxAmountCents)}</dd>
+          <dd className="tabular-nums">{money(order.taxAmountCents)}</dd>
         </div>
         <div className="flex justify-between gap-4">
           <dt>{card('shipping')}</dt>
-          <dd>{money(order.shippingCostCents)}</dd>
+          <dd className="tabular-nums">{money(order.shippingCostCents)}</dd>
         </div>
         <div className="flex justify-between gap-4 border-t border-black pt-2 font-bold">
           <dt>{card('total')}</dt>
-          <dd>{money(order.totalAmountCents)}</dd>
+          <dd className="tabular-nums">{money(order.totalAmountCents)}</dd>
         </div>
       </dl>
       <p className="mt-5 text-sm">
         <span className="font-semibold">{card('paymentTitle')}: </span>
-        {card(`paymentStatus.${order.paymentStatus ?? 'unavailable'}`)}
+        {card(`paymentStatus.${paymentKey}`)}
       </p>
     </article>
   );
