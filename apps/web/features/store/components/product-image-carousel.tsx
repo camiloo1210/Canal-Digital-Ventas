@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import Image from 'next/image';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ImageOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 
@@ -52,8 +52,9 @@ export function ProductImageCarousel({
 
   if (total === 0) {
     return (
-      <div className="flex aspect-[4/3] items-center justify-center rounded-xl border bg-muted text-foreground md:aspect-square">
-        {t('noImage')}
+      <div className="flex aspect-[4/3] flex-col items-center justify-center gap-2 rounded-xl border bg-muted/40 text-muted-foreground md:aspect-square">
+        <ImageOff aria-hidden="true" className="size-7 opacity-50" />
+        <span className="text-xs font-medium">{t('noImage')}</span>
       </div>
     );
   }
@@ -118,7 +119,7 @@ export function ProductImageCarousel({
             </Button>
             <p
               aria-live="polite"
-              className="absolute bottom-2 right-2 rounded-full bg-background/90 px-2.5 py-1 text-xs font-medium text-foreground shadow"
+              className="absolute bottom-2 right-2 rounded-full bg-background/90 px-2.5 py-1 text-xs font-medium tabular-nums text-foreground shadow"
             >
               {t('galleryCounter', { current: active + 1, total })}
             </p>
