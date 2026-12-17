@@ -2052,7 +2052,7 @@
     "firstName": "First name",
     "lastName": "Last name",
     "consentLabel": "Allow anonymous use of my general demographic data",
-    "consentHelp": "Applies only to future signups in grouped statistics, without linking your name or email. You can withdraw this permission at any time.",
+    "consentHelp": "Applies only to future signups in grouped statistics; anonymous samples already recorded cannot be found or removed. You can withdraw this permission at any time.",
     "save": "Save changes",
     "saving": "Saving…",
     "saved": "Profile updated.",

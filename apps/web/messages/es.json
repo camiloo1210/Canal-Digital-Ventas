@@ -2052,7 +2052,7 @@
     "firstName": "Nombre",
     "lastName": "Apellido",
     "consentLabel": "Permitir el uso anónimo de mis datos demográficos generales",
-    "consentHelp": "Aplica solo a registros futuros en estadísticas agrupadas, sin vincular tu nombre ni tu correo. Puedes retirar este permiso en cualquier momento.",
+    "consentHelp": "Aplica solo a registros futuros en estadísticas agrupadas; las muestras anónimas ya registradas no se pueden localizar ni eliminar. Puedes retirar este permiso cuando quieras.",
     "save": "Guardar cambios",
     "saving": "Guardando…",
     "saved": "Perfil actualizado.",
