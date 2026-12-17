@@ -90,6 +90,30 @@ describe('buyer directory discovery', (): void => {
     expect(html).toContain('href="/"');
     expect(html).not.toContain('<script>no</script>');
   });
+  it('keeps symmetrical aspect-[3/1] cover surfaces when one store has a banner and another does not', async (): Promise<void> => {
+    const html = renderToStaticMarkup(
+      await StoreDirectory({
+        result: {
+          ...result,
+          total: 2,
+          items: [
+            {
+              ...result.items[0]!,
+              name: 'Canal Digital Ventas',
+              slug: 'canal',
+              bannerUrl: '/banner.jpg',
+            },
+            { ...result.items[0]!, name: 'Papelería Mar', slug: 'mar', bannerUrl: null },
+          ],
+        },
+        query: '',
+      }),
+    );
+    const coverSlots = html.match(/aspect-\[3\/1\]/g) ?? [];
+    expect(coverSlots).toHaveLength(2);
+    expect(html).toContain('tabular-nums');
+    expect(html).toContain('bg-gradient-to-br');
+  });
   it('keeps a route back to the directory for an out of range URL', async (): Promise<void> => {
     const html = renderToStaticMarkup(
       await StoreDirectory({

@@ -39,6 +39,7 @@ export async function StoreDirectory({
     params.set('page', String(page));
     return `/?${params.toString()}`;
   };
+  const uniformCover = result.items.length > 1;
   const renderStore = (tenant: PublicTenantDirectoryItem, prominent = false): React.JSX.Element => (
     <StoreDirectoryCard
       key={tenant.slug}
@@ -46,6 +47,7 @@ export async function StoreDirectory({
       visitLabel={t('visit_store')}
       descriptionFallback={td('storeDescription')}
       prominent={prominent}
+      uniformCover={uniformCover}
     />
   );
   const showcase = result.items.length >= 3 && Boolean(result.items[0]?.bannerUrl);
@@ -106,7 +108,7 @@ export async function StoreDirectory({
           {rest.length > 0 && (
             <div
               className={cn(
-                'grid items-stretch gap-4',
+                'grid items-stretch gap-5',
                 rest.length === 2
                   ? 'md:grid-cols-2'
                   : rest.length > 2

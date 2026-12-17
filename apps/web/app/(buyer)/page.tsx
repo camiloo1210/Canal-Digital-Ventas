@@ -35,29 +35,21 @@ export default async function BuyerHomePage(props: {
   return (
     <>
       <LegacyOrderRedirect />
-      <div className="space-y-10 sm:space-y-12">
-        <header className="relative overflow-hidden rounded-3xl border border-border/70 bg-muted/35 px-6 py-8 sm:px-10 sm:py-10 lg:px-12 lg:py-12">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-20 -top-28 size-72 rounded-full border border-foreground/[0.06] sm:size-96"
-          />
-          <div className="relative max-w-3xl space-y-7">
-            <div className="space-y-4">
-              <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                <Compass aria-hidden="true" className="size-4" />
-                {t('eyebrow')}
-              </span>
-              <div className="space-y-3">
-                <h1 className="max-w-2xl text-3xl font-semibold leading-[1.12] tracking-tight sm:text-4xl lg:text-5xl">
-                  {t('title')}
-                </h1>
-                <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-                  {t('description')}
-                </p>
-              </div>
-            </div>
-            <StoreDirectorySearch query={query} />
+      <div className="space-y-8 sm:space-y-10">
+        <header className="max-w-3xl space-y-5">
+          <div className="space-y-2.5">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              <Compass aria-hidden="true" className="size-3.5" />
+              {t('eyebrow')}
+            </span>
+            <h1 className="text-3xl font-semibold leading-[1.12] tracking-[-0.025em] text-balance sm:text-4xl">
+              {t('title')}
+            </h1>
+            <p className="max-w-xl text-sm leading-relaxed text-pretty text-muted-foreground sm:text-base">
+              {t('description')}
+            </p>
           </div>
+          <StoreDirectorySearch query={query} />
         </header>
         <Suspense
           key={`${query}-${page}`}

@@ -11,6 +11,7 @@ interface StoreDirectoryCardProps {
   visitLabel: string;
   descriptionFallback: string;
   prominent?: boolean;
+  uniformCover?: boolean;
 }
 
 export function StoreDirectoryCard({
@@ -18,7 +19,11 @@ export function StoreDirectoryCard({
   visitLabel,
   descriptionFallback,
   prominent = false,
+  uniformCover = false,
 }: StoreDirectoryCardProps): React.JSX.Element {
+  const initials = tenant.name.substring(0, 2).toLocaleUpperCase();
+  const showCover = Boolean(tenant.bannerUrl) || uniformCover;
+
   return (
     <Link
       href={`/store/${tenant.slug}`}
@@ -26,32 +31,43 @@ export function StoreDirectoryCard({
     >
       <Card
         className={cn(
-          'h-full gap-0 overflow-hidden rounded-2xl border border-border bg-card py-0 ring-0 shadow-sm transition-[border-color,box-shadow] hover:border-foreground/30 hover:shadow-md motion-reduce:transition-none',
+          'flex h-full flex-col gap-0 overflow-hidden rounded-2xl border border-border bg-card py-0 ring-0 shadow-none transition-[border-color,box-shadow] hover:border-foreground/30 hover:shadow-sm motion-reduce:transition-none',
         )}
       >
-        {tenant.bannerUrl && (
+        {showCover && (
           <div
             className={cn(
-              'relative overflow-hidden bg-muted',
+              'relative overflow-hidden border-b border-border/60 bg-muted/50',
               prominent ? 'aspect-[21/9]' : 'aspect-[3/1]',
             )}
           >
-            <Image
-              src={tenant.bannerUrl}
-              alt=""
-              fill
-              loading={prominent ? 'eager' : 'lazy'}
-              sizes={
-                prominent
-                  ? '(min-width: 1200px) 768px, (min-width: 1024px) 56vw, calc(100vw - 48px)'
-                  : '(min-width: 1024px) 360px, (min-width: 768px) 45vw, calc(100vw - 48px)'
-              }
-              className="object-cover"
-            />
+            {tenant.bannerUrl ? (
+              <Image
+                src={tenant.bannerUrl}
+                alt=""
+                fill
+                loading={prominent ? 'eager' : 'lazy'}
+                sizes={
+                  prominent
+                    ? '(min-width: 1200px) 768px, (min-width: 1024px) 56vw, calc(100vw - 48px)'
+                    : '(min-width: 1024px) 520px, (min-width: 768px) 45vw, calc(100vw - 48px)'
+                }
+                className="object-cover"
+              />
+            ) : (
+              <div
+                aria-hidden="true"
+                className="flex size-full items-center justify-center bg-gradient-to-br from-muted/80 via-muted/40 to-background"
+              >
+                <span className="select-none text-3xl font-semibold tracking-tight text-foreground/[0.08]">
+                  {initials}
+                </span>
+              </div>
+            )}
           </div>
         )}
         <CardContent
-          className={cn('flex flex-1 flex-col gap-7 p-6', prominent && 'sm:p-8 lg:p-10')}
+          className={cn('flex flex-1 flex-col gap-6 p-6', prominent && 'sm:p-8 lg:p-10')}
         >
           <div
             className={cn(
@@ -62,8 +78,8 @@ export function StoreDirectoryCard({
             <div
               aria-hidden="true"
               className={cn(
-                'relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border/70 bg-muted text-xl font-semibold text-foreground',
-                prominent && 'sm:size-24 sm:text-3xl',
+                'relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border/70 bg-muted text-lg font-semibold text-foreground',
+                prominent && 'sm:size-24 sm:rounded-2xl sm:text-3xl',
               )}
             >
               {tenant.logoUrl ? (
@@ -71,14 +87,14 @@ export function StoreDirectoryCard({
                   src={tenant.logoUrl}
                   alt=""
                   fill
-                  sizes="(min-width: 640px) 96px, 64px"
-                  className="object-contain"
+                  sizes="(min-width: 640px) 96px, 56px"
+                  className="object-cover"
                 />
               ) : (
-                <span>{tenant.name.substring(0, 2).toLocaleUpperCase()}</span>
+                <span>{initials}</span>
               )}
             </div>
-            <div className="min-w-0 space-y-2">
+            <div className="min-w-0 space-y-1.5">
               <h3
                 className={cn(
                   'text-lg font-semibold leading-snug tracking-tight text-foreground [overflow-wrap:anywhere]',
@@ -97,11 +113,11 @@ export function StoreDirectoryCard({
               </p>
             </div>
           </div>
-          <span className="mt-auto inline-flex min-h-11 w-fit items-center gap-3 rounded-full bg-foreground px-5 text-sm font-medium text-background transition-opacity group-hover:opacity-80 motion-reduce:transition-none">
+          <span className="mt-auto inline-flex min-h-11 w-fit items-center gap-2.5 rounded-full bg-foreground px-5 text-sm font-medium text-background transition-opacity group-hover:opacity-85 motion-reduce:transition-none">
             {visitLabel}
             <ArrowRight
               aria-hidden="true"
-              className="size-4 shrink-0 transition-transform motion-safe:group-hover:translate-x-1 motion-reduce:transition-none"
+              className="size-4 shrink-0 transition-transform motion-safe:group-hover:translate-x-0.5 motion-reduce:transition-none"
             />
           </span>
         </CardContent>
