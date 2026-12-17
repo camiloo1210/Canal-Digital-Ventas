@@ -39,7 +39,11 @@ export async function StoreResultsBoundary({
 
   return (
     <section aria-label={t('allProducts')}>
-      <p className="mb-4 text-sm text-muted-foreground" role="status" aria-live="polite">
+      <p
+        className="mb-4 text-sm text-muted-foreground tabular-nums"
+        role="status"
+        aria-live="polite"
+      >
         {t('resultsCount', { count: productsResult.totalItems })}
       </p>
       <StoreProductGrid
