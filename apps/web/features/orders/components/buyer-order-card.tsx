@@ -10,8 +10,18 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { OrderStatusBadge } from '@/features/orders/components/order-status-badge';
 import { BuyerOrderProgress } from '@/features/orders/components/buyer-order-progress';
 import { CancelOrderDialog } from '@/features/orders/components/cancel-order-dialog';
+import { CopyTrackingButton } from '@/features/orders/components/copy-tracking-button';
 import { PayOrderButton } from '@/features/payments/components/pay-order-button';
-import { Store, Calendar, Package, PackageCheck, AlertCircle, Truck, ImageOff } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowRight,
+  ChevronDown,
+  ImageOff,
+  PackageCheck,
+  Store,
+  Truck,
+} from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface BuyerOrderCardProps {
   order: BuyerOrderReadModel;
@@ -41,239 +51,263 @@ export function BuyerOrderCard({
   return (
     <Card
       id={`order-${order.id}`}
-      className="scroll-mt-6 shadow-sm border-border hover:shadow-md transition-shadow duration-200"
+      className="scroll-mt-6 gap-0 overflow-hidden border-border py-0 shadow-none"
     >
-      <CardHeader className="border-b border-border bg-muted/20 pb-4">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 flex-wrap">
-              <CardTitle className="text-base font-semibold tracking-tight text-foreground">
+      <CardHeader className="border-b border-border/80 bg-muted/20 px-4 py-3.5 sm:px-5">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0 space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <CardTitle className="font-mono text-sm font-semibold tracking-tight text-foreground sm:text-base">
                 {order.orderNumber}
               </CardTitle>
               <OrderStatusBadge status={order.status} />
             </div>
-
-            <div className="flex items-center gap-4 text-xs text-muted-foreground flex-wrap">
-              <div className="flex items-center gap-1.5">
-                <Store className="w-3.5 h-3.5" />
-                <Link
-                  href={`/store/${order.tenantSlug}`}
-                  className="font-medium text-foreground hover:underline transition-all"
-                >
-                  {order.tenantName}
-                </Link>
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5" />
-                <span>{formattedDate}</span>
-              </div>
+            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <Store className="size-3.5 shrink-0" aria-hidden="true" />
+              <Link
+                href={`/store/${order.tenantSlug}`}
+                className="truncate font-medium text-foreground underline-offset-4 hover:underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {order.tenantName}
+              </Link>
             </div>
           </div>
 
-          <div className="text-right sm:self-center">
-            <span className="text-xs text-muted-foreground block">{t('total')}</span>
-            <span className="text-lg font-bold text-foreground">
+          <div className="flex items-baseline justify-between gap-3 sm:block sm:text-right">
+            <span className="text-lg font-bold tracking-tight text-foreground tabular-nums">
               {formatMoney(order.totalAmountCents, order.currency, locale)}
             </span>
+            <time
+              dateTime={order.createdAt}
+              className="block text-xs text-muted-foreground tabular-nums"
+            >
+              {formattedDate}
+            </time>
           </div>
         </div>
       </CardHeader>
 
-      <CardContent className="pt-4 space-y-3">
+      <CardContent className="space-y-4 px-4 py-4 sm:px-5">
         {!showDetailsLink && <BuyerOrderProgress status={order.status} />}
+
         {order.nextStep && (
-          <p className="rounded-lg bg-muted/30 p-4 text-sm">
-            <span className="font-semibold">{t('nextStepTitle')} </span>
+          <p className="border-l-2 border-border pl-3 text-sm text-muted-foreground">
+            <span className="font-medium text-foreground">{t('nextStepTitle')} </span>
             {t(`nextStep.${order.nextStep}`)}
           </p>
         )}
-        <div className="space-y-2">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-            <Package className="w-3.5 h-3.5" />
-            <span>{t('items')}</span>
-          </div>
 
-          <ul className="divide-y divide-border/60 rounded-lg border border-border/50 bg-background/50 px-3">
-            {order.items.map((item): React.JSX.Element => (
-              <li key={item.id} className="flex items-center gap-3 py-3 text-sm">
-                <div className="relative size-16 shrink-0 overflow-hidden rounded-lg border border-border/50 bg-muted/40 sm:size-20">
-                  {item.imageUrl ? (
-                    <Image
-                      src={item.imageUrl}
-                      alt={item.productName}
-                      fill
-                      className="object-cover"
-                      sizes="80px"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center">
-                      <ImageOff className="size-5 opacity-30" aria-label={t('noImage')} />
-                    </div>
-                  )}
-                </div>
-                <div className="min-w-0 flex-1 space-y-0.5">
-                  <p className="font-medium text-foreground line-clamp-2">{item.productName}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {t('quantityAt', {
-                      quantity: item.quantity,
-                      price: formatMoney(item.unitPriceCents, order.currency, locale),
-                    })}
-                  </p>
-                </div>
-                <div className="shrink-0 text-right">
-                  <span className="text-sm font-semibold text-foreground">
-                    {formatMoney(item.subtotalCents, order.currency, locale)}
-                  </span>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ul className="divide-y divide-border/70" aria-label={t('items')}>
+          {order.items.map((item): React.JSX.Element => (
+            <li
+              key={item.id}
+              className="flex items-center gap-3 py-2.5 text-sm first:pt-0 last:pb-0"
+            >
+              <div
+                className={cn(
+                  'relative shrink-0 overflow-hidden rounded-lg border border-border/60 bg-muted/40',
+                  showDetailsLink ? 'size-12 sm:size-14' : 'size-16 sm:size-20',
+                )}
+              >
+                {item.imageUrl ? (
+                  <Image
+                    src={item.imageUrl}
+                    alt={item.productName}
+                    fill
+                    className="object-cover"
+                    sizes={showDetailsLink ? '56px' : '80px'}
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center">
+                    <ImageOff className="size-4 opacity-35" aria-label={t('noImage')} />
+                  </div>
+                )}
+              </div>
+              <div className="min-w-0 flex-1 space-y-0.5">
+                <p className="line-clamp-2 font-medium text-foreground">{item.productName}</p>
+                <p className="text-xs text-muted-foreground tabular-nums">
+                  {t('quantityAt', {
+                    quantity: item.quantity,
+                    price: formatMoney(item.unitPriceCents, order.currency, locale),
+                  })}
+                </p>
+              </div>
+              <span className="shrink-0 text-right text-sm font-semibold text-foreground tabular-nums">
+                {formatMoney(item.subtotalCents, order.currency, locale)}
+              </span>
+            </li>
+          ))}
+        </ul>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 text-xs text-muted-foreground border-t border-border/40">
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-border/70 pt-3 text-xs sm:grid-cols-4">
           <div>
-            <span>{t('subtotal')}: </span>
-            <span className="font-medium text-foreground">
+            <dt className="text-muted-foreground">{t('subtotal')}</dt>
+            <dd className="mt-0.5 font-medium text-foreground tabular-nums">
               {formatMoney(order.subtotalCents, order.currency, locale)}
-            </span>
+            </dd>
           </div>
           <div>
-            <span>{t('tax')}: </span>
-            <span className="font-medium text-foreground">
+            <dt className="text-muted-foreground">{t('tax')}</dt>
+            <dd className="mt-0.5 font-medium text-foreground tabular-nums">
               {formatMoney(order.taxAmountCents, order.currency, locale)}
-            </span>
+            </dd>
           </div>
           <div>
-            <span>{t('shipping')}: </span>
-            <span className="font-medium text-foreground">
+            <dt className="text-muted-foreground">{t('shipping')}</dt>
+            <dd className="mt-0.5 font-medium text-foreground tabular-nums">
               {formatMoney(order.shippingCostCents, order.currency, locale)}
-            </span>
+            </dd>
           </div>
-          <div className="text-right sm:text-left">
-            <span>{t('total')}: </span>
-            <span className="font-bold text-foreground">
+          <div className="sm:text-right">
+            <dt className="text-muted-foreground">{t('total')}</dt>
+            <dd className="mt-0.5 text-sm font-semibold text-foreground tabular-nums">
               {formatMoney(order.totalAmountCents, order.currency, locale)}
-            </span>
+            </dd>
           </div>
-        </div>
+        </dl>
+
         {!showDetailsLink && (
-          <p className="text-sm text-muted-foreground">{t('helpUnavailable')}</p>
+          <div className="space-y-3 border-t border-border/70 pt-3.5 text-sm">
+            <p className="text-muted-foreground">{t('helpUnavailable')}</p>
+            <dl className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <dt className="text-xs text-muted-foreground">{t('paymentTitle')}</dt>
+                <dd className="mt-0.5 font-medium text-foreground">
+                  {t(`paymentStatus.${order.paymentStatus ?? 'unavailable'}`)}
+                </dd>
+              </div>
+              {order.shippingAddress && (
+                <div>
+                  <dt className="text-xs text-muted-foreground">{t('deliveryAddress')}</dt>
+                  <dd className="mt-0.5 break-words font-medium text-foreground">
+                    {order.shippingAddress}
+                  </dd>
+                </div>
+              )}
+            </dl>
+          </div>
         )}
-        {!showDetailsLink && (
-          <p className="rounded-lg border p-4 text-sm">
-            <span className="text-muted-foreground">{t('paymentTitle')}: </span>
-            <span className="font-medium">
-              {t(`paymentStatus.${order.paymentStatus ?? 'unavailable'}`)}
-            </span>
-          </p>
-        )}
-        {!showDetailsLink && order.shippingAddress && (
-          <dl className="rounded-lg border p-4 text-sm">
-            <dt className="text-muted-foreground">{t('deliveryAddress')}</dt>
-            <dd className="mt-1 break-words font-medium">{order.shippingAddress}</dd>
-          </dl>
-        )}
-        {!order.shipment && (
-          <p className="rounded-lg border bg-muted/20 p-4 text-sm text-muted-foreground">
+
+        {!order.shipment ? (
+          <p className="border-t border-border/70 pt-3 text-xs text-muted-foreground">
             {t(
               order.shipmentAvailability === 'unavailable'
                 ? 'shipmentUnavailable'
                 : 'shipmentMissing',
             )}
           </p>
-        )}
-        {order.shipment && (
+        ) : (
           <section
-            className="space-y-2 rounded-lg border bg-muted/20 p-4"
+            className="space-y-2 border-t border-border/70 pt-3.5"
             aria-label={t('shipmentTitle')}
           >
-            <h3 className="text-sm font-semibold">{t('shipmentTitle')}</h3>
-            <p className="text-sm text-muted-foreground">{t('shipmentManual')}</p>
-            <dl className="grid gap-2 text-sm sm:grid-cols-2">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              {t('shipmentTitle')}
+            </h3>
+            <dl className="grid gap-3 text-sm sm:grid-cols-2">
               {order.shipment.carrier && (
                 <div>
-                  <dt className="text-muted-foreground">{t('shipmentCarrier')}</dt>
-                  <dd className="break-words font-medium">{order.shipment.carrier}</dd>
+                  <dt className="text-xs text-muted-foreground">{t('shipmentCarrier')}</dt>
+                  <dd className="mt-0.5 break-words font-medium text-foreground">
+                    {order.shipment.carrier}
+                  </dd>
                 </div>
               )}
               {order.shipment.trackingNumber && (
                 <div>
-                  <dt className="text-muted-foreground">{t('shipmentTracking')}</dt>
-                  <dd className="break-all font-medium">{order.shipment.trackingNumber}</dd>
+                  <dt className="text-xs text-muted-foreground">{t('shipmentTracking')}</dt>
+                  <dd className="mt-0.5 flex flex-wrap items-center gap-1.5">
+                    <span className="break-all font-mono font-medium text-foreground tabular-nums">
+                      {order.shipment.trackingNumber}
+                    </span>
+                    <CopyTrackingButton
+                      value={order.shipment.trackingNumber}
+                      copyLabel={t('copyTracking')}
+                      copiedLabel={t('copiedTracking')}
+                    />
+                  </dd>
                 </div>
               )}
             </dl>
           </section>
         )}
-        <details className="border-t border-border pt-3">
-          <summary className="cursor-pointer rounded-sm py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-            {t('activityTitle')}
-          </summary>
-          <p className="mt-2 text-sm text-muted-foreground">{t('activityDisclaimer')}</p>
-          {order.history === null ? (
-            <p className="mt-3 text-sm text-muted-foreground">{t('activityUnavailable')}</p>
-          ) : order.history.length === 0 ? (
-            <p className="mt-3 text-sm text-muted-foreground">{t('activityEmpty')}</p>
-          ) : (
-            <ol className="mt-3 space-y-3 border-l border-border pl-4">
-              {order.history.map((entry, index): React.JSX.Element => (
-                <li key={`${entry.changedAt}-${index}`} className="space-y-1">
-                  <OrderStatusBadge status={entry.status} />
-                  {entry.changedAt && (
-                    <time
-                      dateTime={entry.changedAt}
-                      className="block text-sm text-muted-foreground"
-                    >
-                      {new Intl.DateTimeFormat(locale, {
-                        dateStyle: 'medium',
-                        timeStyle: 'short',
-                        timeZone: 'America/Guayaquil',
-                      }).format(new Date(entry.changedAt))}
-                    </time>
-                  )}
-                </li>
-              ))}
-            </ol>
+
+        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 border-t border-border/70 pt-3">
+          <details className="group min-w-0 flex-1">
+            <summary className="inline-flex min-h-10 cursor-pointer list-none items-center gap-1.5 rounded-md text-sm font-medium text-foreground transition-colors outline-none hover:text-foreground/80 focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+              <ChevronDown
+                aria-hidden="true"
+                className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none"
+              />
+              <span>{t('activityTitle')}</span>
+            </summary>
+            <div className="mt-2 pb-1">
+              <p className="text-xs text-muted-foreground">{t('activityDisclaimer')}</p>
+              {order.history === null ? (
+                <p className="mt-2.5 text-sm text-muted-foreground">{t('activityUnavailable')}</p>
+              ) : order.history.length === 0 ? (
+                <p className="mt-2.5 text-sm text-muted-foreground">{t('activityEmpty')}</p>
+              ) : (
+                <ol className="mt-3 space-y-2.5 border-l border-border pl-4">
+                  {order.history.map((entry, index): React.JSX.Element => (
+                    <li key={`${entry.changedAt}-${index}`} className="space-y-1">
+                      <OrderStatusBadge status={entry.status} />
+                      {entry.changedAt && (
+                        <time
+                          dateTime={entry.changedAt}
+                          className="block text-xs text-muted-foreground tabular-nums"
+                        >
+                          {new Intl.DateTimeFormat(locale, {
+                            dateStyle: 'medium',
+                            timeStyle: 'short',
+                            timeZone: 'America/Guayaquil',
+                          }).format(new Date(entry.changedAt))}
+                        </time>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+          </details>
+
+          {showDetailsLink && (
+            <Link
+              href={'/purchases/' + order.id}
+              className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-md text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span>{t('viewDetails')}</span>
+              <ArrowRight aria-hidden="true" className="size-4" />
+            </Link>
           )}
-        </details>
+        </div>
       </CardContent>
 
-      {showDetailsLink && (
-        <div className="px-4 pb-4">
-          <Link
-            className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4"
-            href={'/purchases/' + order.id}
-          >
-            {t('viewDetails')}
-          </Link>
-        </div>
-      )}
-      <CardFooter className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-t border-border bg-muted/10 p-4">
+      <CardFooter className="flex flex-col items-stretch justify-between gap-3 border-t border-border/80 bg-muted/10 px-4 py-3 sm:flex-row sm:items-center sm:px-5">
         {paymentsEnabled && normalizedStatus === 'confirmed' && (
           <PayOrderButton orderId={order.id} />
         )}
         {order.canCancel ? (
-          <div className="flex items-center justify-between w-full">
+          <div className="flex w-full flex-wrap items-center justify-between gap-3">
             <span className="text-xs text-muted-foreground">{t('cancelNotice')}</span>
             <CancelOrderDialog orderId={order.id} orderNumber={order.orderNumber} />
           </div>
         ) : isPaid ? (
-          <div className="flex items-center gap-2 text-xs text-amber-600 dark:text-amber-400 bg-amber-500/10 px-3 py-2 rounded-md w-full">
-            <AlertCircle className="w-4 h-4 shrink-0" />
+          <div className="flex w-full items-center gap-2 text-xs text-amber-700 dark:text-amber-400">
+            <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
             <span>{t('paidNotice')}</span>
           </div>
         ) : isInTransitOrDelivered ? (
-          <div className="flex items-center gap-2 text-xs text-muted-foreground w-full">
+          <div className="flex w-full items-center gap-2 text-xs text-muted-foreground">
             {isDelivered ? (
-              <PackageCheck className="w-4 h-4 shrink-0 text-emerald-600" />
+              <PackageCheck className="size-4 shrink-0 text-emerald-600" aria-hidden="true" />
             ) : (
-              <Truck className="w-4 h-4 shrink-0 text-purple-500" />
+              <Truck className="size-4 shrink-0 text-purple-500" aria-hidden="true" />
             )}
             <span>{t(isDelivered ? 'deliveredNotice' : 'inTransitNotice')}</span>
           </div>
         ) : (
-          <div className="text-xs text-muted-foreground italic w-full">{t('statusAvailable')}</div>
+          <div className="w-full text-xs text-muted-foreground">{t('statusAvailable')}</div>
         )}
       </CardFooter>
     </Card>

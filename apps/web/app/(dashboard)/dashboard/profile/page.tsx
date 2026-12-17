@@ -18,7 +18,7 @@ export default async function DashboardProfilePage(): Promise<React.JSX.Element>
   return (
     <div className="flex min-w-0 flex-1 flex-col">
       <PageHeader breadcrumbs={[{ label: t('title'), href: null }]} />
-      <div className="px-4 py-6 lg:px-6 lg:py-8">
+      <div className="mx-auto w-full max-w-6xl px-4 py-6 lg:px-8 lg:py-8">
         <ProfileContent userId={context.userId} email={context.email} />
       </div>
     </div>

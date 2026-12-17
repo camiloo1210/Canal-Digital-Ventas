@@ -91,7 +91,11 @@ describe('Buyer order card items and progress', (): void => {
     expect(render('cancelled', false)).not.toContain('Progreso del pedido');
     expect(render('shipped', true)).not.toContain('Progreso del pedido');
   });
-  it('no longer says shipping data is manual or not live tracking', (): void => {
-    expect(render('shipped', false)).not.toContain('No es seguimiento en tiempo real');
+  it('no longer says shipping data is manual or not live tracking and provides copy tracking without nested boxes', (): void => {
+    const html = render('shipped', false);
+    expect(html).not.toContain('No es seguimiento en tiempo real');
+    expect(html).not.toContain('rounded-lg border bg-muted/20 p-4');
+    expect(html).toContain('Copiar guía');
+    expect(html).toContain('tabular-nums');
   });
 });

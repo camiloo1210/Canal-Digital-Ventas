@@ -42,7 +42,7 @@ describe('ProfileForm', (): void => {
     expect(html).toContain(es.Profile.consentLabel);
   });
 
-  it('explains what is and is not shared, in both languages', (): void => {
+  it('explains what is and is not shared without nested box-ception, in both languages', (): void => {
     for (const [html, messages] of [
       [render('es', true), es],
       [render('en', true), en],
@@ -50,6 +50,9 @@ describe('ProfileForm', (): void => {
       expect(html).toContain(messages.Profile.sections.privacy.sharedTitle);
       expect(html).toContain(messages.Profile.sections.privacy.neverTitle);
       expect(html).toContain(messages.Profile.sections.privacy.never.link);
+      expect(html).not.toContain('rounded-lg border bg-muted/30 p-4');
+      expect(html).toContain('sm:divide-x');
+      expect(html).toContain('disabled:opacity-100');
     }
   });
 });
