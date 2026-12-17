@@ -85,14 +85,19 @@ function ProductsTable({
   currency,
   inventory,
   empty,
+  hasActiveFilters,
+  onClearFilters,
 }: {
   products: readonly IntelligenceProductResult[];
   currency: string;
   inventory: boolean;
   empty: string;
+  hasActiveFilters: boolean;
+  onClearFilters: () => void;
 }): React.JSX.Element {
   const t = useTranslations('BusinessIntelligence');
   const locale = useLocale();
+  const numberFormat = new Intl.NumberFormat(locale, { useGrouping: 'always' });
   const columns = inventory
     ? (['product', 'stock', 'coverage', 'suggested', 'signal'] as const)
     : (['product', 'units', 'revenue', 'profit', 'margin', 'signal'] as const);
@@ -104,7 +109,13 @@ function ProductsTable({
             {columns.map((column): React.JSX.Element => (
               <TableHead
                 key={column}
-                className={column === 'product' || column === 'signal' ? '' : 'text-right'}
+                className={
+                  column === 'product'
+                    ? ''
+                    : column === 'signal'
+                      ? 'pl-6'
+                      : 'text-right tabular-nums'
+                }
               >
                 {t(column)}
               </TableHead>
@@ -114,50 +125,54 @@ function ProductsTable({
         <TableBody>
           {products.map((product): React.JSX.Element => (
             <TableRow key={product.id}>
-              <TableCell className="min-w-40 max-w-64 whitespace-normal">
+              <TableCell className="min-w-40 max-w-64 py-3 align-middle whitespace-normal">
                 <Link
                   href={`/dashboard/catalog/products/${product.id}/edit`}
-                  className="inline-flex min-h-11 items-center font-medium leading-5 text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+                  className="inline-flex items-center font-medium leading-5 text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
                 >
                   {product.name}
                 </Link>
-                <p className="text-xs leading-relaxed text-muted-foreground">
-                  {product.sku} · {product.category}
+                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                  <span className="font-mono">{product.sku}</span> · {product.category}
                 </p>
               </TableCell>
               {inventory ? (
                 <>
-                  <TableCell className="text-right tabular-nums">
-                    {product.hasVariants ? t('unavailable') : product.stock}
+                  <TableCell className="py-3 text-right align-middle tabular-nums">
+                    {product.hasVariants ? t('unavailable') : numberFormat.format(product.stock)}
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">
+                  <TableCell className="py-3 text-right align-middle tabular-nums">
                     {product.coverageDays === null
                       ? t('unavailable')
                       : t('daysShort', { count: product.coverageDays })}
                   </TableCell>
-                  <TableCell className="text-right font-medium tabular-nums">
-                    {product.restockUnits > 0 ? product.restockUnits : t('unavailable')}
+                  <TableCell className="py-3 text-right align-middle font-medium tabular-nums">
+                    {product.restockUnits > 0
+                      ? numberFormat.format(product.restockUnits)
+                      : t('unavailable')}
                   </TableCell>
                 </>
               ) : (
                 <>
-                  <TableCell className="text-right tabular-nums">{product.unitsSold}</TableCell>
-                  <TableCell className="text-right tabular-nums">
+                  <TableCell className="py-3 text-right align-middle tabular-nums">
+                    {numberFormat.format(product.unitsSold)}
+                  </TableCell>
+                  <TableCell className="py-3 text-right align-middle tabular-nums">
                     {intelligenceMoney(product.revenueCents, currency, locale)}
                   </TableCell>
                   <TableCell
-                    className={`text-right tabular-nums ${product.estimatedProfitCents < 0 ? 'text-destructive' : ''}`}
+                    className={`py-3 text-right align-middle tabular-nums ${product.estimatedProfitCents < 0 ? 'text-destructive' : ''}`}
                   >
                     {intelligenceMoney(product.estimatedProfitCents, currency, locale)}
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">
+                  <TableCell className="py-3 text-right align-middle tabular-nums">
                     {product.marginBps === null
                       ? t('unavailable')
                       : intelligencePercent(product.marginBps, locale)}
                   </TableCell>
                 </>
               )}
-              <TableCell>
+              <TableCell className="py-3 pl-6 align-middle">
                 <Badge
                   variant={
                     product.signal === 'outOfStock' || product.signal === 'restock'
@@ -172,11 +187,28 @@ function ProductsTable({
           ))}
           {products.length === 0 && (
             <TableRow>
-              <TableCell
-                colSpan={columns.length}
-                className="h-28 text-center text-muted-foreground"
-              >
-                {empty}
+              <TableCell colSpan={columns.length} className="py-10 text-center">
+                <p className="text-sm text-muted-foreground">{empty}</p>
+                {hasActiveFilters ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="mt-3 min-h-10"
+                    onClick={onClearFilters}
+                  >
+                    {t('clearFilters')}
+                  </Button>
+                ) : (
+                  <Button
+                    nativeButton={false}
+                    role="link"
+                    variant="outline"
+                    className="mt-3 min-h-10"
+                    render={<Link href="/dashboard/catalog/products" />}
+                  >
+                    {t('reviewCatalog')}
+                  </Button>
+                )}
               </TableCell>
             </TableRow>
           )}
@@ -189,18 +221,30 @@ function ProductsTable({
 export function BusinessIntelligenceProducts({
   products,
   currency,
+  defaultView = 'performance',
 }: {
   products: readonly IntelligenceProductResult[];
   currency: string;
+  defaultView?: 'performance' | 'inventory';
 }): React.JSX.Element {
   const t = useTranslations('BusinessIntelligence');
   const [search, setSearch] = React.useState('');
   const [signal, setSignal] = React.useState<IntelligenceSignal | 'all'>('all');
-  const [sort, setSort] = React.useState<ProductSort>('revenue');
+  const [sort, setSort] = React.useState<ProductSort>(
+    defaultView === 'inventory' ? 'coverage' : 'revenue',
+  );
   const [page, setPage] = React.useState(0);
   const visible = visibleIntelligenceProducts(products, search, signal, sort);
   const pageIndex = Math.min(page, Math.max(0, Math.ceil(visible.length / 20) - 1));
   const rows = visible.slice(pageIndex * 20, (pageIndex + 1) * 20);
+  const hasActiveFilters = Boolean(search.trim()) || signal !== 'all';
+
+  const clearFilters = (): void => {
+    setSearch('');
+    setSignal('all');
+    setPage(0);
+  };
+
   return (
     <Card id="bi-products" className="min-w-0 scroll-mt-20 sm:[--card-spacing:--spacing(5)]">
       <CardHeader>
@@ -235,7 +279,7 @@ export function BusinessIntelligenceProducts({
               ]}
               onValueChange={(value: string | null): void => {
                 const next =
-                  value === 'all' ? 'all' : signals.find((signal): boolean => signal === value);
+                  value === 'all' ? 'all' : signals.find((item): boolean => item === value);
                 if (next !== undefined) {
                   setSignal(next);
                   setPage(0);
@@ -264,7 +308,7 @@ export function BusinessIntelligenceProducts({
                 label: t(`sorts.${value}`),
               }))}
               onValueChange={(value: string | null): void => {
-                const next = sorts.find((sort): boolean => sort === value);
+                const next = sorts.find((item): boolean => item === value);
                 if (next !== undefined) {
                   setSort(next);
                   setPage(0);
@@ -284,17 +328,17 @@ export function BusinessIntelligenceProducts({
             </Select>
           </div>
         </div>
-        <Tabs defaultValue="performance" className="min-w-0 gap-4">
+        <Tabs defaultValue={defaultView} className="min-w-0 gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <TabsList className="h-auto min-h-12" aria-label={t('catalogView')}>
-              <TabsTrigger value="performance" className="min-h-11 px-4">
+            <TabsList className="h-auto min-h-11" aria-label={t('catalogView')}>
+              <TabsTrigger value="performance" className="min-h-10 px-4">
                 {t('performanceView')}
               </TabsTrigger>
-              <TabsTrigger value="inventory" className="min-h-11 px-4">
+              <TabsTrigger value="inventory" className="min-h-10 px-4">
                 {t('inventoryView')}
               </TabsTrigger>
             </TabsList>
-            <p role="status" className="text-xs text-muted-foreground">
+            <p role="status" className="text-xs text-muted-foreground tabular-nums">
               {t('results', { count: visible.length })}
             </p>
           </div>
@@ -304,6 +348,8 @@ export function BusinessIntelligenceProducts({
               currency={currency}
               inventory={false}
               empty={t(products.length === 0 ? 'noProducts' : 'noMatches')}
+              hasActiveFilters={hasActiveFilters}
+              onClearFilters={clearFilters}
             />
           </TabsContent>
           <TabsContent value="inventory" className="min-w-0">
@@ -313,25 +359,29 @@ export function BusinessIntelligenceProducts({
               currency={currency}
               inventory
               empty={t(products.length === 0 ? 'noProducts' : 'noMatches')}
+              hasActiveFilters={hasActiveFilters}
+              onClearFilters={clearFilters}
             />
           </TabsContent>
         </Tabs>
         {visible.length > 20 && (
           <div className="flex flex-wrap items-center justify-end gap-3">
             <Button
+              type="button"
               variant="outline"
-              className="min-h-11"
+              className="min-h-10"
               disabled={pageIndex === 0}
               onClick={(): void => setPage(pageIndex - 1)}
             >
               {t('previous')}
             </Button>
-            <span className="text-sm">
+            <span className="text-sm tabular-nums">
               {t('page', { current: pageIndex + 1, total: Math.ceil(visible.length / 20) })}
             </span>
             <Button
+              type="button"
               variant="outline"
-              className="min-h-11"
+              className="min-h-10"
               disabled={(pageIndex + 1) * 20 >= visible.length}
               onClick={(): void => setPage(pageIndex + 1)}
             >

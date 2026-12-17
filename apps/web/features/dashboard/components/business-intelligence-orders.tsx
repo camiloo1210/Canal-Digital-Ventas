@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { ArrowUpRight, Clock } from 'lucide-react';
 import type { OrderFlowReport } from '@canaldigital/packages/core';
 import { TenantLink as Link } from '@/features/dashboard/components/tenant-scope';
@@ -10,6 +10,8 @@ import { Badge } from '@/components/ui/badge';
 
 export function BusinessIntelligenceOrders({ flow }: { flow: OrderFlowReport }): React.JSX.Element {
   const t = useTranslations('BusinessIntelligence');
+  const locale = useLocale();
+  const numberFormat = new Intl.NumberFormat(locale, { useGrouping: 'always' });
   const duration = (minutes: number): string => {
     if (minutes < 60) return t('durationMinutes', { count: minutes });
     if (minutes < 1440)
@@ -25,11 +27,16 @@ export function BusinessIntelligenceOrders({ flow }: { flow: OrderFlowReport }):
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle>{t('flowTitle')}</CardTitle>
-          <Badge variant={flow.stuckCount > 0 ? 'destructive' : 'secondary'}>
+          <Badge
+            variant={flow.stuckCount > 0 ? 'destructive' : 'secondary'}
+            className="tabular-nums"
+          >
             {t('stuckCount', { count: flow.stuckCount })}
           </Badge>
         </div>
-        <CardDescription>{t('flowHelp', { count: flow.totalOrders })}</CardDescription>
+        <CardDescription className="tabular-nums">
+          {t('flowHelp', { count: flow.totalOrders })}
+        </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-6 lg:grid-cols-2">
         <section aria-label={t('flowStatusTitle')}>
@@ -37,11 +44,11 @@ export function BusinessIntelligenceOrders({ flow }: { flow: OrderFlowReport }):
           {flow.totalOrders === 0 ? (
             <p className="py-2 text-sm text-muted-foreground">{t('flowEmpty')}</p>
           ) : (
-            <ul className="space-y-2">
+            <ul className="space-y-2.5">
               {flow.statusCounts.map((row): React.JSX.Element => (
                 <li
                   key={row.status}
-                  className="grid grid-cols-[minmax(0,9rem)_1fr_auto] items-center gap-3 text-sm"
+                  className="grid grid-cols-[minmax(0,9.5rem)_1fr_auto] items-center gap-3 text-sm"
                 >
                   <span className="truncate">{t(`flowStatus.${row.status}`)}</span>
                   <span className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
@@ -50,7 +57,7 @@ export function BusinessIntelligenceOrders({ flow }: { flow: OrderFlowReport }):
                       style={{ width: `${(row.count / largest) * 100}%` }}
                     />
                   </span>
-                  <span className="tabular-nums font-medium">{row.count}</span>
+                  <span className="font-medium tabular-nums">{numberFormat.format(row.count)}</span>
                 </li>
               ))}
             </ul>
@@ -58,19 +65,19 @@ export function BusinessIntelligenceOrders({ flow }: { flow: OrderFlowReport }):
         </section>
         <section aria-label={t('stagesTitle')}>
           <h3 className="mb-3 text-sm font-medium">{t('stagesTitle')}</h3>
-          <ul className="space-y-2">
+          <ul className="divide-y divide-border">
             {flow.stages.map((stage): React.JSX.Element => (
               <li
                 key={`${stage.from}-${stage.to}`}
-                className="flex items-center justify-between gap-3 text-sm"
+                className="flex items-center justify-between gap-3 py-2 text-sm first:pt-0 last:pb-0"
               >
-                <span className="min-w-0">
+                <span className="min-w-0 text-muted-foreground">
                   {t(`flowStatus.${stage.from}`)}
-                  <span aria-hidden="true"> / </span>
+                  <span aria-hidden="true"> → </span>
                   <span className="sr-only">{t('stageTo')}</span>
                   {t(`flowStatus.${stage.to}`)}
                 </span>
-                <span className="shrink-0 tabular-nums font-medium">
+                <span className="shrink-0 font-medium tabular-nums">
                   {stage.averageMinutes === null
                     ? t('noStageData')
                     : duration(stage.averageMinutes)}
@@ -80,24 +87,38 @@ export function BusinessIntelligenceOrders({ flow }: { flow: OrderFlowReport }):
           </ul>
           <p className="mt-3 text-xs text-muted-foreground">{t('stagesHelp')}</p>
         </section>
-        <section aria-label={t('stuckTitle')} className="lg:col-span-2">
-          <h3 className="mb-3 flex items-center gap-2 text-sm font-medium">
-            <Clock className="size-4 text-muted-foreground" aria-hidden="true" />
-            {t('stuckTitle')}
-          </h3>
+        <section aria-label={t('stuckTitle')} className="border-t pt-5 lg:col-span-2">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h3 className="flex items-center gap-2 text-sm font-medium">
+              <Clock className="size-4 text-muted-foreground" aria-hidden="true" />
+              {t('stuckTitle')}
+            </h3>
+            <Link
+              href="/dashboard/orders"
+              className="inline-flex min-h-9 items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              {t('viewOrders')}
+              <ArrowUpRight className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
           {flow.stuckOrders.length === 0 ? (
-            <p className="py-2 text-sm text-muted-foreground">
+            <p className="py-2 text-sm text-muted-foreground tabular-nums">
               {t('noStuck', { hours: flow.stuckThresholdHours })}
             </p>
           ) : (
-            <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            <ul className="divide-y divide-border">
               {flow.stuckOrders.map((order): React.JSX.Element => (
-                <li key={order.id} className="rounded-lg border bg-muted/20 p-4">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <p className="min-w-0 break-words font-medium">{order.orderNumber}</p>
+                <li
+                  key={order.id}
+                  className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                >
+                  <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+                    <span className="font-mono text-sm font-medium text-foreground">
+                      {order.orderNumber}
+                    </span>
                     <Badge variant="destructive">{t(`flowStatus.${order.status}`)}</Badge>
                   </div>
-                  <p className="mt-2 text-sm text-muted-foreground">
+                  <p className="text-sm text-muted-foreground tabular-nums">
                     {t('stuckFor', { hours: order.hoursInStatus })}
                   </p>
                 </li>
@@ -105,22 +126,15 @@ export function BusinessIntelligenceOrders({ flow }: { flow: OrderFlowReport }):
             </ul>
           )}
           {flow.unknownSinceCount > 0 && (
-            <p className="mt-3 text-sm text-muted-foreground">
+            <p className="mt-3 text-xs text-muted-foreground tabular-nums">
               {t('unknownSinceCount', { count: flow.unknownSinceCount })}
             </p>
           )}
           {flow.stuckCount > flow.stuckOrders.length && (
-            <p className="mt-3 text-sm text-muted-foreground">
+            <p className="mt-2 text-xs text-muted-foreground tabular-nums">
               {t('moreStuck', { count: flow.stuckCount - flow.stuckOrders.length })}
             </p>
           )}
-          <Link
-            href="/dashboard/orders"
-            className="mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
-          >
-            {t('viewOrders')}
-            <ArrowUpRight className="size-4" aria-hidden="true" />
-          </Link>
         </section>
       </CardContent>
     </Card>

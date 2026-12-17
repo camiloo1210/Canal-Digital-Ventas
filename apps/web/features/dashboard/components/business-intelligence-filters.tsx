@@ -2,21 +2,27 @@
 
 import * as React from 'react';
 import Form from 'next/form';
-import { useTranslations } from 'next-intl';
-import { SlidersHorizontal, ChevronDown } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import { Calendar, Check, ChevronDown, SlidersHorizontal } from 'lucide-react';
 import type { IntelligenceQuery } from '@canaldigital/packages/core';
-import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-} from '@/components/ui/select';
-import { TenantParamField } from '@/features/dashboard/components/tenant-scope';
+import { TenantLink as Link, TenantParamField } from '@/features/dashboard/components/tenant-scope';
 import { CatalogSearchButton } from '@/features/dashboard/components/catalog-search-button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { intelligenceRangeStart } from '@/features/dashboard/utils/business-intelligence-range';
+import {
+  DAY_MS,
+  intelligenceRangeStart,
+} from '@/features/dashboard/utils/business-intelligence-range';
+import { cn } from '@/lib/utils';
+
+const MAX_RANGE_DAYS = 366;
+
+interface PresetOption {
+  readonly key: string;
+  readonly label: string;
+  readonly href: string;
+  readonly active: boolean;
+}
 
 /** Stable client identity across query navigations; only individual uncontrolled fields reset. */
 export function BusinessIntelligenceFilters({
@@ -27,125 +33,232 @@ export function BusinessIntelligenceFilters({
   maxDate: string;
 }): React.JSX.Element {
   const t = useTranslations('BusinessIntelligence');
+  const locale = useLocale();
+  const detailsRef = React.useRef<HTMLDetailsElement>(null);
+  const summaryRef = React.useRef<HTMLElement>(null);
+  const [rangeError, setRangeError] = React.useState<string | null>(null);
+
   const rangeFrom = intelligenceRangeStart(query);
+  const isCustomRange = Boolean(query.endDate && rangeFrom);
+
+  const shortDate = React.useMemo(
+    (): Intl.DateTimeFormat =>
+      new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }),
+    [locale],
+  );
+
+  const activeLabel =
+    isCustomRange && rangeFrom && query.endDate
+      ? t('appliedPeriod', {
+          from: shortDate.format(new Date(`${rangeFrom}T00:00:00Z`)),
+          to: shortDate.format(new Date(`${query.endDate}T00:00:00Z`)),
+        })
+      : t('days', { count: query.days });
+
+  const scenarioParams = `&leadTimeDays=${query.leadTimeDays}&targetCoverageDays=${query.targetCoverageDays}`;
+  const presets: readonly PresetOption[] = ([7, 30, 90] as const).map((days): PresetOption => ({
+    key: String(days),
+    label: t('days', { count: days }),
+    href: `/dashboard/business-intelligence?days=${days}${scenarioParams}`,
+    active: !query.endDate && query.days === days,
+  }));
+
+  const closePopover = React.useCallback((): void => {
+    if (detailsRef.current) {
+      detailsRef.current.open = false;
+    }
+  }, []);
+
+  React.useEffect((): (() => void) => {
+    const handlePointerDown = (event: MouseEvent): void => {
+      const root = detailsRef.current;
+      if (!root?.open) return;
+      if (event.target instanceof Node && !root.contains(event.target)) {
+        root.open = false;
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent): void => {
+      const root = detailsRef.current;
+      if (event.key === 'Escape' && root?.open) {
+        root.open = false;
+        summaryRef.current?.focus();
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return (): void => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
+  const handleCustomSubmit = (event: React.FormEvent<HTMLFormElement>): void => {
+    const data = new FormData(event.currentTarget);
+    const from = String(data.get('from') ?? '').trim();
+    const to = String(data.get('to') ?? '').trim();
+
+    if (from || to) {
+      if (!from || !to) {
+        event.preventDefault();
+        setRangeError(t('customRangeInvalid'));
+        return;
+      }
+      const startMs = Date.parse(`${from}T00:00:00Z`);
+      const endMs = Date.parse(`${to}T00:00:00Z`);
+      const days = Math.round((endMs - startMs) / DAY_MS) + 1;
+      if (
+        !Number.isFinite(startMs) ||
+        !Number.isFinite(endMs) ||
+        startMs > endMs ||
+        to > maxDate ||
+        days > MAX_RANGE_DAYS
+      ) {
+        event.preventDefault();
+        setRangeError(t('customRangeInvalid'));
+        return;
+      }
+    }
+
+    setRangeError(null);
+    closePopover();
+  };
+
   return (
-    <Form
-      action="/dashboard/business-intelligence"
-      scroll={false}
-      className="rounded-xl border bg-card px-4 py-4 sm:px-5"
-      aria-label={t('filters')}
-    >
-      <TenantParamField />
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="grid min-w-48 flex-1 gap-2 sm:max-w-64">
-          <Label htmlFor="bi-days">{t('period')}</Label>
-          <Select
-            key={query.days}
-            name="days"
-            defaultValue={String(query.days)}
-            items={[7, 30, 90].map((days): { value: string; label: string } => ({
-              value: String(days),
-              label: t('days', { count: days }),
-            }))}
-          >
-            <SelectTrigger id="bi-days" className="min-h-11 w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {[7, 30, 90].map((days): React.JSX.Element => (
-                <SelectItem key={days} value={String(days)}>
-                  {t('days', { count: days })}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+    <details id="bi-filters" ref={detailsRef} className="group relative">
+      <summary
+        ref={summaryRef}
+        aria-label={t('filters')}
+        className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg border border-border bg-card px-3.5 text-sm font-medium text-foreground shadow-xs transition-colors outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none [&::-webkit-details-marker]:hidden"
+      >
+        <Calendar className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <span className="tabular-nums">{activeLabel}</span>
+        <ChevronDown
+          className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none"
+          aria-hidden="true"
+        />
+      </summary>
+
+      <div className="absolute left-0 top-full z-40 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-border bg-popover p-3.5 text-popover-foreground shadow-lg sm:left-auto sm:right-0">
+        <div role="group" aria-label={t('period')} className="flex flex-col gap-0.5">
+          {presets.map((preset): React.JSX.Element => (
+            <Link
+              key={preset.key}
+              href={preset.href}
+              onClick={closePopover}
+              className={cn(
+                'flex min-h-10 items-center justify-between rounded-lg px-2.5 text-sm transition-colors outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
+                preset.active ? 'bg-accent/70 font-medium text-foreground' : 'text-foreground/85',
+              )}
+            >
+              <span>{preset.label}</span>
+              {preset.active && <Check className="size-4 text-primary" aria-hidden="true" />}
+            </Link>
+          ))}
         </div>
-        <div className="grid min-w-40 flex-1 gap-2 sm:max-w-48">
-          <Label htmlFor="bi-from">{t('dateFrom')}</Label>
-          <Input
-            key={`from-${rangeFrom ?? ''}`}
-            id="bi-from"
-            name="from"
-            type="date"
-            max={maxDate}
-            defaultValue={rangeFrom ?? ''}
-            className="min-h-11"
-            aria-describedby="bi-range-help"
-          />
-        </div>
-        <div className="grid min-w-40 flex-1 gap-2 sm:max-w-48">
-          <Label htmlFor="bi-to">{t('dateTo')}</Label>
-          <Input
-            key={`to-${query.endDate ?? ''}`}
-            id="bi-to"
-            name="to"
-            type="date"
-            max={maxDate}
-            defaultValue={query.endDate ?? ''}
-            className="min-h-11"
-            aria-describedby="bi-range-help"
-          />
-        </div>
-        <CatalogSearchButton label={t('apply')} pendingLabel={t('updating')} />
+
+        <Form
+          action="/dashboard/business-intelligence"
+          scroll={false}
+          onSubmit={handleCustomSubmit}
+          aria-label={t('filters')}
+          className="mt-3 space-y-3 border-t border-border pt-3"
+        >
+          <TenantParamField />
+          <input type="hidden" name="days" value={String(query.days)} />
+          <p className="text-xs font-medium text-muted-foreground">{t('customRange')}</p>
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid gap-1.5">
+              <Label htmlFor="bi-from" className="text-xs">
+                {t('dateFrom')}
+              </Label>
+              <Input
+                key={`from-${rangeFrom ?? ''}`}
+                id="bi-from"
+                name="from"
+                type="date"
+                max={maxDate}
+                defaultValue={rangeFrom ?? ''}
+                onChange={(): void => setRangeError(null)}
+                className="h-10 text-xs tabular-nums"
+              />
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="bi-to" className="text-xs">
+                {t('dateTo')}
+              </Label>
+              <Input
+                key={`to-${query.endDate ?? ''}`}
+                id="bi-to"
+                name="to"
+                type="date"
+                max={maxDate}
+                defaultValue={query.endDate ?? ''}
+                onChange={(): void => setRangeError(null)}
+                className="h-10 text-xs tabular-nums"
+              />
+            </div>
+          </div>
+
+          <details className="group/restock border-t border-border pt-2.5">
+            <summary className="flex min-h-9 cursor-pointer list-none items-center gap-2 rounded-md text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+              <SlidersHorizontal className="size-3.5 shrink-0" aria-hidden="true" />
+              <span>{t('restockSettings')}</span>
+              <span className="ml-auto tabular-nums">
+                {query.leadTimeDays}d / {query.targetCoverageDays}d
+              </span>
+              <ChevronDown
+                className="size-3.5 shrink-0 transition-transform group-open/restock:rotate-180 motion-reduce:transition-none"
+                aria-hidden="true"
+              />
+            </summary>
+            <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+              <div className="grid gap-1.5">
+                <Label htmlFor="bi-lead" className="text-xs">
+                  {t('leadTime')}
+                </Label>
+                <Input
+                  key={query.leadTimeDays}
+                  id="bi-lead"
+                  name="leadTimeDays"
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={90}
+                  step={1}
+                  required
+                  defaultValue={query.leadTimeDays}
+                  className="h-9 text-xs tabular-nums"
+                />
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="bi-coverage" className="text-xs">
+                  {t('targetCoverage')}
+                </Label>
+                <Input
+                  key={query.targetCoverageDays}
+                  id="bi-coverage"
+                  name="targetCoverageDays"
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={90}
+                  step={1}
+                  required
+                  defaultValue={query.targetCoverageDays}
+                  className="h-9 text-xs tabular-nums"
+                />
+              </div>
+            </div>
+          </details>
+
+          {rangeError && (
+            <p role="alert" className="text-xs text-destructive">
+              {rangeError}
+            </p>
+          )}
+          <CatalogSearchButton label={t('apply')} pendingLabel={t('updating')} />
+        </Form>
       </div>
-      <p id="bi-range-help" className="mt-3 text-sm text-muted-foreground">
-        {t('rangeHelp')}
-      </p>
-      <details className="group mt-4 border-t pt-3">
-        <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 rounded-md text-sm focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
-          <SlidersHorizontal className="size-4 text-muted-foreground" aria-hidden="true" />
-          <span className="font-medium">{t('restockSettings')}</span>
-          <span className="text-muted-foreground">
-            {t('scenarioSummary', { lead: query.leadTimeDays, coverage: query.targetCoverageDays })}
-          </span>
-          <ChevronDown
-            className="ml-auto size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none"
-            aria-hidden="true"
-          />
-        </summary>
-        <div className="grid gap-4 pb-1 pt-4 sm:grid-cols-2">
-          <div className="grid gap-2">
-            <Label htmlFor="bi-lead">{t('leadTime')}</Label>
-            <Input
-              key={query.leadTimeDays}
-              id="bi-lead"
-              name="leadTimeDays"
-              type="number"
-              inputMode="numeric"
-              min={1}
-              max={90}
-              step={1}
-              required
-              defaultValue={query.leadTimeDays}
-              className="min-h-11"
-              aria-describedby="bi-lead-help"
-            />
-            <p id="bi-lead-help" className="text-sm text-muted-foreground">
-              {t('leadHelp')}
-            </p>
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="bi-coverage">{t('targetCoverage')}</Label>
-            <Input
-              key={query.targetCoverageDays}
-              id="bi-coverage"
-              name="targetCoverageDays"
-              type="number"
-              inputMode="numeric"
-              min={1}
-              max={90}
-              step={1}
-              required
-              defaultValue={query.targetCoverageDays}
-              className="min-h-11"
-              aria-describedby="bi-coverage-help"
-            />
-            <p id="bi-coverage-help" className="text-sm text-muted-foreground">
-              {t('coverageSettingHelp')}
-            </p>
-          </div>
-        </div>
-      </details>
-    </Form>
+    </details>
   );
 }

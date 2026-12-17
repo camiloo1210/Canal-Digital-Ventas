@@ -3,7 +3,9 @@
 import * as React from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Bar, Line, ComposedChart, CartesianGrid, XAxis, YAxis, ReferenceLine } from 'recharts';
+import { ArrowUpRight } from 'lucide-react';
 import type { BusinessIntelligenceReport } from '@canaldigital/packages/core';
+import { TenantLink as Link } from '@/features/dashboard/components/tenant-scope';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -37,13 +39,14 @@ export function BusinessIntelligenceChart({
   const locale = useLocale();
   const [metric, setMetric] = React.useState<Metric>('revenue');
   const [current, previous] = series[metric];
+  const numberFormat = new Intl.NumberFormat(locale, { useGrouping: 'always' });
   const date = (value: string): string =>
     new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
       new Date(value),
     );
   const exact = (value: number): string =>
     metric === 'units'
-      ? new Intl.NumberFormat(locale).format(value)
+      ? numberFormat.format(value)
       : intelligenceMoney(value, report.currency, locale);
   const compact = (value: number): string =>
     new Intl.NumberFormat(
@@ -57,12 +60,16 @@ export function BusinessIntelligenceChart({
             maximumFractionDigits: 1,
           },
     ).format(metric === 'units' ? value : minorToChartScale(value, report.currency));
+
+  const hasActivity =
+    report.orderCount > 0 || report.daily.some((point): boolean => point.previousUnitsSold > 0);
+
   return (
     <Card className="min-w-0 gap-5 sm:[--card-spacing:--spacing(5)]">
-      <CardHeader className="gap-3">
+      <CardHeader className="gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <CardTitle>{t('trend')}</CardTitle>
-          <CardDescription className="mt-1.5">{t('trendHelp')}</CardDescription>
+          <CardDescription className="mt-1">{t('trendHelp')}</CardDescription>
         </div>
         <div
           role="group"
@@ -72,9 +79,10 @@ export function BusinessIntelligenceChart({
           {(['revenue', 'profit', 'units'] as const).map((value): React.JSX.Element => (
             <Button
               key={value}
+              type="button"
               variant={metric === value ? 'outline' : 'ghost'}
               aria-pressed={metric === value}
-              className="min-h-11 px-3 shadow-none"
+              className="min-h-9 px-3 text-xs shadow-none"
               onClick={(): void => setMetric(value)}
             >
               {t(`chartMetrics.${value}`)}
@@ -84,7 +92,7 @@ export function BusinessIntelligenceChart({
       </CardHeader>
       <CardContent>
         <div
-          className="mb-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground"
+          className="mb-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground"
           aria-label={t('legend')}
         >
           <span className="inline-flex items-center gap-2">
@@ -99,11 +107,18 @@ export function BusinessIntelligenceChart({
             {t('previousPeriod')}
           </span>
         </div>
-        {report.orderCount === 0 &&
-        !report.daily.some((point): boolean => point.previousUnitsSold > 0) ? (
-          <p className="flex h-64 items-center justify-center text-sm text-muted-foreground">
-            {t('noSalesTitle')}
-          </p>
+        {!hasActivity ? (
+          <div className="flex h-64 flex-col items-center justify-center gap-2 text-center">
+            <p className="text-sm font-medium text-foreground">{t('noSalesTitle')}</p>
+            <p className="max-w-sm text-xs text-muted-foreground">{t('noSalesHelp')}</p>
+            <Link
+              href="/dashboard/orders"
+              className="mt-1 inline-flex min-h-9 items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              {t('viewOrders')}
+              <ArrowUpRight className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
         ) : (
           <ChartContainer
             className="h-64 w-full sm:h-72"
@@ -116,22 +131,33 @@ export function BusinessIntelligenceChart({
             <ComposedChart
               accessibilityLayer
               data={[...report.daily]}
-              margin={{ left: 0, right: 8, top: 12, bottom: 0 }}
+              margin={{ left: 4, right: 12, top: 16, bottom: 4 }}
             >
               <CartesianGrid vertical={false} strokeDasharray="3 3" />
               <XAxis
                 dataKey="date"
                 tickFormatter={date}
-                minTickGap={40}
+                minTickGap={44}
                 tickLine={false}
                 axisLine={false}
-                tickMargin={12}
+                tickMargin={10}
               />
-              <YAxis width={64} tickLine={false} axisLine={false} tickFormatter={compact} />
+              <YAxis
+                width={80}
+                tickCount={4}
+                tickMargin={8}
+                tickLine={false}
+                axisLine={false}
+                tickFormatter={compact}
+              />
               <ReferenceLine y={0} stroke="var(--border)" />
               <ChartTooltip
+                offset={18}
+                allowEscapeViewBox={{ x: false, y: false }}
+                wrapperStyle={{ zIndex: 30, pointerEvents: 'none' }}
                 content={
                   <ChartTooltipContent
+                    className="min-w-56"
                     labelFormatter={(value: unknown): string => {
                       const point = findIntelligenceDay(value, report.daily);
                       return point ? date(point.date) : t('date');
@@ -142,12 +168,12 @@ export function BusinessIntelligenceChart({
                         return null;
                       const prior = name === previous;
                       return (
-                        <div className="flex w-full items-center justify-between gap-5 text-xs">
-                          <span className="text-muted-foreground">
+                        <div className="flex w-full items-center justify-between gap-4 text-xs">
+                          <span className="truncate text-muted-foreground">
                             {t(prior ? 'previousPeriod' : 'currentPeriod')} ·{' '}
                             {date(prior ? point.previousDate : point.date)}
                           </span>
-                          <span className="font-medium tabular-nums text-foreground">
+                          <span className="shrink-0 whitespace-nowrap font-medium tabular-nums text-foreground">
                             {exact(value)}
                           </span>
                         </div>
@@ -180,7 +206,7 @@ export function BusinessIntelligenceChart({
         )}
         <p className="mt-4 text-xs leading-relaxed text-muted-foreground">{t('comparisonHelp')}</p>
         <details className="mt-3 border-t pt-2">
-          <summary className="flex min-h-11 cursor-pointer items-center rounded-md text-sm font-medium text-primary focus-visible:outline-2 focus-visible:outline-ring">
+          <summary className="flex min-h-10 cursor-pointer items-center rounded-md text-sm font-medium text-primary focus-visible:outline-2 focus-visible:outline-ring">
             {t('viewDaily')}
           </summary>
           <div className="mt-2 max-h-72 overflow-auto">
@@ -195,7 +221,7 @@ export function BusinessIntelligenceChart({
               <TableBody>
                 {report.daily.map((point): React.JSX.Element => (
                   <TableRow key={point.date}>
-                    <TableCell>
+                    <TableCell className="tabular-nums">
                       {date(point.date)}
                       <span className="block text-xs text-muted-foreground">
                         {date(point.previousDate)}
