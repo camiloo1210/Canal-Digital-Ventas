@@ -78,7 +78,7 @@ export async function CatalogResults({
   return (
     <section
       aria-label={t(kind === 'products' ? 'productsTitle' : 'categoriesTitle')}
-      className="overflow-hidden rounded-xl border bg-card"
+      className="overflow-x-clip rounded-xl border bg-card"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3.5 sm:px-5">
         <p className="text-sm font-medium tabular-nums">

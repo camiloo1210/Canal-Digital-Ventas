@@ -55,6 +55,7 @@ describe('catalog presentation', (): void => {
       }),
     );
     expect(html).toContain('26–50 de 51 resultados');
+    expect(html).toContain('sticky bottom-0');
     expect(html).toContain(
       'q=A%26B&amp;status=active&amp;category=550e8400-e29b-41d4-a716-446655440000&amp;page=3',
     );
@@ -114,7 +115,7 @@ describe('catalog presentation', (): void => {
     expect(html).toContain('Agotado');
     expect(html).not.toContain('line-clamp');
   });
-  it('localizes missing descriptions and reports product associations', async (): Promise<void> => {
+  it('localizes missing descriptions, uses balanced proportions, and links product counts to filtered catalog', async (): Promise<void> => {
     const html = renderToStaticMarkup(
       await CategoryCatalogTable({
         items: [
@@ -125,12 +126,37 @@ describe('catalog presentation', (): void => {
             status: 'archived',
             productCount: 51,
           },
+          {
+            id: 'cat-empty',
+            name: 'Vacía',
+            description: 'Descripción de prueba muy extensa para verificar truncado limpio',
+            status: 'active',
+            productCount: 0,
+          },
+          {
+            id: 'cat-large',
+            name: 'Mayoristas',
+            description: 'Catálogo masivo',
+            status: 'active',
+            productCount: 1240,
+          },
         ],
       }),
     );
     expect(html).toContain('Sin descripción');
     expect(html).toContain('Archivado');
     expect(html).toContain('51 productos asociados');
+    expect(html).toContain('1.240');
+    expect(html).toContain('w-[22%]');
+    expect(html).toContain('w-[38%]');
+    expect(html).toContain('w-[12%] pr-10 text-right');
+    expect(html).toContain('w-[20%]');
+    expect(html).toContain('w-[8%]');
+    expect(html).toContain('truncate');
+    expect(html).toContain('tabular-nums');
     expect(html).toContain('/dashboard/catalog/categories/category/edit');
+    expect(html).toContain('/dashboard/catalog/products?category=category');
+    expect(html).toContain('/dashboard/catalog/products?category=cat-large');
+    expect(html).not.toContain('/dashboard/catalog/products?category=cat-empty');
   });
 });
