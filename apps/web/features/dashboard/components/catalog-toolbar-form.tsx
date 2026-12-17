@@ -68,8 +68,12 @@ export function CatalogToolbarForm({
   labels,
 }: CatalogToolbarFormProps): React.JSX.Element {
   const [searchValue, setSearchValue] = React.useState(initialQuery);
+  const [categoryValue, setCategoryValue] = React.useState(initialCategory);
+  const [statusValue, setStatusValue] = React.useState(initialStatus);
   const formRef = React.useRef<HTMLFormElement>(null);
   const inputRef = React.useRef<HTMLInputElement>(null);
+  const categoryInputRef = React.useRef<HTMLInputElement>(null);
+  const statusInputRef = React.useRef<HTMLInputElement>(null);
   const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSubmittedRef = React.useRef(initialQuery);
 
@@ -111,10 +115,24 @@ export function CatalogToolbarForm({
     }
   };
 
-  const handleSelectChange = (): void => {
-    queueMicrotask((): void => {
-      submitForm();
-    });
+  const handleCategoryChange = (nextValue: string | null): void => {
+    const value = nextValue ?? '';
+    if (value === categoryValue) return;
+    setCategoryValue(value);
+    if (categoryInputRef.current) {
+      categoryInputRef.current.value = value;
+    }
+    submitForm();
+  };
+
+  const handleStatusChange = (nextValue: string | null): void => {
+    const value = nextValue ?? 'all';
+    if (value === statusValue) return;
+    setStatusValue(value);
+    if (statusInputRef.current) {
+      statusInputRef.current.value = value;
+    }
+    submitForm();
   };
 
   const hasActiveFilters = Boolean(
@@ -138,6 +156,15 @@ export function CatalogToolbarForm({
       className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center"
     >
       <TenantParamField />
+      {kind === 'products' && (
+        <input
+          ref={categoryInputRef}
+          type="hidden"
+          name="category"
+          defaultValue={initialCategory}
+        />
+      )}
+      <input ref={statusInputRef} type="hidden" name="status" defaultValue={initialStatus} />
 
       <div className="relative min-w-0 flex-1 sm:max-w-sm">
         <label htmlFor="catalog-search" className="sr-only">
@@ -170,12 +197,7 @@ export function CatalogToolbarForm({
 
       {kind === 'products' && (
         <div className="w-full min-w-0 sm:w-52">
-          <Select
-            name="category"
-            defaultValue={initialCategory}
-            items={categories}
-            onValueChange={handleSelectChange}
-          >
+          <Select value={categoryValue} items={categories} onValueChange={handleCategoryChange}>
             <SelectTrigger
               id="catalog-category"
               aria-label={labels.categoryLabel}
@@ -195,12 +217,7 @@ export function CatalogToolbarForm({
       )}
 
       <div className="w-full sm:w-44">
-        <Select
-          name="status"
-          defaultValue={initialStatus}
-          items={statuses}
-          onValueChange={handleSelectChange}
-        >
+        <Select value={statusValue} items={statuses} onValueChange={handleStatusChange}>
           <SelectTrigger
             id="catalog-status"
             aria-label={labels.statusLabel}

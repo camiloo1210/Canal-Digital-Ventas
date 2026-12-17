@@ -59,6 +59,13 @@ export const checkoutFields = [
     section: 'shipping',
   },
   {
+    name: 'shipping.reference',
+    label: 'reference',
+    autoComplete: 'off',
+    type: 'text',
+    section: 'shipping',
+  },
+  {
     name: 'shipping.city',
     label: 'city',
     autoComplete: 'shipping address-level2',
@@ -89,13 +96,6 @@ export const checkoutFields = [
     type: 'text',
     section: 'shipping',
     input: PLACE_NAME_INPUT,
-  },
-  {
-    name: 'shipping.reference',
-    label: 'reference',
-    autoComplete: 'off',
-    type: 'text',
-    section: 'shipping',
   },
 ] as const satisfies readonly CheckoutFieldDefinition[];
 

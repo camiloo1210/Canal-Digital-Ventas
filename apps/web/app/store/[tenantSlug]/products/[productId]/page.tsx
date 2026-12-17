@@ -1,6 +1,4 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
 import {
   getStoreProductReadRepository,
   getStorePurchaseInfoReadRepository,
@@ -55,14 +53,6 @@ export default async function ProductDetailPage(props: {
   return (
     <div className="flex min-h-screen flex-col">
       <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
-        <Link
-          href={`/store/${tenantSlug}`}
-          className="mb-6 inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
-        >
-          <ArrowLeft aria-hidden="true" className="size-4" />
-          <span>{t('backToProducts')}</span>
-        </Link>
-
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
           <div className="min-w-0 lg:sticky lg:top-6 lg:col-span-6 lg:self-start">
             <ProductImageCarousel images={galleryImages} alt={product.name} />

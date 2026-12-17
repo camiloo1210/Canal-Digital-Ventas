@@ -551,6 +551,7 @@
       "orderSummary": "Resumen del Pedido",
       "items": "{count, plural, one {# artículo} other {# artículos}}",
       "subtotal": "Subtotal",
+      "estimatedTotal": "Total estimado",
       "shippingAndTax": "Envío e impuestos",
       "calculatedAtConfirmation": "Se confirman al crear el pedido",
       "totalsWarning": "El precio final y la disponibilidad se confirman al registrar el pedido.",

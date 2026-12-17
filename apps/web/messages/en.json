@@ -551,6 +551,7 @@
       "orderSummary": "Order Summary",
       "items": "{count, plural, one {# item} other {# items}}",
       "subtotal": "Subtotal",
+      "estimatedTotal": "Estimated total",
       "shippingAndTax": "Shipping & taxes",
       "calculatedAtConfirmation": "Confirmed on order placement",
       "totalsWarning": "Final pricing and availability are confirmed when your order is placed.",
