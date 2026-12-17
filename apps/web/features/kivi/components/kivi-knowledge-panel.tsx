@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useFormatter, useTranslations } from 'next-intl';
-import { BookOpen, FileText, RefreshCw, ShieldCheck } from 'lucide-react';
+import { FileText, RefreshCw, ShieldCheck } from 'lucide-react';
 import {
   configureKiviKnowledgeAction,
   type KiviKnowledgeActionState,
@@ -12,7 +12,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import {
   Dialog,
@@ -86,257 +85,263 @@ export function KiviKnowledgePanel({
         : t('statusPending');
 
   return (
-    <Card className="shadow-none">
-      <CardHeader>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <CardTitle className="flex items-center gap-2">
-            <BookOpen aria-hidden="true" className="size-5" />
-            <h2>{t('title')}</h2>
-          </CardTitle>
-          <Badge variant="secondary">
-            {available
-              ? t('count', { count: documents.length, max: maxDocuments })
-              : t('statusUnknown')}
-          </Badge>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-1">
+          <h2 className="text-lg font-semibold tracking-tight">{t('title')}</h2>
+          <p className="text-sm text-muted-foreground">{t('description')}</p>
         </div>
-        <CardDescription>{t('description')}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        <p className="flex items-start gap-2 text-sm text-muted-foreground">
-          <ShieldCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          {t('privacy')}
+        <Badge variant="secondary" className="tabular-nums">
+          {available
+            ? t('count', { count: documents.length, max: maxDocuments })
+            : t('statusUnknown')}
+        </Badge>
+      </div>
+
+      <p className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
+        <ShieldCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+        <span>{t('privacy')}</span>
+      </p>
+
+      {!linked && (
+        <p role="status" className="border-l-2 border-border pl-3 text-sm text-muted-foreground">
+          {t('linkFirst')}
         </p>
-        {!linked && (
-          <p role="status" className="rounded-lg border bg-muted/40 p-4 text-sm">
-            {t('linkFirst')}
-          </p>
-        )}
+      )}
 
-        <form
-          key={formKey}
-          action={action}
-          noValidate
-          aria-busy={pending}
-          className="space-y-4"
-          onChange={(): void => setEditedState(state)}
-        >
-          <TenantIdField />
-          <input type="hidden" name="operation" value="upload" />
-          <input type="hidden" name="documentId" value={replacing?.externalId ?? ''} />
-          <fieldset disabled={!linked || pending} className="min-w-0 space-y-4 disabled:opacity-60">
-            {replacing && (
-              <p className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/40 p-3 text-sm">
-                <span>{t('replacing', { name: replacing.name })}</span>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="min-h-11"
-                  onClick={(): void => setReplacing(null)}
-                >
-                  {t('cancelReplace')}
-                </Button>
-              </p>
-            )}
-            <div className="space-y-2">
-              <Label htmlFor="knowledge-file">{t('file')}</Label>
-              <Input
-                id="knowledge-file"
-                name="file"
-                type="file"
-                accept=".md,.markdown,.txt,text/markdown,text/plain"
-                className="min-h-11"
-                aria-invalid={Boolean(errors?.file)}
-                aria-describedby="knowledge-file-help"
-              />
-              <p
-                id="knowledge-file-help"
-                className={
-                  errors?.file ? 'text-sm text-destructive' : 'text-sm text-muted-foreground'
-                }
+      <form
+        key={formKey}
+        action={action}
+        noValidate
+        aria-busy={pending}
+        className="space-y-4 border-t pt-6"
+        onChange={(): void => setEditedState(state)}
+      >
+        <TenantIdField />
+        <input type="hidden" name="operation" value="upload" />
+        <input type="hidden" name="documentId" value={replacing?.externalId ?? ''} />
+        <fieldset disabled={!linked || pending} className="min-w-0 space-y-4 disabled:opacity-60">
+          {replacing && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/50 px-3.5 py-2 text-sm">
+              <span>{t('replacing', { name: replacing.name })}</span>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="min-h-9"
+                onClick={(): void => setReplacing(null)}
               >
-                {errors?.file ?? t('fileHelp')}
-              </p>
+                {t('cancelReplace')}
+              </Button>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="knowledge-title">{t('docTitle')}</Label>
-              <Input
-                id="knowledge-title"
-                name="title"
-                className="min-h-11"
-                defaultValue={state.values?.title ?? ''}
-                maxLength={500}
-                autoComplete="off"
-                aria-invalid={Boolean(errors?.title)}
-                aria-describedby="knowledge-title-help"
-              />
-              <p
-                id="knowledge-title-help"
-                className={
-                  errors?.title ? 'text-sm text-destructive' : 'text-sm text-muted-foreground'
-                }
-              >
-                {errors?.title ?? t('docTitleHelp')}
-              </p>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="knowledge-text">{t('text')}</Label>
-              <Textarea
-                id="knowledge-text"
-                name="text"
-                rows={6}
-                defaultValue={state.values?.text ?? ''}
-                aria-invalid={Boolean(errors?.content)}
-                aria-describedby="knowledge-text-help"
-              />
-              <p
-                id="knowledge-text-help"
-                className={
-                  errors?.content ? 'text-sm text-destructive' : 'text-sm text-muted-foreground'
-                }
-              >
-                {errors?.content ?? t('textHelp')}
-              </p>
-            </div>
-            <Button type="submit" className="min-h-11">
-              {pending ? t('working') : replacing ? t('replace') : t('upload')}
-            </Button>
-          </fieldset>
-        </form>
-
-        {state.message && editedState !== state && (
-          <p
-            role={state.success ? 'status' : 'alert'}
-            className={`rounded-lg border p-3 text-sm ${state.success ? 'border-success/30 text-success' : 'border-destructive/30 text-destructive'}`}
-          >
-            {state.message}
-          </p>
-        )}
-
-        <section aria-labelledby="knowledge-list-title" className="space-y-3">
-          <div className="flex items-center justify-between gap-3">
-            <h3 id="knowledge-list-title" className="text-sm font-medium">
-              {t('listTitle')}
-            </h3>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
+          )}
+          <div className="space-y-2">
+            <Label htmlFor="knowledge-file">{t('file')}</Label>
+            <Input
+              id="knowledge-file"
+              name="file"
+              type="file"
+              accept=".md,.markdown,.txt,text/markdown,text/plain"
               className="min-h-11"
-              onClick={(): void => router.refresh()}
+              aria-invalid={Boolean(errors?.file)}
+              aria-describedby="knowledge-file-help"
+            />
+            <p
+              id="knowledge-file-help"
+              className={
+                errors?.file
+                  ? 'text-xs text-destructive'
+                  : 'text-xs text-muted-foreground tabular-nums'
+              }
             >
-              <RefreshCw aria-hidden="true" className="size-4" />
-              {t('refresh')}
-            </Button>
+              {errors?.file ?? t('fileHelp')}
+            </p>
           </div>
-          {!available ? (
-            <p role="status" className="rounded-lg border bg-muted/40 p-4 text-sm">
-              {t('listUnavailable')}
+          <div className="space-y-2">
+            <Label htmlFor="knowledge-title">{t('docTitle')}</Label>
+            <Input
+              id="knowledge-title"
+              name="title"
+              className="min-h-11"
+              defaultValue={state.values?.title ?? ''}
+              maxLength={500}
+              autoComplete="off"
+              aria-invalid={Boolean(errors?.title)}
+              aria-describedby="knowledge-title-help"
+            />
+            <p
+              id="knowledge-title-help"
+              className={
+                errors?.title
+                  ? 'text-xs text-destructive'
+                  : 'text-xs text-muted-foreground tabular-nums'
+              }
+            >
+              {errors?.title ?? t('docTitleHelp')}
             </p>
-          ) : documents.length === 0 ? (
-            <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-              {t('empty')}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="knowledge-text">{t('text')}</Label>
+            <Textarea
+              id="knowledge-text"
+              name="text"
+              rows={5}
+              defaultValue={state.values?.text ?? ''}
+              aria-invalid={Boolean(errors?.content)}
+              aria-describedby="knowledge-text-help"
+            />
+            <p
+              id="knowledge-text-help"
+              className={
+                errors?.content
+                  ? 'text-xs text-destructive'
+                  : 'text-xs text-muted-foreground tabular-nums'
+              }
+            >
+              {errors?.content ?? t('textHelp')}
             </p>
-          ) : (
-            <ul className="divide-y rounded-lg border">
-              {documents.map((doc): React.JSX.Element => (
-                <li
-                  key={doc.externalId}
-                  className="flex flex-wrap items-center justify-between gap-3 p-3"
-                >
-                  <div className="flex min-w-0 items-center gap-3">
-                    <FileText
-                      aria-hidden="true"
-                      className="size-5 shrink-0 text-muted-foreground"
-                    />
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium capitalize">{doc.name}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {format.dateTime(new Date(doc.updatedAt), {
-                          dateStyle: 'medium',
-                          timeStyle: 'short',
-                        })}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant={doc.status === 'failed' ? 'destructive' : 'secondary'}>
-                      {statusLabel(doc.status)}
-                    </Badge>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="min-h-11"
-                      disabled={pending}
-                      onClick={(): void => setReplacing(doc)}
+          </div>
+          <Button
+            type="submit"
+            className="min-h-11"
+            disabled={!linked || pending}
+            aria-busy={pending}
+          >
+            {pending ? t('working') : replacing ? t('replace') : t('upload')}
+          </Button>
+        </fieldset>
+      </form>
+
+      {state.message && editedState !== state && (
+        <p
+          role={state.success ? 'status' : 'alert'}
+          aria-live="polite"
+          className={`rounded-lg border px-3.5 py-2.5 text-sm ${state.success ? 'border-success/30 bg-success/5 text-success' : 'border-destructive/30 bg-destructive/5 text-destructive'}`}
+        >
+          {state.message}
+        </p>
+      )}
+
+      <section aria-labelledby="knowledge-list-title" className="space-y-3 border-t pt-6">
+        <div className="flex items-center justify-between gap-3">
+          <h3 id="knowledge-list-title" className="text-sm font-semibold">
+            {t('listTitle')}
+          </h3>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="min-h-10 gap-1.5"
+            onClick={(): void => router.refresh()}
+          >
+            <RefreshCw aria-hidden="true" className="size-4" />
+            {t('refresh')}
+          </Button>
+        </div>
+        {!available ? (
+          <p role="status" className="py-3 text-sm text-muted-foreground">
+            {t('listUnavailable')}
+          </p>
+        ) : documents.length === 0 ? (
+          <p className="py-4 text-sm text-muted-foreground">{t('empty')}</p>
+        ) : (
+          <ul className="divide-y divide-border border-y border-border">
+            {documents.map((doc): React.JSX.Element => (
+              <li
+                key={doc.externalId}
+                className="flex flex-wrap items-center justify-between gap-3 py-3.5"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <FileText aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium capitalize">{doc.name}</p>
+                    <p
+                      suppressHydrationWarning
+                      className="text-xs text-muted-foreground tabular-nums"
                     >
-                      {t('replaceAction')}
-                    </Button>
-                    {doc.status === 'failed' && (
+                      {format.dateTime(new Date(doc.updatedAt), {
+                        dateStyle: 'medium',
+                        timeStyle: 'short',
+                      })}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge variant={doc.status === 'failed' ? 'destructive' : 'secondary'}>
+                    {statusLabel(doc.status)}
+                  </Badge>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="min-h-10"
+                    disabled={pending}
+                    onClick={(): void => setReplacing(doc)}
+                  >
+                    {t('replaceAction')}
+                  </Button>
+                  {doc.status === 'failed' && (
+                    <form action={action}>
+                      <TenantIdField />
+                      <input type="hidden" name="operation" value="retry" />
+                      <input type="hidden" name="documentId" value={doc.externalId} />
+                      <Button
+                        type="submit"
+                        variant="outline"
+                        size="sm"
+                        className="min-h-10"
+                        disabled={pending}
+                      >
+                        {t('retry')}
+                      </Button>
+                    </form>
+                  )}
+                  <Dialog
+                    open={deleting === doc.externalId}
+                    onOpenChange={(open: boolean): void => {
+                      if (!pending) setDeleting(open ? doc.externalId : null);
+                    }}
+                  >
+                    <DialogTrigger
+                      render={
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="min-h-10"
+                          disabled={pending}
+                        />
+                      }
+                    >
+                      {t('delete')}
+                    </DialogTrigger>
+                    <DialogContent closeLabel={t('cancel')} showCloseButton={!pending}>
+                      <DialogHeader>
+                        <DialogTitle>{t('delete')}</DialogTitle>
+                        <DialogDescription>{t('deleteHelp', { name: doc.name })}</DialogDescription>
+                      </DialogHeader>
                       <form action={action}>
                         <TenantIdField />
-                        <input type="hidden" name="operation" value="retry" />
+                        <input type="hidden" name="operation" value="delete" />
                         <input type="hidden" name="documentId" value={doc.externalId} />
                         <Button
                           type="submit"
-                          variant="outline"
-                          size="sm"
+                          variant="destructive"
                           className="min-h-11"
                           disabled={pending}
+                          aria-busy={pending}
                         >
-                          {t('retry')}
+                          {t('confirmDelete')}
                         </Button>
                       </form>
-                    )}
-                    <Dialog
-                      open={deleting === doc.externalId}
-                      onOpenChange={(open: boolean): void => {
-                        if (!pending) setDeleting(open ? doc.externalId : null);
-                      }}
-                    >
-                      <DialogTrigger
-                        render={
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            className="min-h-11"
-                            disabled={pending}
-                          />
-                        }
-                      >
-                        {t('delete')}
-                      </DialogTrigger>
-                      <DialogContent closeLabel={t('cancel')} showCloseButton={!pending}>
-                        <DialogHeader>
-                          <DialogTitle>{t('delete')}</DialogTitle>
-                          <DialogDescription>
-                            {t('deleteHelp', { name: doc.name })}
-                          </DialogDescription>
-                        </DialogHeader>
-                        <form action={action}>
-                          <TenantIdField />
-                          <input type="hidden" name="operation" value="delete" />
-                          <input type="hidden" name="documentId" value={doc.externalId} />
-                          <Button
-                            type="submit"
-                            variant="destructive"
-                            className="min-h-11"
-                            disabled={pending}
-                          >
-                            {t('confirmDelete')}
-                          </Button>
-                        </form>
-                      </DialogContent>
-                    </Dialog>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </CardContent>
-    </Card>
+                    </DialogContent>
+                  </Dialog>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
   );
 }

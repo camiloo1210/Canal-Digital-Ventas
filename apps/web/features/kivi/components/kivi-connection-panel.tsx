@@ -16,7 +16,6 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { FieldError } from '@/components/ui/field';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Dialog,
   DialogContent,
@@ -35,14 +34,15 @@ function Feedback({ state }: { state: KiviConnectionActionState }): React.JSX.El
   return state.success ? (
     <p
       role="status"
-      className="rounded-lg border border-success/30 bg-success/5 p-3 text-sm text-success"
+      aria-live="polite"
+      className="rounded-lg border border-success/30 bg-success/5 px-3.5 py-2.5 text-sm text-success"
     >
       {state.message}
     </p>
   ) : (
     <p
       role="alert"
-      className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
+      className="rounded-lg border border-destructive/30 bg-destructive/5 px-3.5 py-2.5 text-sm text-destructive"
     >
       {state.message}
     </p>
@@ -55,7 +55,6 @@ function PairForm(): React.JSX.Element {
   const [dismissedRevision, setDismissedRevision] = useState(-1);
   const revision = state.revision ?? 0;
   const fieldError = dismissedRevision === revision ? undefined : state.fieldErrors?.code?.[0];
-  // The inline error already carries the message for field-level failures; avoid saying it twice.
   const banner: KiviConnectionActionState = fieldError ? { ...state, message: null } : state;
   return (
     <form action={action} noValidate className="space-y-4" aria-busy={pending}>
@@ -77,7 +76,7 @@ function PairForm(): React.JSX.Element {
             autoCorrect="off"
             spellCheck={false}
             placeholder="kvp_..."
-            className="min-h-11 font-mono"
+            className="min-h-11 font-mono tabular-nums"
             aria-invalid={Boolean(fieldError)}
             aria-describedby={'kivi-code-help' + (fieldError ? ' kivi-code-error' : '')}
             onChange={(): void => setDismissedRevision(revision)}
@@ -87,24 +86,10 @@ function PairForm(): React.JSX.Element {
           </p>
           {fieldError && <FieldError id="kivi-code-error">{fieldError}</FieldError>}
         </div>
-        <Button type="submit" className="min-h-11" disabled={pending}>
+        <Button type="submit" className="min-h-11" disabled={pending} aria-busy={pending}>
           {pending ? t('connecting') : t('connect')}
         </Button>
       </fieldset>
-    </form>
-  );
-}
-
-function SyncNowForm(): React.JSX.Element {
-  const t = useTranslations('KiviConnection');
-  const [state, formAction, pending] = useActionState(requestKiviSyncAction, IDLE);
-  return (
-    <form action={formAction} className="space-y-2">
-      <TenantIdField />
-      <Button type="submit" className="min-h-11" disabled={pending}>
-        {pending ? t('syncing') : t('syncNow')}
-      </Button>
-      <Feedback state={state} />
     </form>
   );
 }
@@ -168,7 +153,13 @@ function DisconnectDialog(): React.JSX.Element {
             >
               {t('cancel')}
             </Button>
-            <Button type="submit" variant="destructive" className="min-h-11" disabled={pending}>
+            <Button
+              type="submit"
+              variant="destructive"
+              className="min-h-11"
+              disabled={pending}
+              aria-busy={pending}
+            >
               {pending ? t('disconnecting') : t('disconnectAction')}
             </Button>
           </DialogFooter>
@@ -181,23 +172,21 @@ function DisconnectDialog(): React.JSX.Element {
 function NotConnected(): React.JSX.Element {
   const t = useTranslations('KiviConnection');
   return (
-    <Card className="shadow-none">
-      <CardHeader>
-        <CardTitle>
-          <h2>{t('notConnectedTitle')}</h2>
-        </CardTitle>
-        <CardDescription>{t('notConnectedHelp')}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        <ol className="list-decimal space-y-1 pl-5 text-sm">
-          <li>{t('steps.one')}</li>
-          <li>{t('steps.two')}</li>
-          <li>{t('steps.three')}</li>
-        </ol>
+    <div className="space-y-6">
+      <div className="space-y-1">
+        <h2 className="text-lg font-semibold tracking-tight">{t('notConnectedTitle')}</h2>
+        <p className="text-sm text-muted-foreground">{t('notConnectedHelp')}</p>
+      </div>
+      <ol className="list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-foreground">
+        <li>{t('steps.one')}</li>
+        <li>{t('steps.two')}</li>
+        <li>{t('steps.three')}</li>
+      </ol>
+      <div className="border-t pt-6">
         <PairForm />
-        <p className="text-sm text-muted-foreground">{t('ownerOnly')}</p>
-      </CardContent>
-    </Card>
+      </div>
+      <p className="text-xs text-muted-foreground">{t('ownerOnly')}</p>
+    </div>
   );
 }
 
@@ -205,28 +194,32 @@ function Connected({ connection }: { connection: KiviConnectionReadModel }): Rea
   const t = useTranslations('KiviConnection');
   const format = useFormatter();
   const { status } = connection;
+  const [syncState, syncAction, syncPending] = useActionState(requestKiviSyncAction, IDLE);
+
   return (
-    <Card className="shadow-none">
-      <CardHeader>
-        <CardTitle>
-          <h2>{t(`states.${status}.title`)}</h2>
-        </CardTitle>
-        <CardDescription>{t(`states.${status}.help`)}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        <dl className="grid gap-3 text-sm sm:grid-cols-[10rem_minmax(0,1fr)]">
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-1">
+          <h2 className="text-lg font-semibold tracking-tight">{t(`states.${status}.title`)}</h2>
+          <p className="text-sm text-muted-foreground">{t(`states.${status}.help`)}</p>
+        </div>
+        <Badge
+          variant={status === 'active' ? 'default' : 'secondary'}
+          role="status"
+          aria-live="polite"
+        >
+          {t(`states.${status}.badge`)}
+        </Badge>
+      </div>
+
+      <dl className="divide-y divide-border border-y border-border text-sm">
+        <div className="grid gap-1 py-3.5 sm:grid-cols-[12rem_minmax(0,1fr)] sm:items-center">
           <dt className="text-muted-foreground">{t('status')}</dt>
-          <dd>
-            <Badge
-              variant={status === 'active' ? 'default' : 'secondary'}
-              role="status"
-              aria-live="polite"
-            >
-              {t(`states.${status}.badge`)}
-            </Badge>
-          </dd>
+          <dd className="font-medium text-foreground">{t(`states.${status}.badge`)}</dd>
+        </div>
+        <div className="grid gap-1 py-3.5 sm:grid-cols-[12rem_minmax(0,1fr)] sm:items-center">
           <dt className="text-muted-foreground">{t('lastSync')}</dt>
-          <dd>
+          <dd suppressHydrationWarning className="font-medium text-foreground tabular-nums">
             {connection.lastReconciledAt
               ? format.dateTime(new Date(connection.lastReconciledAt), {
                   dateStyle: 'medium',
@@ -234,20 +227,37 @@ function Connected({ connection }: { connection: KiviConnectionReadModel }): Rea
                 })
               : t('never')}
           </dd>
-        </dl>
-        {connection.source === 'legacy' && (
-          <p className="text-sm text-muted-foreground">{t('legacyNote')}</p>
-        )}
-        <div className="flex flex-wrap items-start gap-3">
-          {status !== 'pending' && <SyncNowForm />}
+        </div>
+      </dl>
+
+      {connection.source === 'legacy' && (
+        <p className="text-sm text-muted-foreground">{t('legacyNote')}</p>
+      )}
+
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center gap-3">
+          {status !== 'pending' && (
+            <form action={syncAction}>
+              <TenantIdField />
+              <Button
+                type="submit"
+                className="min-h-11"
+                disabled={syncPending}
+                aria-busy={syncPending}
+              >
+                {syncPending ? t('syncing') : t('syncNow')}
+              </Button>
+            </form>
+          )}
           <DisconnectDialog />
         </div>
+        <Feedback state={syncState} />
         {status !== 'active' && <SyncProgress />}
         {status !== 'pending' && (
-          <p className="text-sm text-muted-foreground">{t('syncNowHelp')}</p>
+          <p className="text-xs text-muted-foreground">{t('syncNowHelp')}</p>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }
 
