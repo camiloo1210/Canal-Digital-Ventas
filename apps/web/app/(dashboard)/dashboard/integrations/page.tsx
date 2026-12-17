@@ -1,5 +1,3 @@
-import { SectionNav } from '@/components/section-nav';
-import { INTEGRATIONS_SECTIONS } from '@/features/kivi/components/integrations-sections';
 import { getMessages, getTranslations } from 'next-intl/server';
 import { NextIntlClientProvider } from 'next-intl';
 import { requireDashboardOwner } from '@/features/dashboard/queries/dashboard-context.query';
@@ -12,15 +10,9 @@ import {
   KIVI_KNOWLEDGE_MAX_DOCUMENTS,
   kiviKnowledgeDisplayName,
 } from '@canaldigital/packages/core';
-import {
-  KiviKnowledgePanel,
-  type KiviKnowledgeDocumentView,
-} from '@/features/kivi/components/kivi-knowledge-panel';
-import { KiviConnectionPanel } from '@/features/kivi/components/kivi-connection-panel';
-import { KiviWhatsAppPanel } from '@/features/kivi/components/kivi-whatsapp-panel';
-import { KiviNotificationsPanel } from '@/features/kivi/components/kivi-notifications-panel';
-import { KiviDeliveriesPanel } from '@/features/kivi/components/kivi-deliveries-panel';
 import type { KiviMessagingStatus } from '@canaldigital/packages/core';
+import type { KiviKnowledgeDocumentView } from '@/features/kivi/components/kivi-knowledge-panel';
+import { IntegrationsTabsShell } from '@/features/kivi/components/integrations-tabs-shell';
 import { PageHeader } from '@/components/page-header';
 import { TenantScope } from '@/features/dashboard/components/tenant-scope';
 import { tenantParam, type TenantSearchParams } from '@/features/dashboard/utils/tenant-scope';
@@ -31,7 +23,6 @@ export default async function IntegrationsPage({
   searchParams: Promise<TenantSearchParams>;
 }): Promise<React.JSX.Element> {
   const t = await getTranslations('KiviConnection');
-  const nav = await getTranslations('IntegrationsNav');
   const messages = await getMessages();
   const { userId, tenantId } = await requireDashboardOwner(
     tenantParam((await searchParams).tenant),
@@ -79,61 +70,31 @@ export default async function IntegrationsPage({
     <TenantScope tenantId={tenantId}>
       <div className="flex flex-1 flex-col">
         <PageHeader breadcrumbs={[{ label: t('title'), href: null }]} />
-        <div className="mx-auto w-full max-w-6xl space-y-8 px-4 py-6 lg:px-6 lg:py-10">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-[-0.02em] text-balance sm:text-[1.75rem]">
+        <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-6 lg:px-8 lg:py-8">
+          <header className="space-y-1">
+            <h1 className="text-2xl font-semibold tracking-[-0.025em] text-balance sm:text-3xl">
               {t('title')}
             </h1>
-            <p className="mt-2 text-muted-foreground">{t('subtitle')}</p>
-          </div>
+            <p className="max-w-prose text-sm leading-relaxed text-pretty text-muted-foreground">
+              {t('subtitle')}
+            </p>
+          </header>
           <NextIntlClientProvider
             messages={{
+              IntegrationsNav: messages.IntegrationsNav,
               KiviConnection: messages.KiviConnection,
               KiviMessaging: messages.KiviMessaging,
               KiviKnowledge: messages.KiviKnowledge,
             }}
           >
-            <div className="lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:items-start lg:gap-10">
-              <SectionNav
-                variant="rail"
-                label={nav('label')}
-                items={INTEGRATIONS_SECTIONS.map((section): { id: string; label: string } => ({
-                  id: section.id,
-                  label: nav(section.labelKey),
-                }))}
-              />
-              <div className="min-w-0 space-y-8">
-                <section id="integration-connection" className="scroll-mt-32">
-                  <KiviConnectionPanel connection={connection} />
-                </section>
-                <section id="integration-knowledge" className="scroll-mt-32">
-                  <KiviKnowledgePanel
-                    linked={connection !== null}
-                    documents={knowledge}
-                    available={knowledgeAvailable}
-                    maxDocuments={KIVI_KNOWLEDGE_MAX_DOCUMENTS}
-                  />
-                </section>
-                <section id="integration-whatsapp" className="scroll-mt-32">
-                  <KiviWhatsAppPanel
-                    linked={connection !== null}
-                    channel={messaging.channel}
-                    account={messaging.account}
-                  />
-                </section>
-                <section id="integration-notifications" className="scroll-mt-32">
-                  <KiviNotificationsPanel
-                    settings={messaging.settings}
-                    available={messaging.settings !== null}
-                    workerEnabled={process.env.KIVI_NOTIFICATIONS_ENABLED === 'true'}
-                    channel={messaging.channel}
-                  />
-                </section>
-                <section id="integration-deliveries" className="scroll-mt-32">
-                  <KiviDeliveriesPanel deliveries={messaging.deliveries} />
-                </section>
-              </div>
-            </div>
+            <IntegrationsTabsShell
+              connection={connection}
+              knowledge={knowledge}
+              knowledgeAvailable={knowledgeAvailable}
+              maxDocuments={KIVI_KNOWLEDGE_MAX_DOCUMENTS}
+              messaging={messaging}
+              workerEnabled={process.env.KIVI_NOTIFICATIONS_ENABLED === 'true'}
+            />
           </NextIntlClientProvider>
         </div>
       </div>

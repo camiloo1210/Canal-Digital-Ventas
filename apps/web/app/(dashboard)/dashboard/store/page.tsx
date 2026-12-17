@@ -10,6 +10,7 @@ import {
 import { StoreSettingsForm } from '@/features/store-settings/components/store-settings-form';
 import { ShippingOriginForm } from '@/features/store-settings/components/shipping-origin-form';
 import { PublicStoreLink } from '@/features/store-settings/components/public-store-link';
+import { resolvePublicStoreOrigin } from '@/features/iam/utils/store-url-origin';
 import { PageHeader } from '@/components/page-header';
 import { TenantScope } from '@/features/dashboard/components/tenant-scope';
 import { tenantParam, type TenantSearchParams } from '@/features/dashboard/utils/tenant-scope';
@@ -30,21 +31,24 @@ export default async function StoreSettingsPage({
 
   const requestHeaders = await headers();
   const host = requestHeaders.get('x-forwarded-host') ?? requestHeaders.get('host');
-  const protocol =
-    requestHeaders.get('x-forwarded-proto') ?? (host?.startsWith('localhost') ? 'http' : 'https');
-  const publicUrl = settings && host ? `${protocol}://${host}/store/${settings.slug}` : null;
+  const protocol = requestHeaders.get('x-forwarded-proto');
+  const publicOrigin = resolvePublicStoreOrigin(host, protocol);
+  const publicUrl = settings ? `${publicOrigin}/store/${settings.slug}` : null;
+  const openHref = settings ? `/store/${settings.slug}` : null;
 
   return (
     <TenantScope tenantId={tenantId}>
       <div className="flex flex-1 flex-col">
         <PageHeader breadcrumbs={[{ label: t('title'), href: null }]} />
-        <div className="mx-auto w-full max-w-6xl space-y-8 px-4 py-6 lg:px-6 lg:py-10">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-[-0.02em] text-balance sm:text-[1.75rem]">
+        <div className="mx-auto w-full max-w-6xl space-y-8 px-4 py-6 lg:px-8 lg:py-8">
+          <header className="space-y-1">
+            <h1 className="text-2xl font-semibold tracking-[-0.025em] text-balance sm:text-3xl">
               {t('title')}
             </h1>
-            <p className="mt-2 text-muted-foreground">{t('subtitle')}</p>
-          </div>
+            <p className="max-w-prose text-sm leading-relaxed text-pretty text-muted-foreground">
+              {t('subtitle')}
+            </p>
+          </header>
           {settings ? (
             <NextIntlClientProvider
               messages={{
@@ -53,12 +57,14 @@ export default async function StoreSettingsPage({
                 ShippingOrigin: messages.ShippingOrigin,
               }}
             >
-              {publicUrl && <PublicStoreLink url={publicUrl} />}
-              <StoreSettingsForm initial={settings} />
+              {publicUrl && openHref && <PublicStoreLink url={publicUrl} openHref={openHref} />}
+              <StoreSettingsForm initial={settings} publicOrigin={publicOrigin} />
               <ShippingOriginForm initial={shippingOrigin} />
             </NextIntlClientProvider>
           ) : (
-            <p role="alert">{t('unauthorized')}</p>
+            <p role="alert" className="text-sm text-destructive">
+              {t('unauthorized')}
+            </p>
           )}
         </div>
       </div>

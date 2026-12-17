@@ -26,7 +26,7 @@ export async function CatalogPagination({
   const from = totalItems === 0 ? 0 : (query.page - 1) * query.limit + 1;
   const to = Math.min(query.page * query.limit, totalItems);
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 border-t px-4 py-3.5 sm:px-5">
+    <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-4 rounded-b-xl border-t bg-card/95 px-4 py-3 backdrop-blur-xs sm:px-5">
       <p className="text-sm text-muted-foreground tabular-nums" role="status">
         {t('range', { from, to, total: totalItems })}
       </p>

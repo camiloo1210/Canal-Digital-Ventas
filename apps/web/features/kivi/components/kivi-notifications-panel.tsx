@@ -14,7 +14,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { TenantIdField } from '@/features/dashboard/components/tenant-scope';
 
@@ -42,7 +41,6 @@ export function KiviNotificationsPanel({
     },
   );
   const [edited, setEdited] = useState<KiviNotificationsActionState | null>(null);
-  // Readiness comes from the saved remote settings and the checked channel, not from the form draft.
   const status = !available
     ? 'statusUnavailable'
     : !workerEnabled
@@ -52,66 +50,70 @@ export function KiviNotificationsPanel({
         : settings.whatsappEnabled && channel !== 'connected'
           ? 'statusNeedsWhatsApp'
           : 'statusReady';
+
   return (
-    <Card className="shadow-none">
-      <CardHeader>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <CardTitle>
-            <h2>{t('automationTitle')}</h2>
-          </CardTitle>
-          <Badge variant={status === 'statusReady' ? 'default' : 'secondary'} data-status={status}>
-            {t(status)}
-          </Badge>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-1">
+          <h2 className="text-lg font-semibold tracking-tight">{t('automationTitle')}</h2>
+          <p className="text-sm text-muted-foreground">{t('automationHelp')}</p>
         </div>
-        <CardDescription>{t('automationHelp')}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {!available && (
-          <p role="status" className="rounded-lg border p-4 text-sm text-muted-foreground">
-            {t('notificationUnavailable')}
-          </p>
-        )}
-        {!workerEnabled && (
-          <p className="rounded-lg border p-4 text-sm text-muted-foreground">{t('workerHelp')}</p>
-        )}
-        <form
-          action={action}
-          noValidate
-          aria-busy={pending}
-          className="space-y-4"
-          onChange={(): void => setEdited(state)}
+        <Badge variant={status === 'statusReady' ? 'default' : 'secondary'} data-status={status}>
+          {t(status)}
+        </Badge>
+      </div>
+
+      {!available && (
+        <p role="status" className="border-l-2 border-border pl-3 text-sm text-muted-foreground">
+          {t('notificationUnavailable')}
+        </p>
+      )}
+      {!workerEnabled && (
+        <p className="border-l-2 border-border pl-3 text-sm text-muted-foreground">
+          {t('workerHelp')}
+        </p>
+      )}
+
+      <form
+        action={action}
+        noValidate
+        aria-busy={pending}
+        className="space-y-6"
+        onChange={(): void => setEdited(state)}
+      >
+        <TenantIdField />
+        <fieldset
+          disabled={!available || pending}
+          className="min-w-0 space-y-6 disabled:opacity-60"
         >
-          <TenantIdField />
-          <fieldset
-            disabled={!available || pending}
-            className="min-w-0 space-y-5 disabled:opacity-60"
-          >
-            <div className="grid gap-3 sm:grid-cols-2">
-              <label className="flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border p-4">
-                <input
-                  type="checkbox"
-                  name="whatsappEnabled"
-                  checked={values.whatsappEnabled}
-                  onChange={(event): void =>
-                    setValues({ ...values, whatsappEnabled: event.target.checked })
-                  }
-                  className="size-5 accent-primary"
-                />
-                <span>{t('notifyWhatsApp')}</span>
-              </label>
-              <label className="flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border p-4">
-                <input
-                  type="checkbox"
-                  name="widgetEnabled"
-                  checked={values.widgetEnabled}
-                  onChange={(event): void =>
-                    setValues({ ...values, widgetEnabled: event.target.checked })
-                  }
-                  className="size-5 accent-primary"
-                />
-                <span>{t('notifyWidget')}</span>
-              </label>
-            </div>
+          <div className="divide-y divide-border border-y border-border">
+            <label className="flex min-h-12 cursor-pointer items-center justify-between gap-4 py-3 text-sm font-medium">
+              <span>{t('notifyWhatsApp')}</span>
+              <input
+                type="checkbox"
+                name="whatsappEnabled"
+                checked={values.whatsappEnabled}
+                onChange={(event): void =>
+                  setValues({ ...values, whatsappEnabled: event.target.checked })
+                }
+                className="size-5 shrink-0 accent-primary"
+              />
+            </label>
+            <label className="flex min-h-12 cursor-pointer items-center justify-between gap-4 py-3 text-sm font-medium">
+              <span>{t('notifyWidget')}</span>
+              <input
+                type="checkbox"
+                name="widgetEnabled"
+                checked={values.widgetEnabled}
+                onChange={(event): void =>
+                  setValues({ ...values, widgetEnabled: event.target.checked })
+                }
+                className="size-5 shrink-0 accent-primary"
+              />
+            </label>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_12rem]">
             <div className="space-y-2">
               <Label htmlFor="notification-template">{t('templateName')}</Label>
               <Input
@@ -122,11 +124,11 @@ export function KiviNotificationsPanel({
                 onChange={(event): void =>
                   setValues({ ...values, templateName: event.target.value })
                 }
-                className="min-h-11"
+                className="min-h-11 font-mono text-sm"
                 maxLength={100}
                 aria-describedby="notification-template-help"
               />
-              <p id="notification-template-help" className="text-sm text-muted-foreground">
+              <p id="notification-template-help" className="text-xs text-muted-foreground">
                 {t('templateHelp')}
               </p>
             </div>
@@ -138,28 +140,39 @@ export function KiviNotificationsPanel({
                 pattern={KIVI_LANGUAGE_PATTERN}
                 value={values.language}
                 onChange={(event): void => setValues({ ...values, language: event.target.value })}
-                className="min-h-11"
+                className="min-h-11 font-mono text-sm"
                 maxLength={5}
                 autoComplete="off"
                 spellCheck={false}
                 aria-describedby="notification-language-help"
               />
-              <p id="notification-language-help" className="text-sm text-muted-foreground">
+              <p id="notification-language-help" className="text-xs text-muted-foreground">
                 {t('templateLanguageHelp')}
               </p>
             </div>
-            <Button type="submit" className="min-h-11">
-              {pending ? t('working') : t('saveSettings')}
-            </Button>
-          </fieldset>
-          {state.message && edited !== state && (
-            <p role={state.success ? 'status' : 'alert'} className="rounded-lg border p-3 text-sm">
-              {state.message}
-            </p>
-          )}
-        </form>
-        <p className="text-sm text-muted-foreground">{t('eventHelp')}</p>
-      </CardContent>
-    </Card>
+          </div>
+
+          <Button
+            type="submit"
+            className="min-h-11"
+            disabled={!available || pending}
+            aria-busy={pending}
+          >
+            {pending ? t('working') : t('saveSettings')}
+          </Button>
+        </fieldset>
+
+        {state.message && edited !== state && (
+          <p
+            role={state.success ? 'status' : 'alert'}
+            aria-live="polite"
+            className={`rounded-lg border px-3.5 py-2.5 text-sm ${state.success ? 'border-success/30 bg-success/5 text-success' : 'border-destructive/30 bg-destructive/5 text-destructive'}`}
+          >
+            {state.message}
+          </p>
+        )}
+      </form>
+      <p className="text-xs text-muted-foreground">{t('eventHelp')}</p>
+    </div>
   );
 }

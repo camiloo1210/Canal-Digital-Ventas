@@ -29,6 +29,8 @@ interface CatalogItemActionsProps {
   archived: boolean;
   archiveAction: () => Promise<{ success?: boolean; error?: string | null }>;
   restoreAction: () => Promise<{ success?: boolean; error?: string | null }>;
+  archiveBlockedReason?: string;
+  archiveBlockedAction?: { label: string; href: string };
 }
 
 export function CatalogItemActions({
@@ -37,6 +39,8 @@ export function CatalogItemActions({
   archived,
   archiveAction,
   restoreAction,
+  archiveBlockedReason,
+  archiveBlockedAction,
 }: CatalogItemActionsProps): React.JSX.Element {
   const t = useTranslations('AdminCatalog');
   const router = useRouter();
@@ -44,8 +48,9 @@ export function CatalogItemActions({
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const isArchiveBlocked = !archived && Boolean(archiveBlockedReason);
   const confirmAction = async (): Promise<void> => {
-    if (pending) return;
+    if (pending || isArchiveBlocked) return;
     setPending(true);
     setError(null);
     try {
@@ -72,7 +77,7 @@ export function CatalogItemActions({
               type="button"
               variant="ghost"
               size="icon"
-              className="size-11 shrink-0"
+              className="size-10 shrink-0 focus-visible:ring-2 focus-visible:ring-ring"
               aria-label={t('itemActions', { name })}
             />
           }
@@ -108,9 +113,15 @@ export function CatalogItemActions({
       >
         <DialogContent showCloseButton={false} finalFocus={triggerRef}>
           <DialogHeader>
-            <DialogTitle>{t(archived ? 'restoreTitle' : 'archiveTitle')}</DialogTitle>
+            <DialogTitle>
+              {isArchiveBlocked
+                ? t('archiveBlockedTitle')
+                : t(archived ? 'restoreTitle' : 'archiveTitle')}
+            </DialogTitle>
             <DialogDescription>
-              {t(archived ? 'restoreDescription' : 'archiveDescription', { name })}
+              {isArchiveBlocked
+                ? archiveBlockedReason
+                : t(archived ? 'restoreDescription' : 'archiveDescription', { name })}
             </DialogDescription>
           </DialogHeader>
           {error && (
@@ -126,23 +137,37 @@ export function CatalogItemActions({
               disabled={pending}
               onClick={(): void => setOpen(false)}
             >
-              {t('cancel')}
+              {t(isArchiveBlocked ? 'close' : 'cancel')}
             </Button>
-            <Button
-              type="button"
-              className="min-h-11"
-              disabled={pending}
-              aria-busy={pending}
-              onClick={confirmAction}
-            >
-              {pending && (
-                <Loader2
-                  aria-hidden="true"
-                  className="size-4 animate-spin motion-reduce:animate-none"
-                />
-              )}
-              {t(pending ? 'saving' : archived ? 'restore' : 'archive')}
-            </Button>
+            {isArchiveBlocked ? (
+              archiveBlockedAction ? (
+                <Button
+                  nativeButton={false}
+                  role="link"
+                  className="min-h-11"
+                  render={<Link href={archiveBlockedAction.href} />}
+                  onClick={(): void => setOpen(false)}
+                >
+                  {archiveBlockedAction.label}
+                </Button>
+              ) : null
+            ) : (
+              <Button
+                type="button"
+                className="min-h-11"
+                disabled={pending}
+                aria-busy={pending}
+                onClick={confirmAction}
+              >
+                {pending && (
+                  <Loader2
+                    aria-hidden="true"
+                    className="size-4 animate-spin motion-reduce:animate-none"
+                  />
+                )}
+                {t(pending ? 'saving' : archived ? 'restore' : 'archive')}
+              </Button>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>

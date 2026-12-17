@@ -101,15 +101,27 @@ describe('business intelligence delivery', (): void => {
     ).toEqual(['b', 'a']);
   });
   it('renders honest empty data, assumptions, localized controls and product actions', async (): Promise<void> => {
-    const html = renderToStaticMarkup(
+    const summaryHtml = renderToStaticMarkup(
       <NextIntlClientProvider locale="es" messages={es} timeZone="UTC">
         <BusinessIntelligenceDashboard report={report} />
       </NextIntlClientProvider>,
     );
-    expect(html).toContain('Sin ventas en este período');
-    expect(html).toContain('costos actuales');
-    expect(html).toContain('Café orgánico');
-    expect(html).toContain('/dashboard/catalog/products/a/edit');
+    const salesHtml = renderToStaticMarkup(
+      <NextIntlClientProvider locale="es" messages={es} timeZone="UTC">
+        <BusinessIntelligenceDashboard report={report} initialArea="sales" />
+      </NextIntlClientProvider>,
+    );
+    const inventoryHtml = renderToStaticMarkup(
+      <NextIntlClientProvider locale="es" messages={es} timeZone="UTC">
+        <BusinessIntelligenceDashboard report={report} initialArea="inventory" />
+      </NextIntlClientProvider>,
+    );
+    expect(salesHtml).toContain('Sin ventas en este período');
+    expect(summaryHtml).toContain('Cómo calculamos los indicadores');
+    expect(inventoryHtml).toContain('Café orgánico');
+    expect(inventoryHtml).toContain('/dashboard/catalog/products/a/edit');
+    expect(inventoryHtml).toContain('divide-y divide-border');
+    expect(inventoryHtml).not.toContain('rounded-lg border bg-muted/20 p-4');
     const filters = renderToStaticMarkup(
       <NextIntlClientProvider locale="es" messages={es} timeZone="UTC">
         <BusinessIntelligenceFilters query={report.query} maxDate="2026-10-25" />
@@ -117,46 +129,61 @@ describe('business intelligence delivery', (): void => {
     );
     expect(filters).toContain('name="leadTimeDays"');
     expect(filters).toContain('value="30"');
-    expect(html).toContain('Sin base de comparación');
-    expect(html).not.toContain('NaN');
-    expect(html).not.toContain('Infinity');
+    expect(summaryHtml).toContain('Sin base de comparación');
+    expect(summaryHtml).not.toContain('NaN');
+    expect(summaryHtml).not.toContain('Infinity');
   });
-  it('shows sales KPIs above collapsed filters and the detailed reports', (): void => {
+  it('renders compact collapsed period filters in the header popover', (): void => {
     const html = renderToStaticMarkup(
       <NextIntlClientProvider locale="es" messages={es} timeZone="UTC">
-        <BusinessIntelligenceDashboard
-          report={report}
-          filters={<BusinessIntelligenceFilters query={report.query} maxDate="2026-10-25" />}
-        />
+        <BusinessIntelligenceFilters query={report.query} maxDate="2026-10-25" />
       </NextIntlClientProvider>,
     );
     const disclosure = html.match(/<details id="bi-filters"[^>]*>/);
     expect(disclosure).not.toBeNull();
     expect(disclosure?.[0]).not.toMatch(/\sopen(?:\s|=|>)/);
-    expect(html.indexOf('aria-label="Configurar análisis y reposición"')).toBeGreaterThan(
-      disclosure?.index ?? Infinity,
-    );
-    expect(html.indexOf('Ticket promedio')).toBeLessThan(disclosure?.index ?? -1);
-    expect(disclosure?.index ?? Infinity).toBeLessThan(html.indexOf(es.BusinessIntelligence.trend));
+    expect(html).toContain('aria-label="Configurar análisis y reposición"');
+    expect(html).toContain('Últimos 30 días');
   });
-  it('exposes comparative chart controls, rankings and separate inventory columns', (): void => {
-    const html = renderToStaticMarkup(
+  it('segments domains into real tabs and surfaces pending notes discreetly', (): void => {
+    const summaryHtml = renderToStaticMarkup(
       <NextIntlClientProvider locale="es" messages={es} timeZone="UTC">
         <BusinessIntelligenceDashboard report={report} />
       </NextIntlClientProvider>,
     );
-    expect(html).toContain('Período anterior');
-    expect(html).toContain('Productos que impulsan tus ventas');
-    expect(html).toContain('Rendimiento');
-    expect(html).toContain('Inventario');
-    expect(html).toContain('Cómo calculamos los indicadores');
-    for (const area of ['sales', 'finance', 'inventory', 'logistics']) {
-      expect(html).toContain(`href="#bi-${area}"`);
-      expect(html).toContain(`id="bi-${area}"`);
+    for (const area of ['summary', 'sales', 'finance', 'inventory', 'logistics']) {
+      expect(summaryHtml).toContain(`id="bi-tab-${area}"`);
     }
-    expect(html).toContain('Utilidad operativa');
-    expect(html).toContain('Ticket promedio');
-    expect(html).toContain('Entregas a tiempo');
+    expect(summaryHtml).toContain('id="bi-summary"');
+    expect(summaryHtml).not.toContain('id="bi-finance"');
+    expect(summaryHtml).not.toContain('id="bi-logistics"');
+
+    const salesHtml = renderToStaticMarkup(
+      <NextIntlClientProvider locale="es" messages={es} timeZone="UTC">
+        <BusinessIntelligenceDashboard report={report} initialArea="sales" />
+      </NextIntlClientProvider>,
+    );
+    expect(salesHtml).toContain('Período anterior');
+    expect(salesHtml).toContain('Productos que impulsan tus ventas');
+    expect(salesHtml).not.toContain('Ver nombres y valores completos');
+
+    const financeHtml = renderToStaticMarkup(
+      <NextIntlClientProvider locale="es" messages={es} timeZone="UTC">
+        <BusinessIntelligenceDashboard report={report} initialArea="finance" />
+      </NextIntlClientProvider>,
+    );
+    expect(financeHtml).toContain('Métricas aún no activas');
+    expect(financeHtml).toContain('Utilidad operativa');
+    expect(financeHtml).toContain('Rendimiento');
+
+    const logisticsHtml = renderToStaticMarkup(
+      <NextIntlClientProvider locale="es" messages={es} timeZone="UTC">
+        <BusinessIntelligenceDashboard report={report} initialArea="logistics" />
+      </NextIntlClientProvider>,
+    );
+    expect(logisticsHtml).toContain('Entregas a tiempo');
+    expect(logisticsHtml).toContain(es.BusinessIntelligence.flowTitle);
+    expect(logisticsHtml).toContain(es.BusinessIntelligence.flowStatus.paid);
   });
   it('accepts a valid custom date range and falls back to presets when it is invalid', (): void => {
     const now = new Date('2026-10-25T12:00:00Z');
@@ -177,14 +204,15 @@ describe('business intelligence delivery', (): void => {
         targetCoverageDays: 30,
       });
   });
-  it('renders the order flow section', (): void => {
+  it('renders the order flow section cleanly inside the logistics tab', (): void => {
     const html = renderToStaticMarkup(
-      <NextIntlClientProvider locale="es" messages={es}>
-        <BusinessIntelligenceDashboard report={report} />
+      <NextIntlClientProvider locale="es" messages={es} timeZone="UTC">
+        <BusinessIntelligenceDashboard report={report} initialArea="logistics" />
       </NextIntlClientProvider>,
     );
     expect(html).toContain(es.BusinessIntelligence.flowTitle);
     expect(html).toContain(es.BusinessIntelligence.flowStatus.paid);
+    expect(html).not.toContain('rounded-lg border bg-muted/20 p-4');
   });
   it('renders the date range inputs bound to the active custom range', (): void => {
     const html = renderToStaticMarkup(
