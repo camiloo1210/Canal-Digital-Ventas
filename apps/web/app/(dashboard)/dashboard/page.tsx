@@ -50,24 +50,27 @@ export default async function DashboardPage({
       <div className="flex flex-1 flex-col">
         <PageHeader breadcrumbs={[{ label: shell('overview'), href: null }]} />
         <div className="mx-auto w-full max-w-7xl min-w-0 space-y-6 px-4 py-6 lg:px-8 lg:py-8">
-          <header className="flex flex-wrap items-start justify-between gap-4">
-            <div className="space-y-2">
-              <h1 className="text-3xl font-semibold tracking-tight text-balance lg:text-4xl">
+          <header className="flex flex-wrap items-center justify-between gap-4">
+            <div className="space-y-1">
+              <h1 className="text-2xl font-semibold tracking-[-0.025em] text-balance sm:text-3xl">
                 {t('title')}
               </h1>
-              <p className="max-w-prose text-sm leading-relaxed text-pretty text-muted-foreground sm:text-[0.9375rem]">
+              <p className="max-w-prose text-sm leading-relaxed text-pretty text-muted-foreground">
                 {t('description', { store: tenant.tenantName })}
               </p>
             </div>
-            <Button
-              nativeButton={false}
-              role="link"
-              variant="outline"
-              className="min-h-11"
-              render={<Link href={'/store/' + tenant.tenantSlug} />}
-            >
-              {t('viewStore')}
-            </Button>
+            <div className="flex flex-wrap items-center gap-2.5">
+              {canViewOverview && <DashboardOverviewFilters period={period} maxDate={todayIso()} />}
+              <Button
+                nativeButton={false}
+                role="link"
+                variant="outline"
+                className="min-h-11"
+                render={<Link href={'/store/' + tenant.tenantSlug} />}
+              >
+                {t('viewStore')}
+              </Button>
+            </div>
           </header>
           {denied && (
             <Alert role="alert">
@@ -91,7 +94,6 @@ export default async function DashboardPage({
                     member?.baseRole === 'OWNER' ||
                     (member?.permissions.includes(UserPermission.MANAGE_CATALOG) ?? false),
                 }}
-                salesFilters={<DashboardOverviewFilters period={period} maxDate={todayIso()} />}
               />
             </React.Suspense>
           ) : (

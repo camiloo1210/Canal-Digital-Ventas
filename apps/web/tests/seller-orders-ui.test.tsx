@@ -78,6 +78,8 @@ describe('seller order URL and queue', (): void => {
     expect(html).toContain(
       'href="/dashboard/orders?q=ORD-51&amp;status=processing&amp;tenant=550e8400-e29b-41d4-a716-446655440001"',
     );
+    expect(html).not.toContain('id="order-status"');
+    expect(html).toContain('aria-label="Limpiar búsqueda"');
   });
   it('shows available tracking to an authorized read-only seller', async (): Promise<void> => {
     const html = renderToStaticMarkup(
@@ -194,6 +196,33 @@ describe('seller order URL and queue', (): void => {
     );
     expect(html).toContain('Carrier Example');
     expect(html).toContain('ABC-123');
+    expect(html).toContain('aria-label="Copiar guía"');
+    expect(html).not.toContain('rounded-lg border p-4');
+  });
+  it('collapses shipment editing behind a disclosure once a delivered order already has a tracking number', async (): Promise<void> => {
+    const html = renderToStaticMarkup(
+      await SellerOrderDetails({
+        order: {
+          ...order,
+          status: 'delivered',
+          nextStatus: null,
+          canManageShipment: true,
+          shipment: { carrier: 'FedEx', trackingNumber: '794910154078', version: 3 },
+          shipmentJob: {
+            state: 'done',
+            reason: null,
+            hasLabel: true,
+            providerTrackingNumber: '794910154078',
+          },
+        },
+      }),
+    );
+    expect(html).toContain('794910154078');
+    expect(html).toContain('aria-label="Copiar guía"');
+    expect(html).toContain('Editar datos de envío');
+    expect(html).toMatch(/<details[^>]*><summary[^>]*>[\s\S]*Editar datos de envío/);
+    expect(html).toContain('job-done');
+    expect(html).not.toContain('avance logístico disponible');
   });
   it('normalizes malformed parameters and only accepts implemented statuses and UUID detail links', (): void => {
     expect(
@@ -224,12 +253,25 @@ describe('seller order URL and queue', (): void => {
   it('keeps the queue compact and links to scoped details without exposing all addresses and lines in the list', async (): Promise<void> => {
     const html = renderToStaticMarkup(
       await SellerOrdersTable({
-        orders: [order],
+        orders: [
+          order,
+          {
+            ...order,
+            id: '550e8400-e29b-41d4-a716-446655440009',
+            orderNumber: 'ORD-CC8F-XTB5-HEHX',
+            totalAmountCents: 200000,
+            currency: 'USD',
+          },
+        ],
         query: parseSellerOrdersQuery({ status: 'paid' }),
       }),
     );
     expect(html).toContain('ORD-51');
+    expect(html).toContain('ORD-CC8F…HEHX');
+    expect(html).toContain('title="ORD-CC8F-XTB5-HEHX"');
     expect(html).toContain('123,45');
+    expect(html).toContain('2.000,00');
+    expect(html).toContain('tabular-nums');
     expect(html).toContain('€');
     expect(html).toContain('status=paid&amp;order=' + order.id);
     expect(html).not.toContain('Private address');

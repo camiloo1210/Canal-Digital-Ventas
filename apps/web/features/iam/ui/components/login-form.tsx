@@ -52,7 +52,7 @@ function GoogleSubmitButton({
       type="submit"
       disabled={pending}
       aria-busy={pending}
-      className="min-h-11 h-11 w-full cursor-pointer font-medium focus-visible:ring-2 focus-visible:ring-ring"
+      className="min-h-12 h-12 w-full cursor-pointer text-base font-medium focus-visible:ring-2 focus-visible:ring-ring"
     >
       {pending ? (
         <Loader2
@@ -183,11 +183,11 @@ export function LoginForm({
 
   return (
     <div className={cn('flex flex-col text-left', className)}>
-      <header className="mb-6 flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-[-0.025em] text-foreground text-balance sm:text-[1.75rem]">
+      <header className="mb-7 flex flex-col gap-1.5">
+        <h1 className="text-2xl font-semibold tracking-[-0.025em] text-foreground text-balance sm:text-[2rem] sm:leading-tight">
           {t('loginTitle')}
         </h1>
-        <p className="text-sm leading-relaxed text-muted-foreground text-pretty">
+        <p className="text-base leading-relaxed text-muted-foreground text-pretty">
           {t('loginDescription')}
         </p>
       </header>
@@ -240,7 +240,7 @@ export function LoginForm({
                 setEmail(e.target.value);
               }}
               onBlur={handleEmailBlur}
-              className="h-11 text-base md:text-sm"
+              className="h-12 text-base"
             />
             {emailError && <FieldError id="email-error">{emailError}</FieldError>}
           </Field>
@@ -291,7 +291,7 @@ export function LoginForm({
             type="submit"
             disabled={isPending}
             aria-busy={isPending}
-            className="mt-1 min-h-11 h-11 w-full cursor-pointer font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="mt-1 min-h-12 h-12 w-full cursor-pointer text-base font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
             {isPending && (
               <Loader2
@@ -304,7 +304,7 @@ export function LoginForm({
         </FieldGroup>
       </form>
 
-      <div className="mt-6 flex flex-col gap-2 border-t border-zinc-200/70 pt-6 text-sm text-muted-foreground dark:border-border/70">
+      <div className="mt-7 flex flex-col gap-2.5 border-t border-zinc-200/70 pt-6 text-[15px] text-muted-foreground dark:border-border/70">
         <p className="py-1">
           {t('noAccount')}{' '}
           <Link

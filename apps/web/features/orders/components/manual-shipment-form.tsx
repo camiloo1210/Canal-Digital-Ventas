@@ -1,6 +1,7 @@
 'use client';
 import { useActionState, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -40,13 +41,11 @@ export function ManualShipmentForm({
   const [state, action, pending] = useActionState(registerManualShipmentAction, initial);
   const [edited, setEdited] = useState(false);
   return (
-    <form
-      action={action}
-      onSubmit={(): void => setEdited(false)}
-      className="space-y-4 rounded-lg border p-4"
-    >
-      <h3 className="text-base font-semibold">{t('title')}</h3>
-      <p className="text-sm text-muted-foreground">{t('description')}</p>
+    <form action={action} onSubmit={(): void => setEdited(false)} className="space-y-4">
+      <div className="space-y-1">
+        <h4 className="text-sm font-semibold text-foreground">{t('title')}</h4>
+        <p className="text-xs leading-relaxed text-muted-foreground">{t('description')}</p>
+      </div>
       <TenantIdField />
       <input type="hidden" name="orderId" value={orderId} />
       <input type="hidden" name="version" value={version} />
@@ -73,11 +72,15 @@ export function ManualShipmentForm({
           </SelectContent>
         </Select>
       </div>
-      <details open={recoveryRequired}>
-        <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-          {t('manualTrackingOption')}
+      <details open={recoveryRequired} className="group pt-1">
+        <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md px-1 text-sm font-medium text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none [&::-webkit-details-marker]:hidden">
+          <ChevronRight
+            className="size-4 shrink-0 transition-transform group-open:rotate-90 motion-reduce:transition-none"
+            aria-hidden="true"
+          />
+          <span>{t('manualTrackingOption')}</span>
         </summary>
-        <div className="space-y-2">
+        <div className="mt-2 space-y-2">
           <Label htmlFor={'tracking-' + orderId}>{t('tracking')}</Label>
           <Input
             id={'tracking-' + orderId}
@@ -85,6 +88,7 @@ export function ManualShipmentForm({
             maxLength={120}
             defaultValue={state.values.trackingNumber}
             onChange={(): void => setEdited(true)}
+            className="h-11 font-mono tabular-nums"
           />
         </div>
       </details>

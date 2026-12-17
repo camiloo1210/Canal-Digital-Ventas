@@ -35,7 +35,7 @@ export function SellerOrderDetailsDialog({
     >
       <DialogContent
         closeLabel={t('close')}
-        className="sm:max-w-2xl"
+        className="gap-5 p-6 sm:max-w-2xl"
         finalFocus={(): HTMLElement | null => {
           const desktop = document.getElementById('order-link-' + orderId);
           return desktop?.offsetParent
@@ -44,9 +44,11 @@ export function SellerOrderDetailsDialog({
                 document.getElementById('orders-heading'));
         }}
       >
-        <DialogHeader className="pr-10">
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{t('detailsDescription')}</DialogDescription>
+        <DialogHeader className="pr-11">
+          <DialogTitle className="font-mono text-lg font-semibold tracking-tight tabular-nums">
+            {title}
+          </DialogTitle>
+          <DialogDescription className="sr-only">{t('detailsDescription')}</DialogDescription>
         </DialogHeader>
         {children}
       </DialogContent>

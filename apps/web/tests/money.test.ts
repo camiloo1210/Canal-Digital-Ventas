@@ -62,6 +62,12 @@ describe('monetary presentation boundary', (): void => {
     expect(formatMoney(Number.MAX_SAFE_INTEGER, 'CLP', 'en-US')).toContain('9,007,199,254,740,991');
   });
 
+  it('always applies thousands grouping consistently across 4-digit and larger Spanish amounts', (): void => {
+    expect(formatMoney(160000, 'USD', 'es')).toContain('1.600,00');
+    expect(formatMoney(200000, 'USD', 'es')).toContain('2.000,00');
+    expect(formatMoney(3961300, 'USD', 'es')).toContain('39.613,00');
+  });
+
   it('returns an em dash for missing amounts and throws for non-integers', (): void => {
     expect(formatMoney(null, 'EUR', 'en-US')).toBe('—');
     expect(formatMoney(undefined, 'CLP', 'en-US')).toBe('—');

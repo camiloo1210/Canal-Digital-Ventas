@@ -13,6 +13,7 @@ export interface DashboardOverviewKpis {
   readonly revenueChangeBps: number | null;
   readonly excludedCurrencyOrders: number;
   readonly orderCount: number;
+  readonly averageOrderValueCents: number | null;
   readonly lifetimeRevenueCents: number;
   readonly lifetimeOrderCount: number;
   readonly totalCustomers: number;
@@ -31,6 +32,7 @@ export interface DashboardOverviewReadModel {
   readonly activeProducts: number;
   readonly activeCategories: number;
   readonly outOfStock: number;
+  readonly lowStock: number;
   readonly withoutImage: number;
   readonly recentOrders: readonly {
     id: string;
