@@ -1,7 +1,5 @@
 import * as React from 'react';
-import Link from 'next/link';
 import { Metadata } from 'next';
-import { ArrowLeft } from 'lucide-react';
 import { resolveTenantQuery } from '@/features/iam/queries/resolve-tenant.query';
 import { notFound, redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
@@ -54,14 +52,7 @@ export default async function CheckoutPage({
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-      <header className="space-y-2">
-        <Link
-          href={`/store/${tenantSlug}`}
-          className="inline-flex min-h-10 items-center gap-1.5 rounded-md text-sm font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
-        >
-          <ArrowLeft aria-hidden="true" className="size-4" />
-          <span>{t('backToStore')}</span>
-        </Link>
+      <header>
         <h1 className="text-2xl font-semibold tracking-[-0.025em] sm:text-3xl">{t('pageTitle')}</h1>
       </header>
       <CheckoutForm

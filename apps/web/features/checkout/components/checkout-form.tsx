@@ -123,22 +123,9 @@ function CheckoutFields({
                 const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined;
 
                 return (
-                  <Field
-                    key={field.name}
-                    data-invalid={Boolean(error)}
-                    className={
-                      field.name === 'shipping.street' || field.name === 'shipping.reference'
-                        ? 'sm:col-span-2'
-                        : undefined
-                    }
-                  >
+                  <Field key={field.name} data-invalid={Boolean(error)}>
                     <FieldLabel htmlFor={`checkout-${field.label}`}>
-                      <span>{t(`fields.${field.label}`)}</span>
-                      {!isOptional && (
-                        <span aria-hidden="true" className="ml-0.5 text-destructive">
-                          *
-                        </span>
-                      )}
+                      {t(`fields.${field.label}`)}
                     </FieldLabel>
                     <Input
                       {...('input' in field ? field.input : {})}
@@ -324,7 +311,7 @@ export function CheckoutForm({
 
       <aside
         aria-labelledby="checkout-summary-heading"
-        className="space-y-4 rounded-xl border border-border bg-card p-5 lg:sticky lg:top-6 lg:col-span-5"
+        className="space-y-4 rounded-xl border border-border/70 bg-muted/25 p-5 lg:sticky lg:top-6 lg:col-span-5"
       >
         <div className="flex items-baseline justify-between gap-2">
           <h2 id="checkout-summary-heading" className="text-base font-semibold tracking-tight">
@@ -353,13 +340,21 @@ export function CheckoutForm({
 
         <dl className="space-y-2 border-t border-border/80 pt-4 text-sm">
           <div className="flex items-baseline justify-between gap-3">
+            <dt className="text-muted-foreground">{t('subtotal')}</dt>
+            <dd className="font-medium text-foreground tabular-nums">
+              {quoteSupported && cartCurrency
+                ? formatMoney(subtotal, cartCurrency, locale)
+                : t('totalUnsupported')}
+            </dd>
+          </div>
+          <div className="flex items-baseline justify-between gap-3">
             <dt className="text-muted-foreground">{t('shippingAndTax')}</dt>
             <dd className="text-right text-xs text-muted-foreground">
               {t('calculatedAtConfirmation')}
             </dd>
           </div>
           <div className="flex items-baseline justify-between gap-3 border-t border-border/70 pt-3 text-base font-semibold">
-            <dt>{t('subtotal')}</dt>
+            <dt>{t('estimatedTotal')}</dt>
             <dd className="tabular-nums">
               {quoteSupported && cartCurrency
                 ? formatMoney(subtotal, cartCurrency, locale)
