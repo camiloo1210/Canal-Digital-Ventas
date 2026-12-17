@@ -42,50 +42,74 @@ export async function UsersScreen({
     getMemberDirectoryReadRepository().listForOwner(userId, tenantId),
     getDemographicStatsReadRepository().findForOwner(userId, tenantId),
   ]);
+  const adminAuthAvailable = isAdminAuthConfigured();
+
   return (
     <TenantScope tenantId={tenantId}>
       <div className="flex min-w-0 flex-1 flex-col">
         <PageHeader breadcrumbs={[{ label: t('title'), href: null }]} />
-        <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 lg:px-6 lg:py-8">
-          <header className="space-y-2">
-            <h1 className="text-2xl font-semibold tracking-[-0.02em] text-balance sm:text-[1.75rem]">
+        <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 lg:px-8 lg:py-8">
+          <header className="space-y-1">
+            <h1 className="text-2xl font-semibold tracking-[-0.025em] text-balance sm:text-3xl">
               {t('title')}
             </h1>
-            <p className="max-w-3xl max-w-prose text-sm leading-relaxed text-pretty text-muted-foreground sm:text-[0.9375rem]">
+            <p className="max-w-prose text-sm leading-relaxed text-pretty text-muted-foreground">
               {t('subtitle')}
             </p>
           </header>
-          <Tabs defaultValue="roles" className="min-w-0 gap-4">
+          <Tabs defaultValue="roles" className="min-w-0 gap-6">
             <TabsList
-              className="h-auto min-h-12 max-w-full overflow-x-auto"
+              className="h-auto max-w-full flex-wrap justify-start gap-2 bg-transparent p-0"
               aria-label={t('tabs.label')}
             >
-              <TabsTrigger value="roles" className="min-h-11 px-4">
-                {t('tabs.roles')}
+              <TabsTrigger
+                value="roles"
+                className="min-h-10 gap-2 rounded-lg border border-transparent px-3.5 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring data-active:border-border data-active:bg-card data-active:shadow-xs"
+              >
+                <span>{t('tabs.roles')}</span>
+                <span className="text-xs text-muted-foreground tabular-nums">{roles.length}</span>
               </TabsTrigger>
-              <TabsTrigger value="members" className="min-h-11 px-4">
-                {t('tabs.members')}
+              <TabsTrigger
+                value="invitations"
+                className="min-h-10 gap-2 rounded-lg border border-transparent px-3.5 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring data-active:border-border data-active:bg-card data-active:shadow-xs"
+              >
+                <span>{t('tabs.invitations')}</span>
+                <span className="text-xs text-muted-foreground tabular-nums">
+                  {invitations.length}
+                </span>
               </TabsTrigger>
-              <TabsTrigger value="demographics" className="min-h-11 px-4">
+              <TabsTrigger
+                value="members"
+                className="min-h-10 gap-2 rounded-lg border border-transparent px-3.5 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring data-active:border-border data-active:bg-card data-active:shadow-xs"
+              >
+                <span>{t('tabs.members')}</span>
+                <span className="text-xs text-muted-foreground tabular-nums">{members.length}</span>
+              </TabsTrigger>
+              <TabsTrigger
+                value="demographics"
+                className="min-h-10 rounded-lg border border-transparent px-3.5 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring data-active:border-border data-active:bg-card data-active:shadow-xs"
+              >
                 {t('tabs.demographics')}
               </TabsTrigger>
             </TabsList>
-            <TabsContent value="roles" className="space-y-6">
+            <TabsContent value="roles" className="border-t pt-6">
               <RolesPanel roles={roles} />
+            </TabsContent>
+            <TabsContent value="invitations" className="border-t pt-6">
               <InvitationsPanel
                 roles={roles}
                 invitations={invitations}
-                adminAuthAvailable={isAdminAuthConfigured()}
+                adminAuthAvailable={adminAuthAvailable}
               />
             </TabsContent>
-            <TabsContent value="members">
+            <TabsContent value="members" className="border-t pt-6">
               <MembersPanel
                 members={members}
                 roles={roles}
-                adminAuthAvailable={isAdminAuthConfigured()}
+                adminAuthAvailable={adminAuthAvailable}
               />
             </TabsContent>
-            <TabsContent value="demographics">
+            <TabsContent value="demographics" className="border-t pt-6">
               <DemographicsPanel
                 stats={stats}
                 minBucket={DEMOGRAPHIC_MIN_BUCKET_SIZE}
