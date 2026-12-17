@@ -164,6 +164,13 @@ export const CartItemsSchema = z
     (items): boolean => new Set(items.map((item): string => item.productId)).size === items.length,
   );
 
+export interface CheckoutConfirmedOrder {
+  orderId: string;
+  orderNumber: string;
+  totalAmountCents: number;
+  currency: string;
+}
+
 export interface CheckoutActionState {
   success: boolean;
   errorCode:
@@ -180,4 +187,6 @@ export interface CheckoutActionState {
   values?: CheckoutValues;
   fieldErrors?: Partial<Record<CheckoutFieldName, string>>;
   submissionId?: string;
+  confirmedOrder?: CheckoutConfirmedOrder;
+  receiptEmail?: string;
 }

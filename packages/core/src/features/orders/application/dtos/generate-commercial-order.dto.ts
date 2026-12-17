@@ -20,3 +20,10 @@ export interface GenerateCommercialOrderDto {
     reference?: string;
   };
 }
+
+export interface GenerateCommercialOrderResult {
+  orderId: string;
+  orderNumber: string;
+  totalAmountCents: number;
+  currency: string;
+}
