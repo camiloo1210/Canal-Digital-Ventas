@@ -121,6 +121,7 @@ describe('checkout adapter validation and retention', (): void => {
     const result = await submitCheckoutAction('store', { success: false, errorCode: null }, data);
     expect(result.success).toBe(true);
     expect(result.values).toBeUndefined();
+    expect(result.receiptEmail).toBe('buyer@example.test');
     expect(invalidatePublicCatalog).toHaveBeenCalledWith('store');
     expect(execute).toHaveBeenCalledWith({
       buyerId,
@@ -140,6 +141,24 @@ describe('checkout adapter validation and retention', (): void => {
         country: VALID['shipping.country'],
         reference: VALID['shipping.reference'],
       },
+    });
+  });
+  it('returns the confirmed order reference and receipt email when the use case provides them', async (): Promise<void> => {
+    const orderId = crypto.randomUUID();
+    execute.mockResolvedValue({
+      orderId,
+      orderNumber: 'ORD-ABCD-EFGH-1234',
+      totalAmountCents: 80000,
+      currency: 'USD',
+    });
+    const result = await submitCheckoutAction('store', { success: false, errorCode: null }, form());
+    expect(result.success).toBe(true);
+    expect(result.receiptEmail).toBe('buyer@example.test');
+    expect(result.confirmedOrder).toEqual({
+      orderId,
+      orderNumber: 'ORD-ABCD-EFGH-1234',
+      totalAmountCents: 80000,
+      currency: 'USD',
     });
   });
   it('completes the server cart with the session user and resolved tenant after the order', async (): Promise<void> => {

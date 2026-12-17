@@ -162,7 +162,10 @@ export * from '@/tenants/application/ports/out/public-tenant-directory-read-repo
 export * from '@/tenants/infrastructure/repositories/supabase-public-tenant-directory-read.adapter';
 
 export { GenerateCommercialOrderUseCase } from '@/orders/application/use-cases/generate-commercial-order.use-case';
-export type { GenerateCommercialOrderDto } from '@/orders/application/dtos/generate-commercial-order.dto';
+export type {
+  GenerateCommercialOrderDto,
+  GenerateCommercialOrderResult,
+} from '@/orders/application/dtos/generate-commercial-order.dto';
 export { CancelOrderUseCase } from '@/orders/application/use-cases/cancel-order.use-case';
 export { RegisterManualShipmentUseCase } from '@/orders/application/use-cases/register-manual-shipment.use-case';
 export { PostgresManualShipmentRepository } from '@/orders/infrastructure/repositories/postgres-manual-shipment.repository';

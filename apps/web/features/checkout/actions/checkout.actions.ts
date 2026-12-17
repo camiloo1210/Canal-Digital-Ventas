@@ -74,7 +74,7 @@ export async function submitCheckoutAction(
 
     const data = details.data;
     const useCase = await checkoutDi.resolveGenerateCommercialOrderUseCase();
-    await useCase.execute({
+    const confirmedOrder = await useCase.execute({
       buyerId: user.id,
       tenantSlug,
       items: parsedCart.data,
@@ -95,7 +95,12 @@ export async function submitCheckoutAction(
     });
     await invalidatePublicCatalog(tenantSlug);
     await completeServerCart(tenantSlug, user.id);
-    return { success: true, errorCode: null };
+    return {
+      success: true,
+      errorCode: null,
+      receiptEmail: data['customer.email'],
+      ...(confirmedOrder ? { confirmedOrder } : {}),
+    };
   } catch (error: unknown) {
     console.error('Checkout error:', error);
     if (error instanceof Error) {

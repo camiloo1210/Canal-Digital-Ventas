@@ -9,7 +9,10 @@ import {
   TransactionManagerPort,
   TransactionContext,
 } from '@/shared/application/ports/out/transaction-manager.port';
-import { GenerateCommercialOrderDto } from '@/orders/application/dtos/generate-commercial-order.dto';
+import {
+  GenerateCommercialOrderDto,
+  GenerateCommercialOrderResult,
+} from '@/orders/application/dtos/generate-commercial-order.dto';
 import { OrderItem } from '@/orders/domain/entities/order-item.entity';
 import { Order } from '@/orders/domain/entities/order.entity';
 import { Address } from '@/shared/domain/value-objects/adress.vo';
@@ -40,9 +43,9 @@ export class GenerateCommercialOrderUseCase {
     private readonly eventBus: EventBusPort,
   ) {}
 
-  async execute(dto: GenerateCommercialOrderDto): Promise<void> {
-    await this.transactionManager.runInTransaction(
-      async (tx: TransactionContext): Promise<void> => {
+  async execute(dto: GenerateCommercialOrderDto): Promise<GenerateCommercialOrderResult> {
+    return this.transactionManager.runInTransaction(
+      async (tx: TransactionContext): Promise<GenerateCommercialOrderResult> => {
         const tenantData = await this.orderTenantRepository.findActiveBySlug(dto.tenantSlug, tx);
         if (!tenantData) {
           throw new TenantNotAvailableException();
@@ -180,6 +183,13 @@ export class GenerateCommercialOrderUseCase {
         order.confirm();
 
         await this.orderRepository.save(order, tx);
+
+        return {
+          orderId: String(orderId),
+          orderNumber,
+          totalAmountCents: order.getTotalAmount().getValue(),
+          currency: order.getTotalAmount().getCurrency(),
+        };
       },
       { userId: dto.buyerId },
     );

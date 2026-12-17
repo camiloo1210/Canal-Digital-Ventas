@@ -117,13 +117,19 @@ function fixture(
 describe('Commercial checkout monetary authority', (): void => {
   it('consolidates quantities and persists exact tenant-currency line and order totals', async (): Promise<void> => {
     const h = fixture([product('product', 125)]);
-    await h.useCase.execute(
+    const result = await h.useCase.execute(
       dto([
         { productId: 'product', quantity: 2 },
         { productId: 'product', quantity: 3 },
       ]),
     );
     const order = h.save.mock.calls[0][0];
+    expect(result).toEqual({
+      orderId: String(order.getId()),
+      orderNumber: order.getOrderNumber(),
+      totalAmountCents: 625,
+      currency: Currency.COP,
+    });
     expect(order.getSubtotal().getValue()).toBe(625);
     expect(order.getTotalAmount().getCurrency()).toBe(Currency.COP);
     expect(order.getItems()[0].getQuantity()).toBe(5);

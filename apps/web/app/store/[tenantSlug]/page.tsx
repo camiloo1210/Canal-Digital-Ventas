@@ -51,8 +51,8 @@ export default async function StorePage(props: {
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 w-full flex flex-col">
-        <div className="mb-4 flex flex-col gap-3 border-b pb-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mb-5 flex flex-col gap-4 border-b pb-4">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <h2 className="sr-only text-xl font-semibold tracking-tight sm:not-sr-only">
               {t('allProducts')}
             </h2>

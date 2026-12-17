@@ -18,7 +18,7 @@ export function StoreSearchBar({ placeholder }: StoreSearchBarProps): React.JSX.
         paramName="q"
         resetPage
         className="w-full"
-        inputClassName="h-11 pl-10"
+        inputClassName="h-11 pl-10 focus-visible:ring-2 focus-visible:ring-ring"
       />
     </div>
   );

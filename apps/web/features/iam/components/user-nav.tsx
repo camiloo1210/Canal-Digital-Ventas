@@ -79,18 +79,28 @@ export function UserNav({ viewer, redirectTo = '/', labels }: UserNavProps): Rea
     );
   }
 
+  const initials = (viewer.displayName?.trim() || viewer.email?.trim() || 'U')
+    .substring(0, 2)
+    .toUpperCase();
+
   return (
     <div className="flex items-center gap-2">
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button variant="ghost" className="size-11 rounded-full" aria-label={t('account')} />
+            <Button
+              variant="ghost"
+              className="size-11 rounded-full focus-visible:ring-2 focus-visible:ring-ring"
+              aria-label={t('account')}
+            />
           }
         >
           <Avatar className="size-8 rounded-full border">
-            <AvatarImage src={viewer.avatarUrl || ''} alt={viewer.displayName || ''} />
-            <AvatarFallback className="bg-primary text-primary-foreground text-xs">
-              {(viewer.displayName || 'U').substring(0, 2).toUpperCase()}
+            {viewer.avatarUrl && (
+              <AvatarImage src={viewer.avatarUrl} alt={viewer.displayName || ''} />
+            )}
+            <AvatarFallback className="bg-primary text-xs font-semibold text-primary-foreground">
+              {initials}
             </AvatarFallback>
           </Avatar>
         </DropdownMenuTrigger>
@@ -99,10 +109,10 @@ export function UserNav({ viewer, redirectTo = '/', labels }: UserNavProps): Rea
             <DropdownMenuLabel className="p-0 font-normal">
               <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                 <Avatar className="size-8">
-                  <AvatarImage src={viewer.avatarUrl || ''} alt={viewer.displayName || ''} />
-                  <AvatarFallback className="rounded-lg">
-                    {(viewer.displayName || 'U').substring(0, 2).toUpperCase()}
-                  </AvatarFallback>
+                  {viewer.avatarUrl && (
+                    <AvatarImage src={viewer.avatarUrl} alt={viewer.displayName || ''} />
+                  )}
+                  <AvatarFallback className="rounded-lg font-semibold">{initials}</AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-medium">{viewer.displayName}</span>

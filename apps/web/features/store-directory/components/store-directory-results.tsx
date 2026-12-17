@@ -43,14 +43,27 @@ export async function StoreDirectoryResults({
 
 export function StoreDirectorySkeleton({ label }: { label: string }): React.JSX.Element {
   return (
-    <div role="status" aria-label={label} aria-busy="true" className="space-y-4">
-      <Skeleton className="h-6 w-40 motion-reduce:animate-none" />
-      <div aria-hidden="true" className="grid gap-4 lg:grid-cols-12">
-        <Skeleton className="h-80 rounded-xl motion-reduce:animate-none lg:col-span-7" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
-          <Skeleton className="h-40 rounded-xl motion-reduce:animate-none" />
-          <Skeleton className="h-40 rounded-xl motion-reduce:animate-none" />
-        </div>
+    <div role="status" aria-label={label} aria-busy="true" className="space-y-6">
+      <div className="flex items-center justify-between border-b border-border pb-5">
+        <Skeleton aria-hidden="true" className="h-7 w-44 motion-reduce:animate-none" />
+        <Skeleton aria-hidden="true" className="h-4 w-32 motion-reduce:animate-none" />
+      </div>
+      <div aria-hidden="true" className="grid gap-5 md:grid-cols-2">
+        {[0, 1].map((key): React.JSX.Element => (
+          <div key={key} className="overflow-hidden rounded-2xl border border-border bg-card">
+            <Skeleton className="aspect-[3/1] w-full rounded-none motion-reduce:animate-none" />
+            <div className="space-y-5 p-6">
+              <div className="flex items-center gap-4">
+                <Skeleton className="size-14 shrink-0 rounded-xl motion-reduce:animate-none" />
+                <div className="flex-1 space-y-2">
+                  <Skeleton className="h-5 w-40 motion-reduce:animate-none" />
+                  <Skeleton className="h-4 w-full max-w-xs motion-reduce:animate-none" />
+                </div>
+              </div>
+              <Skeleton className="h-11 w-36 rounded-full motion-reduce:animate-none" />
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );

@@ -17,12 +17,13 @@ import {
   SheetFooter,
 } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
-import { ShoppingCart, Plus, Minus, Trash2 } from 'lucide-react';
+import { ShoppingCart, Plus, Minus, Trash2, Loader2, ImageOff } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
 import { formatMoney } from '@/lib/money';
 import { useLocale, useTranslations } from 'next-intl';
+import { cn } from '@/lib/utils';
 
 interface CartSheetProps {
   labels: {
@@ -40,6 +41,7 @@ export function CartSheet({ labels }: CartSheetProps): React.JSX.Element | null 
   const locale = useLocale();
   const router = useRouter();
   const [isOpen, setIsOpen] = React.useState(false);
+  const [navigating, startTransition] = React.useTransition();
 
   // Hydration safety for Zustand
   const [isMounted, setIsMounted] = React.useState(false);
@@ -50,23 +52,34 @@ export function CartSheet({ labels }: CartSheetProps): React.JSX.Element | null 
 
   if (!isMounted) return <span aria-hidden="true" className="block size-11 shrink-0" />;
 
+  const numberFormat = new Intl.NumberFormat(locale, { useGrouping: 'always' });
   const quoteSupported = isCartQuoteWithinLimit(cartStore.items);
   const totalItems = cartStore.items.reduce((sum, item): number => sum + item.quantity, 0);
   const cartCurrency = cartStore.items[0]?.currency;
   const informationalSubtotal = quoteSupported ? quoteCartSubtotal(cartStore.items) : null;
+  const hasOutOfStockItem = cartStore.items.some(
+    (item): boolean => item.maxQuantity !== undefined && item.maxQuantity <= 0,
+  );
+  const checkoutDisabled = !quoteSupported || hasOutOfStockItem || navigating;
 
   return (
     <Sheet open={isOpen} onOpenChange={setIsOpen}>
       <SheetTrigger
-        aria-label={t('open')}
-        render={<Button variant="ghost" size="icon" className="relative size-11" />}
+        aria-label={totalItems > 0 ? `${t('open')} (${totalItems})` : t('open')}
+        render={
+          <Button
+            variant="ghost"
+            size="icon"
+            className="relative size-11 focus-visible:ring-2 focus-visible:ring-ring"
+          />
+        }
       >
-        <ShoppingCart aria-hidden="true" className="h-5 w-5" />
+        <ShoppingCart aria-hidden="true" className="size-5" />
         {totalItems > 0 && (
           <Badge
             variant="destructive"
             aria-hidden="true"
-            className="absolute -top-2 -right-2 px-1 min-w-[1.25rem] h-5 flex items-center justify-center text-xs"
+            className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center px-1 text-xs tabular-nums"
           >
             {totalItems}
           </Badge>
@@ -80,128 +93,209 @@ export function CartSheet({ labels }: CartSheetProps): React.JSX.Element | null 
         closeLabel={t('close')}
         className="flex min-h-0 flex-col gap-0 p-0 data-[side=right]:h-dvh data-[side=right]:w-full data-[side=right]:sm:max-w-md"
       >
-        <SheetHeader className="shrink-0 border-b px-6 py-6 pr-16">
-          <SheetTitle className="flex items-center gap-2">
-            <ShoppingCart className="w-5 h-5" />
-            {labels.title}
+        <SheetHeader className="shrink-0 border-b px-6 py-5 pr-16">
+          <SheetTitle className="flex items-center gap-2 text-base font-semibold">
+            <ShoppingCart aria-hidden="true" className="size-5 shrink-0" />
+            <span>{labels.title}</span>
             <Badge
               variant="secondary"
-              className="ml-2 rounded-full px-2 py-0.5 text-xs font-normal"
+              className="ml-1 rounded-full px-2 py-0.5 text-xs font-medium tabular-nums"
             >
-              {totalItems}
+              {numberFormat.format(totalItems)}
             </Badge>
           </SheetTitle>
         </SheetHeader>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6 space-y-6">
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
           {cartStore.items.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-full text-muted-foreground space-y-4">
-              <div className="h-20 w-20 rounded-full bg-muted flex items-center justify-center">
-                <ShoppingCart className="h-10 w-10 opacity-30" />
+            <div className="flex h-full flex-col items-center justify-center gap-4 text-center text-muted-foreground">
+              <div className="flex size-16 items-center justify-center rounded-full bg-muted/60">
+                <ShoppingCart aria-hidden="true" className="size-8 opacity-40" />
               </div>
               <p className="text-sm">{labels.empty}</p>
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-11"
+                onClick={(): void => setIsOpen(false)}
+              >
+                {t('continueShopping')}
+              </Button>
             </div>
           ) : (
-            <ul className="space-y-6">
-              {cartStore.items.map((item): React.JSX.Element => (
-                <li key={item.productId} className="flex gap-4 group">
-                  <div className="w-20 h-20 bg-muted/50 rounded-xl relative overflow-hidden flex-shrink-0 border border-border/50">
-                    {item.imageUrl ? (
-                      <Image
-                        src={item.imageUrl}
-                        alt={item.name}
-                        fill
-                        className="object-cover transition-transform duration-300 motion-safe:group-hover:scale-105 motion-reduce:transition-none"
-                        sizes="80px"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <ShoppingCart className="h-6 w-6 opacity-10" />
+            <ul className="divide-y divide-border/70">
+              {cartStore.items.map((item): React.JSX.Element => {
+                const quote = quoteCartLine(item);
+                const isItemOutOfStock = item.maxQuantity !== undefined && item.maxQuantity <= 0;
+                const hasWholesale =
+                  item.wholesalePriceCents !== null && item.wholesaleMinQuantity !== null;
+                const wholesaleApplied =
+                  hasWholesale &&
+                  quote.unitPriceCents === item.wholesalePriceCents &&
+                  item.wholesalePriceCents !== item.retailPriceCents;
+                const wholesaleMissing =
+                  hasWholesale && !wholesaleApplied
+                    ? Math.max(0, item.wholesaleMinQuantity! - item.quantity)
+                    : 0;
+
+                return (
+                  <li key={item.productId} className="group flex gap-3.5 py-4 first:pt-0 last:pb-0">
+                    <div
+                      className={cn(
+                        'relative size-18 shrink-0 overflow-hidden rounded-xl border border-border/60 bg-muted/40',
+                        isItemOutOfStock && 'opacity-55',
+                      )}
+                    >
+                      {item.imageUrl ? (
+                        <Image
+                          src={item.imageUrl}
+                          alt={item.name}
+                          fill
+                          className="object-cover"
+                          sizes="72px"
+                        />
+                      ) : (
+                        <div className="flex size-full items-center justify-center text-muted-foreground/50">
+                          <ImageOff aria-hidden="true" className="size-5" />
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex min-w-0 flex-1 flex-col gap-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0 space-y-0.5">
+                          <h4 className="line-clamp-2 text-sm font-medium leading-snug text-foreground [overflow-wrap:anywhere]">
+                            {item.name}
+                          </h4>
+                          <p className="text-xs text-muted-foreground tabular-nums">
+                            {t('each', {
+                              price: formatMoney(quote.unitPriceCents, item.currency, locale),
+                            })}
+                          </p>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="-mt-1 -mr-2 size-10 shrink-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring"
+                          onClick={(): void => cartStore.removeItem(item.productId)}
+                          aria-label={t('remove', { name: item.name })}
+                        >
+                          <Trash2 aria-hidden="true" className="size-4" />
+                        </Button>
                       </div>
-                    )}
-                  </div>
-                  <div className="flex min-w-0 flex-1 flex-col justify-between">
-                    <div className="flex justify-between items-start gap-2">
-                      <div className="min-w-0 space-y-1">
-                        <h4 className="font-medium text-sm leading-snug line-clamp-2 [overflow-wrap:anywhere]">
-                          {item.name}
-                        </h4>
-                        <p className="text-sm font-semibold text-foreground">
-                          {formatMoney(quoteCartLine(item).unitPriceCents, item.currency, locale)}
+
+                      {isItemOutOfStock ? (
+                        <p role="alert" className="text-xs font-medium text-destructive">
+                          {t('itemOutOfStock')}
                         </p>
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="size-11 text-muted-foreground hover:text-destructive hover:bg-destructive/10 -mt-1 -mr-2"
-                        onClick={(): void => cartStore.removeItem(item.productId)}
-                        aria-label={t('remove', { name: item.name })}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-3">
-                      <div className="flex items-center rounded-lg border border-border bg-background">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="size-11 rounded-none rounded-l-md hover:bg-muted"
-                          aria-label={t('decrease', { name: item.name })}
-                          onClick={(): void =>
-                            cartStore.updateQuantity(item.productId, item.quantity - 1)
-                          }
-                          disabled={item.quantity <= 1}
+                      ) : wholesaleApplied ? (
+                        <Badge
+                          variant="secondary"
+                          className="w-fit text-[11px] font-medium text-emerald-700 dark:text-emerald-400"
                         >
-                          <Minus className="h-3 w-3" />
-                        </Button>
-                        <span className="text-xs font-medium w-6 text-center">{item.quantity}</span>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="size-11 rounded-none rounded-r-md hover:bg-muted"
-                          aria-label={t('increase', { name: item.name })}
-                          onClick={(): void =>
-                            cartStore.updateQuantity(item.productId, item.quantity + 1)
-                          }
-                          disabled={
-                            !Number.isSafeInteger(item.quantity + 1) ||
-                            (item.maxQuantity !== undefined && item.quantity >= item.maxQuantity)
-                          }
-                        >
-                          <Plus className="h-3 w-3" />
-                        </Button>
+                          {t('wholesaleApplied')}
+                        </Badge>
+                      ) : wholesaleMissing > 0 ? (
+                        <p className="text-xs text-muted-foreground tabular-nums">
+                          {t('wholesaleRemaining', {
+                            count: numberFormat.format(wholesaleMissing),
+                            price: formatMoney(item.wholesalePriceCents!, item.currency, locale),
+                          })}
+                        </p>
+                      ) : null}
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                        <div className="flex items-center rounded-lg border border-border bg-background">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="size-10 rounded-none rounded-l-md hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+                            aria-label={t('decrease', { name: item.name })}
+                            onClick={(): void =>
+                              cartStore.updateQuantity(item.productId, item.quantity - 1)
+                            }
+                            disabled={item.quantity <= 1 || isItemOutOfStock}
+                          >
+                            <Minus aria-hidden="true" className="size-3.5" />
+                          </Button>
+                          <span className="min-w-8 px-1 text-center text-xs font-semibold tabular-nums">
+                            {numberFormat.format(item.quantity)}
+                          </span>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="size-10 rounded-none rounded-r-md hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+                            aria-label={t('increase', { name: item.name })}
+                            onClick={(): void =>
+                              cartStore.updateQuantity(item.productId, item.quantity + 1)
+                            }
+                            disabled={
+                              isItemOutOfStock ||
+                              !Number.isSafeInteger(item.quantity + 1) ||
+                              (item.maxQuantity !== undefined && item.quantity >= item.maxQuantity)
+                            }
+                          >
+                            <Plus aria-hidden="true" className="size-3.5" />
+                          </Button>
+                        </div>
+
+                        <span className="text-sm font-semibold text-foreground tabular-nums">
+                          {formatMoney(quote.totalCents, item.currency, locale)}
+                        </span>
                       </div>
                     </div>
-                  </div>
-                </li>
-              ))}
+                  </li>
+                );
+              })}
             </ul>
           )}
         </div>
 
         {cartStore.items.length > 0 && cartStore.tenantSlug && (
-          <SheetFooter className="shrink-0 border-t bg-muted/20 px-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] flex flex-col gap-4">
-            <div className="space-y-1.5 w-full">
-              <div className="flex items-center justify-between w-full font-semibold text-base">
+          <SheetFooter className="flex shrink-0 flex-col gap-3.5 border-t bg-muted/15 px-6 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+            <div className="w-full space-y-1">
+              <div className="flex items-baseline justify-between gap-3 text-base font-semibold">
                 <span>{labels.subtotal}</span>
-                <span>
+                <span className="tabular-nums">
                   {quoteSupported && cartCurrency
                     ? formatMoney(informationalSubtotal, cartCurrency, locale)
                     : t('totalUnsupported')}
                 </span>
               </div>
-              <p className="text-[0.8rem] text-muted-foreground text-center">{labels.taxesNote}</p>
+              <p className="text-xs leading-relaxed text-muted-foreground">{labels.taxesNote}</p>
             </div>
-            {!quoteSupported && <p role="alert">{t('totalUnsupported')}</p>}
+            {!quoteSupported && (
+              <p role="alert" className="text-xs text-destructive">
+                {t('totalUnsupported')}
+              </p>
+            )}
+            {hasOutOfStockItem && (
+              <p role="alert" className="text-xs text-destructive">
+                {t('checkoutBlockedOutOfStock')}
+              </p>
+            )}
             <Button
-              disabled={!quoteSupported}
-              className="w-full h-12 text-base font-medium rounded-xl shadow-sm"
+              type="button"
+              disabled={checkoutDisabled}
+              aria-busy={navigating}
+              className="h-11 w-full rounded-xl text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring"
               onClick={(): void => {
-                setIsOpen(false);
-                router.push(`/store/${cartStore.tenantSlug}/checkout`);
+                startTransition((): void => {
+                  setIsOpen(false);
+                  router.push(`/store/${cartStore.tenantSlug}/checkout`);
+                });
               }}
             >
-              {labels.checkout}
+              {navigating && (
+                <Loader2
+                  aria-hidden="true"
+                  className="size-4 animate-spin motion-reduce:animate-none"
+                />
+              )}
+              <span>{labels.checkout}</span>
             </Button>
           </SheetFooter>
         )}

@@ -1,29 +1,76 @@
+'use client';
+
 import * as React from 'react';
-import { Search } from 'lucide-react';
-import Link from 'next/link';
-import { getTranslations } from 'next-intl/server';
+import { useRouter } from 'next/navigation';
+import { Search, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 
-export async function StoreDirectorySearch({
-  query,
-}: {
-  query: string;
-}): Promise<React.JSX.Element> {
-  const t = await getTranslations('BuyerDashboard');
+const DEBOUNCE_MS = 300;
+
+export function StoreDirectorySearch({ query }: { query: string }): React.JSX.Element {
+  const t = useTranslations('BuyerDashboard');
+  const router = useRouter();
+  const [value, setValue] = React.useState(query);
+  const [prevQuery, setPrevQuery] = React.useState(query);
+  const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  if (query !== prevQuery) {
+    setPrevQuery(query);
+    setValue(query);
+  }
+
+  React.useEffect(
+    (): (() => void) => (): void => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    },
+    [],
+  );
+
+  const navigate = React.useCallback(
+    (next: string): void => {
+      const trimmed = next.trim().slice(0, 100);
+      if (trimmed === query) return;
+      const href = trimmed ? `/?storeSearch=${encodeURIComponent(trimmed)}` : '/';
+      router.replace(href, { scroll: false });
+    },
+    [query, router],
+  );
+
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>): void => {
+    const next = event.target.value;
+    setValue(next);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout((): void => navigate(next), DEBOUNCE_MS);
+  };
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>): void => {
+    event.preventDefault();
+    if (timerRef.current) clearTimeout(timerRef.current);
+    navigate(value);
+  };
+
+  const handleClear = (): void => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    setValue('');
+    navigate('');
+  };
+
   return (
     <form
       action="/"
       method="get"
       role="search"
       aria-label={t('search_stores_label')}
-      className="max-w-2xl space-y-2.5"
+      onSubmit={handleSubmit}
+      className="max-w-2xl"
     >
-      <Label htmlFor="store-directory-search" className="text-sm font-medium">
+      <Label htmlFor="store-directory-search" className="sr-only">
         {t('search_stores_label')}
       </Label>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex items-center gap-2">
         <div className="relative min-w-0 flex-1">
           <Search
             aria-hidden="true"
@@ -33,27 +80,29 @@ export async function StoreDirectorySearch({
             id="store-directory-search"
             type="search"
             name="storeSearch"
-            defaultValue={query}
-            key={query}
+            value={value}
+            onChange={handleChange}
             maxLength={100}
             placeholder={t('search_stores_placeholder')}
-            className="h-12 rounded-xl bg-background pl-10 shadow-sm"
+            className="h-11 rounded-xl bg-background pl-10 pr-10 focus-visible:ring-2 focus-visible:ring-ring"
           />
+          {value && (
+            <button
+              type="button"
+              onClick={handleClear}
+              aria-label={t('clear_store_search')}
+              className="absolute top-1/2 right-1.5 inline-flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+            >
+              <X aria-hidden="true" className="size-4" />
+            </button>
+          )}
         </div>
-        <Button type="submit" className="h-12 rounded-xl px-5">
+        <Button
+          type="submit"
+          className="h-11 shrink-0 rounded-xl px-5 focus-visible:ring-2 focus-visible:ring-ring"
+        >
           {t('search_stores_button')}
         </Button>
-        {query && (
-          <Button
-            variant="ghost"
-            nativeButton={false}
-            role="link"
-            className="min-h-11"
-            render={<Link href="/" />}
-          >
-            {t('clear_store_search')}
-          </Button>
-        )}
       </div>
     </form>
   );
