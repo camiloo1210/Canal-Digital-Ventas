@@ -34,12 +34,14 @@ export function CatalogFormFeedback({
   labels,
   revision,
   targets,
+  onSelectField,
 }: {
   error: string | null;
   fieldErrors: CatalogFieldErrors;
   labels: Record<string, string>;
   revision: number;
   targets?: Record<string, string>;
+  onSelectField?: (fieldName: string) => void;
 }): React.JSX.Element | null {
   const t = useTranslations('CatalogForms');
   const summaryRef = useRef<HTMLDivElement>(null);
@@ -74,7 +76,10 @@ export function CatalogFormFeedback({
                   className="inline-flex min-h-11 items-center text-sm underline underline-offset-4"
                   onClick={(event): void => {
                     event.preventDefault();
-                    document.getElementById(targets?.[name] ?? name)?.focus();
+                    onSelectField?.(name);
+                    requestAnimationFrame((): void => {
+                      document.getElementById(targets?.[name] ?? name)?.focus();
+                    });
                   }}
                 >
                   {labels[name] ?? name}: {messages?.[0]}
