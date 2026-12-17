@@ -89,6 +89,7 @@ export function KiviDeliveriesPanel({
                       {format.dateTime(new Date(delivery.updatedAt), {
                         dateStyle: 'medium',
                         timeStyle: 'short',
+                        timeZone: 'America/Guayaquil',
                       })}
                     </time>
                     {isProblem && (
