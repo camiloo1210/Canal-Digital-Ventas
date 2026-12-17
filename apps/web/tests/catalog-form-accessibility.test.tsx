@@ -63,18 +63,23 @@ describe('catalog form accessibility', (): void => {
     expect(html).toContain('EUR');
     expect(html).toContain('value="ABC123"');
   });
-  it('connects category field errors while retaining rejected descriptions', (): void => {
+  it('connects category field errors while retaining rejected descriptions and live tabular counters', (): void => {
     const html = render(
       <CategoryFormFields
         revision={1}
         fieldErrors={{ name: ['Nombre requerido'] }}
-        defaultValues={{ name: '', description: 'Conservar descripción' }}
+        defaultValues={{ name: 'Escolares', description: 'Conservar descripción' }}
         clearField={(): void => undefined}
       />,
     );
     expect(html).toContain('name-help name-error');
     expect(html).toContain('id="name-error"');
     expect(html).toContain('Conservar descripción');
+    expect(html).toContain('9 / 100');
+    expect(html).toContain('21 / 200');
+    expect(html).toContain('tabular-nums');
+    expect(html).toContain('min-h-[96px]');
+    expect(html).toContain('Hasta 200 caracteres.');
   });
   it('provides a focusable error summary with links to each field', (): void => {
     const html = render(

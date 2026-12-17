@@ -43,6 +43,7 @@ export default async function EditCategoryPage({
             version: category.version,
             name: category.name,
             description: category.description ?? '',
+            status: category.status,
           }}
         />
       </CatalogFormPage>
