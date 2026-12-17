@@ -899,6 +899,8 @@
       "shipmentManual": "Datos del envío de este pedido.",
       "shipmentCarrier": "Transportadora",
       "shipmentTracking": "Número de guía",
+      "copyTracking": "Copiar guía",
+      "copiedTracking": "Copiado",
       "viewDetails": "Ver detalle del pedido",
       "activityTitle": "Actividad del pedido",
       "activityDisclaimer": "Es posible que no estén disponibles todas las actualizaciones anteriores. Horario de Ecuador continental.",
@@ -1380,7 +1382,7 @@
     "productNameHelp": "2–50 caracteres",
     "skuHelp": "5–20 caracteres · A-Z, 0-9, -",
     "categoryHelp": "Organiza este producto en tu tienda.",
-    "descriptionHelp": "Hasta 200 caracteres",
+    "descriptionHelp": "Hasta 200 caracteres.",
     "unavailableCategory": "no activa",
     "pricingTitle": "Precio e inventario",
     "currencyHelp": "Importes en {currency} (separador decimal con punto).",
@@ -2050,15 +2052,15 @@
     "firstName": "Nombre",
     "lastName": "Apellido",
     "consentLabel": "Permitir el uso anónimo de mis datos demográficos generales",
-    "consentHelp": "Este ajuste solo cubre los datos recopilados en registros futuros. Las muestras anónimas ya registradas no están vinculadas a ti, por lo que no se pueden localizar ni eliminar. Se usan solo en estadísticas agrupadas, sin tu nombre ni correo. Puedes retirar el permiso cuando quieras y dejará de aplicarse a cualquier dato nuevo.",
+    "consentHelp": "Aplica solo a registros futuros en estadísticas agrupadas, sin vincular tu nombre ni tu correo. Puedes retirar este permiso en cualquier momento.",
     "save": "Guardar cambios",
-    "saving": "Guardando...",
+    "saving": "Guardando…",
     "saved": "Perfil actualizado.",
     "validation": {
       "nameRequired": "Este campo es obligatorio."
     },
     "unsaved": "Tienes cambios sin guardar.",
-    "upToDate": "Todo al día.",
+    "upToDate": "Sin cambios pendientes",
     "discard": "Descartar",
     "sections": {
       "personal": {

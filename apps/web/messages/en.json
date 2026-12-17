@@ -899,6 +899,8 @@
       "shipmentManual": "Shipping details for this order.",
       "shipmentCarrier": "Carrier",
       "shipmentTracking": "Tracking number",
+      "copyTracking": "Copy tracking",
+      "copiedTracking": "Copied",
       "viewDetails": "View order details",
       "activityTitle": "Order activity",
       "activityDisclaimer": "Some earlier updates may not be available. Times shown in mainland Ecuador time.",
@@ -1380,7 +1382,7 @@
     "productNameHelp": "2–50 characters",
     "skuHelp": "5–20 chars · A-Z, 0-9, -",
     "categoryHelp": "Organize this product in your store.",
-    "descriptionHelp": "Up to 200 characters",
+    "descriptionHelp": "Up to 200 characters.",
     "unavailableCategory": "not active",
     "pricingTitle": "Price and inventory",
     "currencyHelp": "Amounts in {currency} (period decimal separator).",
@@ -2050,15 +2052,15 @@
     "firstName": "First name",
     "lastName": "Last name",
     "consentLabel": "Allow anonymous use of my general demographic data",
-    "consentHelp": "This setting only covers data collected at future signups. Anonymous samples already recorded are not linked to you, so they cannot be found or removed. It is used only in grouped statistics, without your name or email. You can withdraw permission at any time and it will stop applying to anything new.",
+    "consentHelp": "Applies only to future signups in grouped statistics, without linking your name or email. You can withdraw this permission at any time.",
     "save": "Save changes",
-    "saving": "Saving...",
+    "saving": "Saving…",
     "saved": "Profile updated.",
     "validation": {
       "nameRequired": "This field is required."
     },
     "unsaved": "You have unsaved changes.",
-    "upToDate": "Everything is up to date.",
+    "upToDate": "No pending changes",
     "discard": "Discard",
     "sections": {
       "personal": {

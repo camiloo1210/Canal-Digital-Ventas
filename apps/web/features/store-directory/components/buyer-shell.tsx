@@ -45,7 +45,7 @@ export async function BuyerShell({
       <main
         id="buyer-main"
         tabIndex={-1}
-        className="mx-auto w-full max-w-[1200px] scroll-mt-20 px-4 py-8 sm:px-6 sm:py-10 lg:px-8 print:max-w-none print:p-0"
+        className="mx-auto w-full max-w-[1200px] scroll-mt-20 py-8 pl-4 pr-12 sm:py-10 sm:pl-6 sm:pr-14 lg:pl-8 lg:pr-16 print:max-w-none print:p-0"
       >
         {children}
       </main>
