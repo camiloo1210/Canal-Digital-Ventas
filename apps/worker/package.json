@@ -24,6 +24,9 @@
   },
   "dependencies": {
     "@canaldigital/packages/core": "workspace:*",
+    "@opentelemetry/exporter-metrics-otlp-proto": "0.301.2",
+    "@opentelemetry/resources": "3.1.1",
+    "@opentelemetry/sdk-metrics": "3.1.1",
     "postgres": "^3.4.9",
     "tsx": "^4.23.15"
   },

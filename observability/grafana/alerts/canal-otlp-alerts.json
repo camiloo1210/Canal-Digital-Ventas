@@ -1,0 +1,489 @@
+{
+  "apiVersion": 1,
+  "groups": [
+    {
+      "orgId": 1,
+      "name": "canal-web-slo",
+      "folder": "Canal Digital Ventas",
+      "interval": "1m",
+      "rules": [
+        {
+          "uid": "canal-api-burn-fast",
+          "title": "Canal Digital Ventas · Web availability burn fast (>14.4x)",
+          "condition": "C",
+          "for": "2m",
+          "isPaused": true,
+          "noDataState": "OK",
+          "execErrState": "Error",
+          "labels": {
+            "team": "kiroku",
+            "channel": "email",
+            "project": "canal-digital-ventas",
+            "kiroku_project": "canal-digital-ventas",
+            "severity": "critical"
+          },
+          "annotations": {
+            "summary": "Canal Digital Ventas web burning 99.5% SLO budget at >14.4x ({{ $labels.deployment_environment_name }})",
+            "description": "5xx burn rate above 14.4x over 5m and 1h (current {{ printf \"%.1f\" $values.A.Value }}x)."
+          },
+          "data": [
+            {
+              "refId": "A",
+              "datasourceUid": "kiroku-prometheus",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "model": {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "kiroku-prometheus"
+                },
+                "refId": "A",
+                "expr": "((((sum by (deployment_environment_name) (rate(http_server_request_duration_seconds_count{kiroku_project=\"canal-digital-ventas\",service_name=\"canal-digital-ventas-web\",http_response_status_code=~\"5..\"}[5m])) or on (deployment_environment_name) (0 * sum by (deployment_environment_name) (rate(http_server_request_duration_seconds_count{kiroku_project=\"canal-digital-ventas\",service_name=\"canal-digital-ventas-web\"}[5m])))) / clamp_min(sum by (deployment_environment_name) (rate(http_server_request_duration_seconds_count{kiroku_project=\"canal-digital-ventas\",service_name=\"canal-digital-ventas-web\"}[5m])), 1e-9)) / 0.005) > 14.4) and on (deployment_environment_name) ((((sum by (deployment_environment_name) (rate(http_server_request_duration_seconds_count{kiroku_project=\"canal-digital-ventas\",service_name=\"canal-digital-ventas-web\",http_response_status_code=~\"5..\"}[1h])) or on (deployment_environment_name) (0 * sum by (deployment_environment_name) (rate(http_server_request_duration_seconds_count{kiroku_project=\"canal-digital-ventas\",service_name=\"canal-digital-ventas-web\"}[1h])))) / clamp_min(sum by (deployment_environment_name) (rate(http_server_request_duration_seconds_count{kiroku_project=\"canal-digital-ventas\",service_name=\"canal-digital-ventas-web\"}[1h])), 1e-9)) / 0.005) > 14.4) and on (deployment_environment_name) (sum by (deployment_environment_name) (increase(http_server_request_duration_seconds_count{kiroku_project=\"canal-digital-ventas\",service_name=\"canal-digital-ventas-web\"}[5m])) >= 20)",
+                "instant": true,
+                "range": false,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              },
+              "model": {
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "refId": "C",
+                "type": "threshold",
+                "expression": "A",
+                "conditions": [
+                  {
+                    "type": "query",
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [0]
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": ["C"]
+                    },
+                    "reducer": {
+                      "type": "last",
+                      "params": []
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "uid": "canal-api-burn-medium",
+          "title": "Canal Digital Ventas · Web availability burn medium (>6x)",
+          "condition": "C",
+          "for": "15m",
+          "isPaused": true,
+          "noDataState": "OK",
+          "execErrState": "Error",
+          "labels": {
+            "team": "kiroku",
+            "channel": "email",
+            "project": "canal-digital-ventas",
+            "kiroku_project": "canal-digital-ventas",
+            "severity": "critical"
+          },
+          "annotations": {
+            "summary": "Canal Digital Ventas web burning 99.5% SLO budget at >6x ({{ $labels.deployment_environment_name }})",
+            "description": "Sustained 5xx burn rate above 6x over 30m and 6h (current {{ printf \"%.1f\" $values.A.Value }}x)."
+          },
+          "data": [
+            {
+              "refId": "A",
+              "datasourceUid": "kiroku-prometheus",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "model": {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "kiroku-prometheus"
+                },
+                "refId": "A",
+                "expr": "((((sum by (deployment_environment_name) (rate(http_server_request_duration_seconds_count{kiroku_project=\"canal-digital-ventas\",service_name=\"canal-digital-ventas-web\",http_response_status_code=~\"5..\"}[30m])) or on (deployment_environment_name) (0 * sum by (deployment_environment_name) (rate(http_server_request_duration_seconds_count{kiroku_project=\"canal-digital-ventas\",service_name=\"canal-digital-ventas-web\"}[30m])))) / clamp_min(sum by (deployment_environment_name) (rate(http_server_request_duration_seconds_count{kiroku_project=\"canal-digital-ventas\",service_name=\"canal-digital-ventas-web\"}[30m])), 1e-9)) / 0.005) > 6) and on (deployment_environment_name) ((((sum by (deployment_environment_name) (rate(http_server_request_duration_seconds_count{kiroku_project=\"canal-digital-ventas\",service_name=\"canal-digital-ventas-web\",http_response_status_code=~\"5..\"}[6h])) or on (deployment_environment_name) (0 * sum by (deployment_environment_name) (rate(http_server_request_duration_seconds_count{kiroku_project=\"canal-digital-ventas\",service_name=\"canal-digital-ventas-web\"}[6h])))) / clamp_min(sum by (deployment_environment_name) (rate(http_server_request_duration_seconds_count{kiroku_project=\"canal-digital-ventas\",service_name=\"canal-digital-ventas-web\"}[6h])), 1e-9)) / 0.005) > 6) and on (deployment_environment_name) (sum by (deployment_environment_name) (increase(http_server_request_duration_seconds_count{kiroku_project=\"canal-digital-ventas\",service_name=\"canal-digital-ventas-web\"}[30m])) >= 20)",
+                "instant": true,
+                "range": false,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              },
+              "model": {
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "refId": "C",
+                "type": "threshold",
+                "expression": "A",
+                "conditions": [
+                  {
+                    "type": "query",
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [0]
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": ["C"]
+                    },
+                    "reducer": {
+                      "type": "last",
+                      "params": []
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "uid": "canal-api-latency-p95",
+          "title": "Canal Digital Ventas · Web HTTP latency p95 > 1s",
+          "condition": "C",
+          "for": "10m",
+          "isPaused": true,
+          "noDataState": "OK",
+          "execErrState": "Error",
+          "labels": {
+            "team": "kiroku",
+            "channel": "email",
+            "project": "canal-digital-ventas",
+            "kiroku_project": "canal-digital-ventas",
+            "severity": "warning"
+          },
+          "annotations": {
+            "summary": "Canal Digital Ventas web p95 latency above 1s ({{ $labels.deployment_environment_name }})",
+            "description": "Web HTTP p95 latency is {{ printf \"%.2f\" $values.A.Value }}s for 10m."
+          },
+          "data": [
+            {
+              "refId": "A",
+              "datasourceUid": "kiroku-prometheus",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "model": {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "kiroku-prometheus"
+                },
+                "refId": "A",
+                "expr": "(histogram_quantile(0.95, sum by (le, deployment_environment_name) (rate(http_server_request_duration_seconds_bucket{kiroku_project=\"canal-digital-ventas\",service_name=\"canal-digital-ventas-web\"}[5m]))) > 1) and on (deployment_environment_name) (sum by (deployment_environment_name) (increase(http_server_request_duration_seconds_count{kiroku_project=\"canal-digital-ventas\",service_name=\"canal-digital-ventas-web\"}[5m])) >= 20)",
+                "instant": true,
+                "range": false,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              },
+              "model": {
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "refId": "C",
+                "type": "threshold",
+                "expression": "A",
+                "conditions": [
+                  {
+                    "type": "query",
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [0]
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": ["C"]
+                    },
+                    "reducer": {
+                      "type": "last",
+                      "params": []
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "orgId": 1,
+      "name": "canal-workers-health",
+      "folder": "Canal Digital Ventas",
+      "interval": "1m",
+      "rules": [
+        {
+          "uid": "canal-worker-not-ready",
+          "title": "Canal Digital Ventas · Worker not ready",
+          "condition": "C",
+          "for": "5m",
+          "isPaused": true,
+          "noDataState": "OK",
+          "execErrState": "Error",
+          "labels": {
+            "team": "kiroku",
+            "channel": "email",
+            "project": "canal-digital-ventas",
+            "kiroku_project": "canal-digital-ventas",
+            "severity": "critical"
+          },
+          "annotations": {
+            "summary": "Canal Digital Ventas worker {{ $labels.worker }} is not ready ({{ $labels.deployment_environment_name }})",
+            "description": "Worker {{ $labels.worker }} reported canal_worker_ready=0 for 5m (DB/RabbitMQ/dependency down)."
+          },
+          "data": [
+            {
+              "refId": "A",
+              "datasourceUid": "kiroku-prometheus",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "model": {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "kiroku-prometheus"
+                },
+                "refId": "A",
+                "expr": "1 - min by (deployment_environment_name, worker) (canal_worker_ready{kiroku_project=\"canal-digital-ventas\"}) > 0",
+                "instant": true,
+                "range": false,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              },
+              "model": {
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "refId": "C",
+                "type": "threshold",
+                "expression": "A",
+                "conditions": [
+                  {
+                    "type": "query",
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [0]
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": ["C"]
+                    },
+                    "reducer": {
+                      "type": "last",
+                      "params": []
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "uid": "canal-worker-heartbeat-stale",
+          "title": "Canal Digital Ventas · Worker heartbeat stale (>120s)",
+          "condition": "C",
+          "for": "2m",
+          "isPaused": true,
+          "noDataState": "OK",
+          "execErrState": "Error",
+          "labels": {
+            "team": "kiroku",
+            "channel": "email",
+            "project": "canal-digital-ventas",
+            "kiroku_project": "canal-digital-ventas",
+            "severity": "critical"
+          },
+          "annotations": {
+            "summary": "Canal Digital Ventas worker {{ $labels.worker }} heartbeat stale ({{ $labels.deployment_environment_name }})",
+            "description": "Worker {{ $labels.worker }} has not reported a heartbeat for {{ printf \"%.0f\" $values.A.Value }}s."
+          },
+          "data": [
+            {
+              "refId": "A",
+              "datasourceUid": "kiroku-prometheus",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "model": {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "kiroku-prometheus"
+                },
+                "refId": "A",
+                "expr": "time() - max by (deployment_environment_name, worker) (canal_worker_heartbeat_timestamp_seconds{kiroku_project=\"canal-digital-ventas\"}) > 120",
+                "instant": true,
+                "range": false,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              },
+              "model": {
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "refId": "C",
+                "type": "threshold",
+                "expression": "A",
+                "conditions": [
+                  {
+                    "type": "query",
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [0]
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": ["C"]
+                    },
+                    "reducer": {
+                      "type": "last",
+                      "params": []
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "uid": "canal-worker-telemetry-absent",
+          "title": "Canal Digital Ventas · No worker telemetry received",
+          "condition": "C",
+          "for": "5m",
+          "isPaused": true,
+          "noDataState": "OK",
+          "execErrState": "Error",
+          "labels": {
+            "team": "kiroku",
+            "channel": "email",
+            "project": "canal-digital-ventas",
+            "kiroku_project": "canal-digital-ventas",
+            "severity": "critical"
+          },
+          "annotations": {
+            "summary": "No Canal Digital Ventas worker is pushing telemetry to Octopus",
+            "description": "canal_worker_heartbeat_timestamp_seconds absent for 5m: Coolify worker stack down or OTLP config broken."
+          },
+          "data": [
+            {
+              "refId": "A",
+              "datasourceUid": "kiroku-prometheus",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "model": {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "kiroku-prometheus"
+                },
+                "refId": "A",
+                "expr": "absent(max(canal_worker_heartbeat_timestamp_seconds{kiroku_project=\"canal-digital-ventas\"}))",
+                "instant": true,
+                "range": false,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              },
+              "model": {
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "refId": "C",
+                "type": "threshold",
+                "expression": "A",
+                "conditions": [
+                  {
+                    "type": "query",
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [0]
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": ["C"]
+                    },
+                    "reducer": {
+                      "type": "last",
+                      "params": []
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
