@@ -27,7 +27,6 @@ function teardownWidget(): void {
   activeWidget = null;
   // Prevent a pending download from booting after the buyer views unmount.
   script.removeAttribute('data-widget-key');
-  script.removeAttribute('data-template');
   script.remove();
   (window as KiviWindow).Kivi?.destroy();
 }
@@ -56,7 +55,6 @@ export function BuyerKiviWidget({
       const script = document.createElement('script');
       script.src = 'https://chat-kivi.kirokusolutions.com/kivi-widget.js';
       script.dataset.widgetKey = widgetKey;
-      script.dataset.template = 'sidebar';
       script.defer = true;
       document.body.appendChild(script);
       activeWidget = { key: widgetKey, script };
