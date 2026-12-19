@@ -1,5 +1,6 @@
 import { createServer } from 'node:http';
 import { MessagingException } from '@canaldigital/packages/core';
+import { startWorkerObservability } from '@/worker/observability';
 
 export interface WorkerHealth {
   url: string;
@@ -20,6 +21,7 @@ export function loadWorkerHealthPort(
 
 export async function startWorkerHealth(port: number): Promise<WorkerHealth> {
   let ready = false;
+  const observability = startWorkerObservability(process.env, (): boolean => ready);
   const server = createServer((request, response): void => {
     response.setHeader('Content-Type', 'application/json');
     response.setHeader('Cache-Control', 'no-store');
@@ -37,8 +39,10 @@ export async function startWorkerHealth(port: number): Promise<WorkerHealth> {
     });
   });
   const address = server.address();
-  if (!address || typeof address === 'string')
+  if (!address || typeof address === 'string') {
+    await observability.shutdown();
     throw new MessagingException('Worker health endpoint is unavailable');
+  }
   return {
     url: `http://127.0.0.1:${address.port}`,
     setReady: (value: boolean): void => {
@@ -46,6 +50,7 @@ export async function startWorkerHealth(port: number): Promise<WorkerHealth> {
     },
     close: async (): Promise<void> => {
       ready = false;
+      await observability.shutdown();
       server.closeIdleConnections();
       await new Promise<void>((resolve, reject): void => {
         server.close((error?: Error): void => {

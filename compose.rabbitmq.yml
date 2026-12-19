@@ -30,6 +30,12 @@ x-worker: &worker # Built once from this repository; shared by all worker servic
       max-size: '10m'
       max-file: '3'
 
+x-observability: &observability
+  OBSERVABILITY_ENABLED: ${OBSERVABILITY_ENABLED:-false}
+  OBSERVABILITY_ENVIRONMENT: ${OBSERVABILITY_ENVIRONMENT:-production}
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+  OTLP_INGEST_TOKEN: ${OTLP_INGEST_TOKEN:-}
+
 services:
   outbox-worker:
     <<: *worker
@@ -42,6 +48,8 @@ services:
     command: ['src/main.ts']
     networks: [default, rabbitmq_shared]
     environment:
+      <<: *observability
+      WORKER_NAME: outbox-worker
       WORKER_HEALTH_PORT: '8081'
       OUTBOX_DATABASE_URL: ${OUTBOX_DATABASE_URL:?Configure OUTBOX_DATABASE_URL}
       RABBITMQ_URL: ${RABBITMQ_URL:?Configure RABBITMQ_URL}
@@ -53,6 +61,8 @@ services:
     command: ['src/notifications.ts']
     networks: [default, rabbitmq_shared]
     environment:
+      <<: *observability
+      WORKER_NAME: notification-worker
       WORKER_HEALTH_PORT: '8081'
       NOTIFICATION_DATABASE_URL: ${NOTIFICATION_DATABASE_URL:?Configure NOTIFICATION_DATABASE_URL}
       RABBITMQ_URL: ${RABBITMQ_URL:?Configure RABBITMQ_URL}
@@ -72,6 +82,8 @@ services:
     <<: *worker
     command: ['src/payments.ts']
     environment:
+      <<: *observability
+      WORKER_NAME: payment-inbox
       PAYMENT_WORKER_DATABASE_URL: ${PAYMENT_WORKER_DATABASE_URL:?Configure PAYMENT_WORKER_DATABASE_URL}
       PAYMENT_INBOX_POLL_INTERVAL_MS: ${PAYMENT_INBOX_POLL_INTERVAL_MS:-1000}
 
@@ -80,6 +92,8 @@ services:
     command: ['src/payment-relay.ts']
     networks: [default, rabbitmq_shared]
     environment:
+      <<: *observability
+      WORKER_NAME: payment-relay
       OUTBOX_DATABASE_URL: ${PAYMENT_RELAY_DATABASE_URL:?Configure PAYMENT_RELAY_DATABASE_URL}
       RABBITMQ_URL: ${RABBITMQ_URL:?Configure RABBITMQ_URL}
       PAYMENT_DOMAIN_QUEUE: ${PAYMENT_DOMAIN_QUEUE:-canaldigital.payments.domain}
@@ -90,6 +104,8 @@ services:
     command: ['src/payment-orders.ts']
     networks: [default, rabbitmq_shared]
     environment:
+      <<: *observability
+      WORKER_NAME: payment-orders
       PAYMENT_DOMAIN_DATABASE_URL: ${PAYMENT_DOMAIN_DATABASE_URL:?Configure PAYMENT_DOMAIN_DATABASE_URL}
       RABBITMQ_URL: ${RABBITMQ_URL:?Configure RABBITMQ_URL}
       PAYMENT_DOMAIN_QUEUE: ${PAYMENT_DOMAIN_QUEUE:-canaldigital.payments.domain}
@@ -98,6 +114,8 @@ services:
     <<: *worker
     command: ['src/payment-dispatch.ts']
     environment:
+      <<: *observability
+      WORKER_NAME: payment-dispatch
       PAYMENT_WORKER_DATABASE_URL: ${PAYMENT_DISPATCH_DATABASE_URL:?Configure PAYMENT_DISPATCH_DATABASE_URL}
       PAYMENT_INBOX_POLL_INTERVAL_MS: ${PAYMENT_INBOX_POLL_INTERVAL_MS:-1000}
       LEMON_SQUEEZY_API_KEY: ${LEMON_SQUEEZY_API_KEY:?Configure LEMON_SQUEEZY_API_KEY}
@@ -106,6 +124,8 @@ services:
     <<: *worker
     command: ['src/payment-egress.ts']
     environment:
+      <<: *observability
+      WORKER_NAME: payment-egress
       PAYMENT_EGRESS_DATABASE_URL: ${PAYMENT_EGRESS_DATABASE_URL:?Configure PAYMENT_EGRESS_DATABASE_URL}
       PAYMENT_EGRESS_PORT: ${PAYMENT_EGRESS_PORT:-8090}
       PAYMENT_EGRESS_TOKEN: ${PAYMENT_EGRESS_TOKEN:?Configure PAYMENT_EGRESS_TOKEN}
@@ -122,6 +142,8 @@ services:
         condition: service_healthy
         restart: true
     environment:
+      <<: *observability
+      WORKER_NAME: payment-reconciliation
       WORKER_HEALTH_PORT: '8087'
       PAYMENT_RECONCILIATION_DATABASE_URL: ${PAYMENT_RECONCILIATION_DATABASE_URL:?Configure PAYMENT_RECONCILIATION_DATABASE_URL}
       PAYMENT_INBOX_POLL_INTERVAL_MS: ${PAYMENT_INBOX_POLL_INTERVAL_MS:-1000}
@@ -132,6 +154,8 @@ services:
     <<: *worker
     command: ['src/payment-retention.ts']
     environment:
+      <<: *observability
+      WORKER_NAME: payment-retention
       PAYMENT_RETENTION_DATABASE_URL: ${PAYMENT_RETENTION_DATABASE_URL:?Configure PAYMENT_RETENTION_DATABASE_URL}
 
   kivi-sync:
@@ -144,6 +168,8 @@ services:
       - path: ./apps/worker/kivi-connections.env
         required: false
     environment:
+      <<: *observability
+      WORKER_NAME: kivi-sync
       WORKER_HEALTH_PORT: '8081'
       KIVI_SYNC_DATABASE_URL: ${KIVI_SYNC_DATABASE_URL:?Configure KIVI_SYNC_DATABASE_URL}
       KIVI_TOKEN_ENCRYPTION_KEY: ${KIVI_TOKEN_ENCRYPTION_KEY:?Configure KIVI_TOKEN_ENCRYPTION_KEY (base64, 32 bytes; same as the web app)}
@@ -159,6 +185,8 @@ services:
     <<: *worker
     command: ['src/shipment-tracking.ts']
     environment:
+      <<: *observability
+      WORKER_NAME: shipment-tracking
       WORKER_HEALTH_PORT: '8081'
       TRACKING_SANDBOX_ENABLED: ${TRACKING_SANDBOX_ENABLED:-false}
       TRACKING_DATABASE_URL: ${TRACKING_DATABASE_URL:-}
@@ -177,6 +205,8 @@ services:
     <<: *worker
     command: ['src/shipment-creation.ts']
     environment:
+      <<: *observability
+      WORKER_NAME: shipment-creation
       WORKER_HEALTH_PORT: '8081'
       SHIPMENT_CREATION_SANDBOX_ENABLED: ${SHIPMENT_CREATION_SANDBOX_ENABLED:-false}
       SHIPMENT_CREATION_DATABASE_URL: ${SHIPMENT_CREATION_DATABASE_URL:-}
@@ -196,6 +226,8 @@ services:
     <<: *worker
     command: ['src/cart-retention.ts']
     environment:
+      <<: *observability
+      WORKER_NAME: cart-retention
       WORKER_HEALTH_PORT: '8081'
       CART_RETENTION_DATABASE_URL: ${CART_RETENTION_DATABASE_URL:?Configure CART_RETENTION_DATABASE_URL}
 

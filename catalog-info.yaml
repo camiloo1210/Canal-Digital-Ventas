@@ -13,3 +13,17 @@ spec:
   type: nextjs
   lifecycle: production
   owner: camiloo1210
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: canal-digital-ventas-worker
+  description: Workers de mensajería, pagos, logística y Kivi Sync de Canal Digital Ventas (Node.js).
+  annotations:
+    github.com/project-slug: camiloo1210/Canal-Digital-Ventas
+    kiroku.dev/project: canal-digital-ventas
+    kiroku.dev/environment: production
+spec:
+  type: service
+  lifecycle: production
+  owner: camiloo1210

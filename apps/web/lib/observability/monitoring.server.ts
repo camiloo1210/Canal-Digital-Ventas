@@ -24,7 +24,7 @@ interface HttpEvent {
   response: ServerResponse;
 }
 
-interface MonitoringConfig {
+export interface MonitoringConfig {
   environment: 'production' | 'staging';
   endpoint: string;
   headers: Record<string, string>;
@@ -32,10 +32,29 @@ interface MonitoringConfig {
 
 let registered = false;
 
-function readConfig(): MonitoringConfig | null {
-  const environment = process.env.OBSERVABILITY_ENVIRONMENT;
-  const endpoint = URL.parse(process.env.OTEL_EXPORTER_OTLP_METRICS_ENDPOINT ?? '');
-  const token = process.env.OTLP_INGEST_TOKEN;
+function normalizeMetricsEndpoint(rawEndpoint: string): URL | null {
+  const trimmed = rawEndpoint.trim().replace(/\/+$/, '');
+  if (!trimmed) return null;
+  const candidate = trimmed.endsWith('/v1/metrics') ? trimmed : `${trimmed}/v1/metrics`;
+  return URL.parse(candidate);
+}
+
+function statusClass(code: number): string {
+  if (code >= 200 && code < 300) return '2xx';
+  if (code >= 300 && code < 400) return '3xx';
+  if (code >= 400 && code < 500) return '4xx';
+  if (code >= 500 && code < 600) return '5xx';
+  return 'other';
+}
+
+export function readMonitoringConfig(
+  env: Record<string, string | undefined> = process.env,
+): MonitoringConfig | null {
+  const environment = env.OBSERVABILITY_ENVIRONMENT;
+  const rawEndpoint =
+    env.OTEL_EXPORTER_OTLP_METRICS_ENDPOINT ?? env.OTEL_EXPORTER_OTLP_ENDPOINT ?? '';
+  const endpoint = normalizeMetricsEndpoint(rawEndpoint);
+  const token = env.OTLP_INGEST_TOKEN;
 
   if (
     (environment !== 'production' && environment !== 'staging') ||
@@ -62,7 +81,7 @@ function readConfig(): MonitoringConfig | null {
 
 export function registerMonitoring(): void {
   if (registered) return;
-  const config = readConfig();
+  const config = readMonitoringConfig();
   if (!config) {
     console.warn(
       '[observability] Metrics disabled because the collector configuration is invalid.',
@@ -70,6 +89,7 @@ export function registerMonitoring(): void {
     return;
   }
 
+  const startedAt = Date.now();
   const provider = new MeterProvider({
     resource: resourceFromAttributes({
       'service.namespace': 'kiroku',
@@ -81,7 +101,7 @@ export function registerMonitoring(): void {
     readers: [
       new PeriodicExportingMetricReader({
         exporter: new OTLPMetricExporter({ url: config.endpoint, headers: config.headers }),
-        exportIntervalMillis: 30_000,
+        exportIntervalMillis: 15_000,
         exportTimeoutMillis: 5_000,
       }),
     ],
@@ -90,6 +110,9 @@ export function registerMonitoring(): void {
   const meter = provider.getMeter('canal-digital-ventas-web');
   const memory = meter.createObservableGauge('process.memory.usage', { unit: 'By' });
   memory.addCallback((result): void => result.observe(process.memoryUsage.rss()));
+
+  const uptime = meter.createObservableGauge('canal_process_uptime_seconds', { unit: 's' });
+  uptime.addCallback((result): void => result.observe((Date.now() - startedAt) / 1_000));
 
   const cpu = meter.createObservableCounter('process.cpu.time', { unit: 's' });
   cpu.addCallback((result): void => {
@@ -122,8 +145,12 @@ export function registerMonitoring(): void {
     duration.record((performance.now() - start) / 1_000, {
       'http.request.method': METHODS.has(method) ? method : '_OTHER',
       'http.response.status_code': response.statusCode,
+      status_class: statusClass(response.statusCode),
     });
   });
 
   registered = true;
+  console.info(
+    `[observability] OTLP metrics enabled: endpoint=${config.endpoint} env=${config.environment} auth_header=${config.headers.Authorization ? 'set' : 'none'}`,
+  );
 }
