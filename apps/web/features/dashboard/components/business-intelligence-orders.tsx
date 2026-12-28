@@ -6,7 +6,25 @@ import { ArrowUpRight, Clock } from 'lucide-react';
 import type { OrderFlowReport } from '@canaldigital/packages/core';
 import { TenantLink as Link } from '@/features/dashboard/components/tenant-scope';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import {
+  BusinessIntelligenceDistribution,
+  type DistributionSlice,
+} from '@/features/dashboard/components/business-intelligence-distribution';
 import { Badge } from '@/components/ui/badge';
+
+const STATUS_COLORS: Record<
+  OrderFlowReport['statusCounts'][number]['status'],
+  DistributionSlice['color']
+> = {
+  pending_payment: 'amber',
+  confirmed: 'violet',
+  paid: 'blue',
+  processing: 'teal',
+  shipped: 'lightBlue',
+  delivered: 'green',
+  cancelled: 'red',
+  refunded: 'neutral',
+};
 
 export function BusinessIntelligenceOrders({ flow }: { flow: OrderFlowReport }): React.JSX.Element {
   const t = useTranslations('BusinessIntelligence');
@@ -21,7 +39,6 @@ export function BusinessIntelligenceOrders({ flow }: { flow: OrderFlowReport }):
       hours: Math.floor((minutes % 1440) / 60),
     });
   };
-  const largest = Math.max(1, ...flow.statusCounts.map((row): number => row.count));
   return (
     <Card id="bi-orders" className="scroll-mt-20 sm:[--card-spacing:--spacing(5)]">
       <CardHeader>
@@ -41,27 +58,16 @@ export function BusinessIntelligenceOrders({ flow }: { flow: OrderFlowReport }):
       <CardContent className="grid gap-6 lg:grid-cols-2">
         <section aria-label={t('flowStatusTitle')}>
           <h3 className="mb-3 text-sm font-medium">{t('flowStatusTitle')}</h3>
-          {flow.totalOrders === 0 ? (
-            <p className="py-2 text-sm text-muted-foreground">{t('flowEmpty')}</p>
-          ) : (
-            <ul className="space-y-2.5">
-              {flow.statusCounts.map((row): React.JSX.Element => (
-                <li
-                  key={row.status}
-                  className="grid grid-cols-[minmax(0,9.5rem)_1fr_auto] items-center gap-3 text-sm"
-                >
-                  <span className="truncate">{t(`flowStatus.${row.status}`)}</span>
-                  <span className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-                    <span
-                      className="block h-full rounded-full bg-primary"
-                      style={{ width: `${(row.count / largest) * 100}%` }}
-                    />
-                  </span>
-                  <span className="font-medium tabular-nums">{numberFormat.format(row.count)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
+          <BusinessIntelligenceDistribution
+            slices={flow.statusCounts.map((row): DistributionSlice => ({
+              label: t(`flowStatus.${row.status}`),
+              count: row.count,
+              color: STATUS_COLORS[row.status],
+            }))}
+            totalLabel={t('orderCountLabel')}
+            number={numberFormat}
+            empty={t('flowEmpty')}
+          />
         </section>
         <section aria-label={t('stagesTitle')}>
           <h3 className="mb-3 text-sm font-medium">{t('stagesTitle')}</h3>
@@ -95,7 +101,7 @@ export function BusinessIntelligenceOrders({ flow }: { flow: OrderFlowReport }):
             </h3>
             <Link
               href="/dashboard/orders"
-              className="inline-flex min-h-9 items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+              className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
             >
               {t('viewOrders')}
               <ArrowUpRight className="size-4" aria-hidden="true" />
@@ -113,7 +119,7 @@ export function BusinessIntelligenceOrders({ flow }: { flow: OrderFlowReport }):
                   className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
                 >
                   <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-                    <span className="font-mono text-sm font-medium text-foreground">
+                    <span className="font-mono text-sm font-medium text-foreground [overflow-wrap:anywhere]">
                       {order.orderNumber}
                     </span>
                     <Badge variant="destructive">{t(`flowStatus.${order.status}`)}</Badge>

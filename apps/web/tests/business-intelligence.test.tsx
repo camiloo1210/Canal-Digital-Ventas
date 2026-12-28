@@ -117,8 +117,12 @@ describe('business intelligence delivery', (): void => {
       </NextIntlClientProvider>,
     );
     expect(salesHtml).toContain('Sin ventas en este período');
+    expect(summaryHtml).toContain('Evolución de las ventas');
+    expect(summaryHtml).toContain('Requiere atención');
     expect(summaryHtml).toContain('Cómo calculamos los indicadores');
     expect(inventoryHtml).toContain('Café orgánico');
+    expect(inventoryHtml).toContain('Productos por señal');
+    expect(inventoryHtml).toContain('conic-gradient');
     expect(inventoryHtml).toContain('/dashboard/catalog/products/a/edit');
     expect(inventoryHtml).toContain('divide-y divide-border');
     expect(inventoryHtml).not.toContain('rounded-lg border bg-muted/20 p-4');
@@ -173,6 +177,7 @@ describe('business intelligence delivery', (): void => {
       </NextIntlClientProvider>,
     );
     expect(financeHtml).toContain('Métricas aún no activas');
+    expect(financeHtml).toContain('Evolución del beneficio estimado');
     expect(financeHtml).toContain('Utilidad operativa');
     expect(financeHtml).toContain('Rendimiento');
 
@@ -184,6 +189,28 @@ describe('business intelligence delivery', (): void => {
     expect(logisticsHtml).toContain('Entregas a tiempo');
     expect(logisticsHtml).toContain(es.BusinessIntelligence.flowTitle);
     expect(logisticsHtml).toContain(es.BusinessIntelligence.flowStatus.paid);
+    expect(logisticsHtml).toContain('conic-gradient');
+  });
+
+  it('shows the signed comparison and the exact-value disclosure when sales exist', (): void => {
+    const first = report.daily[0];
+    const html = renderToStaticMarkup(
+      <NextIntlClientProvider locale="es" messages={es} timeZone="UTC">
+        <BusinessIntelligenceDashboard
+          report={{
+            ...report,
+            revenueCents: 7500,
+            previousRevenueCents: 10000,
+            revenueChangeBps: -2500,
+            orderCount: 1,
+            daily: [{ ...first, revenueCents: 7500, previousRevenueCents: 10000 }],
+          }}
+        />
+      </NextIntlClientProvider>,
+    );
+    expect(html).toMatch(/[-−]25\s*%/);
+    expect(html).toContain('lucide-arrow-down-right');
+    expect(html).toContain('Explorar datos diarios');
   });
   it('accepts a valid custom date range and falls back to presets when it is invalid', (): void => {
     const now = new Date('2026-10-25T12:00:00Z');

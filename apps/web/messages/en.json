@@ -45,6 +45,15 @@
     "unavailable": "The service is temporarily unavailable. Please try again shortly."
   },
   "BusinessIntelligence": {
+    "shortComparison": "{percent} vs. prior",
+    "restockLeadSummary": "Lead time: {count, plural, one {# day} other {# days}}",
+    "attentionTitle": "Needs attention",
+    "stuckThreshold": "{hours} hours or more in the same status.",
+    "salesTrend": "Sales over time",
+    "profitTrend": "Estimated profit over time",
+    "inventorySignalsTitle": "Products by signal",
+    "productCountLabel": "products",
+    "orderCountLabel": "orders",
     "areas": {
       "summary": "Overview",
       "sales": "Sales and customers",

@@ -3,11 +3,29 @@
 import * as React from 'react';
 import { TenantLink as Link } from '@/features/dashboard/components/tenant-scope';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowRight, ArrowUpRight, ChevronDown, CircleHelp, Info } from 'lucide-react';
-import type { BusinessIntelligenceReport } from '@canaldigital/packages/core';
+import {
+  ArrowDownRight,
+  ArrowRight,
+  ArrowUpRight,
+  ChevronDown,
+  CircleHelp,
+  Clock,
+  Info,
+  Package,
+  ReceiptText,
+  ShoppingBag,
+  UsersRound,
+  Wallet,
+  type LucideIcon,
+} from 'lucide-react';
+import type { BusinessIntelligenceReport, IntelligenceSignal } from '@canaldigital/packages/core';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { BusinessIntelligenceChart } from '@/features/dashboard/components/business-intelligence-chart';
+import {
+  BusinessIntelligenceDistribution,
+  type DistributionSlice,
+} from '@/features/dashboard/components/business-intelligence-distribution';
 import { BusinessIntelligenceRanking } from '@/features/dashboard/components/business-intelligence-ranking';
 import { BusinessIntelligenceAdvisor } from '@/features/dashboard/components/business-intelligence-advisor';
 import { BusinessIntelligenceOrders } from '@/features/dashboard/components/business-intelligence-orders';
@@ -28,6 +46,16 @@ const AREAS: readonly BusinessIntelligenceArea[] = [
   'inventory',
   'logistics',
 ];
+
+const INVENTORY_SIGNALS: Record<IntelligenceSignal, DistributionSlice['color']> = {
+  outOfStock: 'red',
+  restock: 'amber',
+  healthy: 'green',
+  noSales: 'violet',
+  lowMargin: 'teal',
+  inactive: 'neutral',
+  variants: 'blue',
+};
 
 const HASH_TO_AREA: Record<string, BusinessIntelligenceArea> = {
   '#bi-summary': 'summary',
@@ -100,6 +128,12 @@ export function BusinessIntelligenceDashboard({
   const percentOrUnavailable = (value: number | null): string =>
     value === null ? t('unavailable') : intelligencePercent(value, locale);
   const count = new Intl.NumberFormat(locale, { useGrouping: 'always' });
+  const inventorySignals = new Map<IntelligenceSignal, number>();
+  if (activeArea === 'inventory') {
+    for (const product of report.products) {
+      inventorySignals.set(product.signal, (inventorySignals.get(product.signal) ?? 0) + 1);
+    }
+  }
 
   const revenueComparisonTone: 'positive' | 'negative' | 'neutral' =
     report.revenueChangeBps === null
@@ -113,8 +147,12 @@ export function BusinessIntelligenceDashboard({
   const revenueComparisonHelp =
     report.revenueChangeBps === null
       ? t('noComparison')
-      : t('comparison', {
-          percent: intelligencePercent(report.revenueChangeBps, locale),
+      : t('shortComparison', {
+          percent: new Intl.NumberFormat(locale, {
+            style: 'percent',
+            maximumFractionDigits: 2,
+            signDisplay: 'exceptZero',
+          }).format(report.revenueChangeBps / 10_000),
         });
 
   const periodRangeLabel =
@@ -125,29 +163,13 @@ export function BusinessIntelligenceDashboard({
         })
       : t('days', { count: report.query.days });
 
-  const orderOrAovMetric: ReportMetricItem =
-    report.orderCount > 1 && report.averageOrderCents !== null
-      ? {
-          label: t('averageOrder'),
-          value: money(report.averageOrderCents),
-          help: t('ordersCount', { count: report.orderCount }),
-        }
-      : {
-          label: t('paidOrders'),
-          value: count.format(report.orderCount),
-          help:
-            report.averageOrderCents !== null
-              ? t('averageOrderInline', { value: money(report.averageOrderCents) })
-              : t('averageOrderHelp'),
-        };
-
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
         <div
           role="tablist"
           aria-label={t('areasLabel')}
-          className="flex flex-wrap items-center gap-1.5"
+          className="grid w-full grid-cols-3 items-stretch gap-1.5 sm:flex sm:w-auto sm:flex-wrap"
         >
           {AREAS.map((area, index): React.JSX.Element => {
             const active = activeArea === area;
@@ -166,9 +188,9 @@ export function BusinessIntelligenceDashboard({
                 onClick={(): void => selectArea(area)}
                 onKeyDown={(event): void => handleTabKeyDown(event, index)}
                 className={cn(
-                  'inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg px-3.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
+                  'inline-flex min-h-11 min-w-0 cursor-pointer items-center justify-center gap-1 rounded-lg px-2 text-[13px] leading-tight font-medium sm:gap-2 sm:px-3.5 sm:text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
                   active
-                    ? 'bg-foreground text-background'
+                    ? 'bg-primary text-primary-foreground'
                     : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                 )}
               >
@@ -176,10 +198,10 @@ export function BusinessIntelligenceDashboard({
                 {area === 'inventory' && report.restockCount > 0 && (
                   <span
                     className={cn(
-                      'inline-flex min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold tabular-nums',
+                      'inline-flex min-w-5 shrink-0 items-center justify-center rounded-full px-1 text-xs font-semibold tabular-nums',
                       active
-                        ? 'bg-background/20 text-background'
-                        : 'bg-destructive/12 text-destructive',
+                        ? 'bg-primary-foreground/20 text-primary-foreground'
+                        : 'bg-warning/15 text-foreground',
                     )}
                   >
                     {count.format(report.restockCount)}
@@ -188,9 +210,9 @@ export function BusinessIntelligenceDashboard({
                 {area === 'logistics' && report.orderFlow.stuckCount > 0 && (
                   <span
                     className={cn(
-                      'inline-flex min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold tabular-nums',
+                      'inline-flex min-w-5 shrink-0 items-center justify-center rounded-full px-1 text-xs font-semibold tabular-nums',
                       active
-                        ? 'bg-background/20 text-background'
+                        ? 'bg-primary-foreground/20 text-primary-foreground'
                         : 'bg-destructive/12 text-destructive',
                     )}
                   >
@@ -202,7 +224,7 @@ export function BusinessIntelligenceDashboard({
           })}
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <p className="text-sm text-muted-foreground tabular-nums">{periodRangeLabel}</p>
+          <p className="text-xs text-muted-foreground tabular-nums">{periodRangeLabel}</p>
           {filters}
         </div>
       </div>
@@ -221,18 +243,22 @@ export function BusinessIntelligenceDashboard({
           id="bi-summary"
           role="tabpanel"
           aria-labelledby="bi-tab-summary"
-          className="space-y-6"
+          className="space-y-4 sm:space-y-5"
         >
           <ReportMetrics
             metrics={[
               {
                 label: t('revenue'),
+                icon: Wallet,
                 value: money(report.revenueCents),
                 help: revenueComparisonHelp,
                 tone: revenueComparisonTone,
+                trend: true,
+                featured: true,
               },
               {
                 label: t('paidOrders'),
+                icon: ShoppingBag,
                 value: count.format(report.orderCount),
                 help:
                   report.averageOrderCents !== null
@@ -241,78 +267,78 @@ export function BusinessIntelligenceDashboard({
               },
               {
                 label: t('margin'),
+                icon: ReceiptText,
                 value: percentOrUnavailable(report.marginBps),
                 help: `${t('profit')}: ${money(report.estimatedProfitCents)}`,
               },
               {
                 label: t('restock'),
+                icon: Package,
                 value: count.format(report.restockCount),
-                help: t('restockHelp', { count: report.query.leadTimeDays }),
+                help: t('restockLeadSummary', { count: report.query.leadTimeDays }),
+                tone: report.restockCount > 0 ? 'warning' : 'neutral',
               },
             ]}
           />
 
-          <section aria-labelledby="bi-summary-areas" className="space-y-3">
-            <h2 id="bi-summary-areas" className="text-sm font-medium text-muted-foreground">
-              {t('summaryAreasTitle')}
-            </h2>
-            <div className="grid divide-y rounded-xl border bg-card sm:grid-cols-2 sm:divide-y-0">
-              {(
-                [
-                  {
-                    area: 'sales',
-                    headline: money(report.revenueCents),
-                    note: t('summarySalesNote', { orders: report.orderCount }),
-                  },
-                  {
-                    area: 'finance',
-                    headline: money(report.estimatedProfitCents),
-                    note: t('summaryFinanceNote', {
-                      margin: percentOrUnavailable(report.marginBps),
-                    }),
-                  },
-                  {
-                    area: 'inventory',
-                    headline: money(report.inventoryCostCents),
-                    note: t('summaryInventoryNote', { count: report.restockCount }),
-                  },
-                  {
-                    area: 'logistics',
-                    headline: percentOrUnavailable(report.cancellationRateBps),
-                    note: t('summaryLogisticsNote', { count: report.orderFlow.stuckCount }),
-                  },
-                ] as const
-              ).map((item, idx): React.JSX.Element => (
-                <button
-                  key={item.area}
-                  type="button"
-                  onClick={(): void => selectArea(item.area)}
-                  className={cn(
-                    'group flex cursor-pointer items-center justify-between gap-4 p-4 text-left transition-colors outline-none hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring motion-reduce:transition-none sm:p-5',
-                    idx % 2 === 1 && 'sm:border-l sm:border-border',
-                    idx >= 2 && 'sm:border-t sm:border-border',
-                  )}
-                >
-                  <div className="min-w-0 space-y-1">
-                    <p className="text-sm font-medium text-muted-foreground">
-                      {t(`areas.${item.area}`)}
-                    </p>
-                    <p className="text-xl font-semibold tracking-tight text-foreground tabular-nums">
-                      {item.headline}
-                    </p>
-                    <p className="text-xs text-muted-foreground tabular-nums">{item.note}</p>
-                  </div>
-                  <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary">
-                    <span className="hidden sm:inline">{t('openSection')}</span>
-                    <ArrowRight
-                      aria-hidden="true"
-                      className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
-                    />
-                  </span>
-                </button>
-              ))}
-            </div>
-          </section>
+          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+            <BusinessIntelligenceChart report={report} mode="revenue" />
+            <Card className="min-w-0 sm:[--card-spacing:--spacing(5)]">
+              <CardHeader>
+                <CardTitle role="heading" aria-level={2}>
+                  {t('attentionTitle')}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ul className="divide-y divide-border">
+                  {(
+                    [
+                      {
+                        area: 'inventory',
+                        label: t('summaryInventoryNote', { count: report.restockCount }),
+                        icon: Package,
+                        tone:
+                          report.restockCount > 0
+                            ? 'bg-warning/15 text-foreground'
+                            : 'bg-muted text-muted-foreground',
+                      },
+                      {
+                        area: 'logistics',
+                        label: t('summaryLogisticsNote', { count: report.orderFlow.stuckCount }),
+                        icon: Clock,
+                        tone:
+                          report.orderFlow.stuckCount > 0
+                            ? 'bg-destructive/10 text-destructive'
+                            : 'bg-muted text-muted-foreground',
+                      },
+                    ] as const
+                  ).map((item): React.JSX.Element => (
+                    <li key={item.area}>
+                      <button
+                        type="button"
+                        onClick={(): void => {
+                          selectArea(item.area);
+                          tabRefs.current[item.area]?.focus();
+                        }}
+                        className="flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-md py-2 text-left text-sm font-medium hover:bg-muted/50 focus-visible:outline-2 focus-visible:outline-ring"
+                      >
+                        <span
+                          className={cn(
+                            'grid size-8 shrink-0 place-items-center rounded-lg',
+                            item.tone,
+                          )}
+                        >
+                          <item.icon className="size-4" aria-hidden="true" />
+                        </span>
+                        <span className="min-w-0 flex-1 tabular-nums">{item.label}</span>
+                        <ArrowRight className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+          </div>
 
           <BusinessIntelligenceAdvisor query={report.query} />
         </section>
@@ -329,19 +355,34 @@ export function BusinessIntelligenceDashboard({
             metrics={[
               {
                 label: t('revenue'),
+                icon: Wallet,
                 value: money(report.revenueCents),
                 help: revenueComparisonHelp,
                 tone: revenueComparisonTone,
+                trend: true,
+                featured: true,
               },
-              orderOrAovMetric,
+              {
+                label: t('paidOrders'),
+                icon: ShoppingBag,
+                value: count.format(report.orderCount),
+                help: t('unitsCount', { count: report.unitsSold }),
+              },
+              {
+                label: t('averageOrder'),
+                icon: ReceiptText,
+                value: moneyOrUnavailable(report.averageOrderCents),
+                help: t('averageOrderHelp'),
+              },
               {
                 label: t('returningBuyers'),
+                icon: UsersRound,
                 value: percentOrUnavailable(report.returningBuyerRateBps),
                 help: t('returningBuyersHelp'),
               },
             ]}
           />
-          <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+          <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
             <BusinessIntelligenceChart report={report} />
             <BusinessIntelligenceRanking report={report} />
           </div>
@@ -368,21 +409,28 @@ export function BusinessIntelligenceDashboard({
             metrics={[
               {
                 label: t('profit'),
+                icon: Wallet,
                 value: money(report.estimatedProfitCents),
                 help: t('profitHelp'),
+                featured: true,
+                tone: report.estimatedProfitCents < 0 ? 'negative' : 'neutral',
               },
               {
                 label: t('margin'),
+                icon: ReceiptText,
                 value: percentOrUnavailable(report.marginBps),
                 help: t('marginHelp'),
+                tone: report.marginBps !== null && report.marginBps < 0 ? 'negative' : 'neutral',
               },
               {
                 label: t('refunds'),
+                icon: ReceiptText,
                 value: moneyOrUnavailable(report.refundedCents),
                 help: t('refundsHelp'),
               },
             ]}
           />
+          <BusinessIntelligenceChart report={report} mode="profit" />
           <BusinessIntelligenceProducts
             key={`finance-${intelligenceQueryKey(report.query)}`}
             products={report.products}
@@ -408,81 +456,122 @@ export function BusinessIntelligenceDashboard({
             metrics={[
               {
                 label: t('restock'),
+                icon: Package,
                 value: count.format(report.restockCount),
                 help: t('restockHelp', { count: report.query.leadTimeDays }),
+                tone: report.restockCount > 0 ? 'warning' : 'neutral',
               },
               {
                 label: t('stockValue'),
+                icon: Package,
                 value: money(report.inventoryCostCents),
                 help: t('stockValueHelp'),
               },
               {
                 label: t('unsoldInventory'),
+                icon: Package,
                 value: money(report.unsoldInventoryCents),
                 help: t('unsoldInventoryHelp', { count: report.unsoldProductCount }),
               },
             ]}
           />
-          <Card id="bi-priorities" className="scroll-mt-20 sm:[--card-spacing:--spacing(5)]">
-            <CardHeader>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <CardTitle>{t('priorities')}</CardTitle>
-                <Badge
-                  variant={report.restockCount > 0 ? 'destructive' : 'secondary'}
-                  className="tabular-nums"
-                >
-                  {t('priorityCount', { count: report.restockCount })}
-                </Badge>
-              </div>
-              <CardDescription>{t('prioritiesHelp')}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              {report.priorities.length === 0 ? (
-                <p className="py-4 text-sm text-muted-foreground">{t('noPriorities')}</p>
-              ) : (
-                <ul className="divide-y divide-border">
-                  {report.priorities.slice(0, 6).map((product): React.JSX.Element => (
-                    <li
-                      key={product.id}
-                      className="flex flex-wrap items-center justify-between gap-4 py-3.5 first:pt-0 last:pb-0"
-                    >
-                      <div className="min-w-0 space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <p className="min-w-0 break-words text-sm font-semibold text-foreground">
-                            {product.name}
-                          </p>
-                          <Badge variant="destructive">{t(`signals.${product.signal}`)}</Badge>
-                        </div>
-                        <p className="text-xs text-muted-foreground tabular-nums">
-                          {product.coverageDays === null
-                            ? t('noDemand')
-                            : t('coverageHelp', { count: product.coverageDays })}
-                          {' · '}
-                          <span className="font-medium text-foreground">
-                            {product.restockUnits > 0
-                              ? t('buyUnits', { count: product.restockUnits })
-                              : t('reviewDemand')}
-                          </span>
-                        </p>
-                      </div>
-                      <Link
-                        href={`/dashboard/catalog/products/${product.id}/edit`}
-                        className="inline-flex min-h-10 shrink-0 items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+          <div className="grid items-start gap-4 xl:grid-cols-2">
+            <Card className="min-w-0 sm:[--card-spacing:--spacing(5)]">
+              <CardHeader>
+                <CardTitle role="heading" aria-level={3}>
+                  {t('inventorySignalsTitle')}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <BusinessIntelligenceDistribution
+                  slices={(Object.keys(INVENTORY_SIGNALS) as IntelligenceSignal[]).map(
+                    (signal): DistributionSlice => ({
+                      label: t(`signals.${signal}`),
+                      count: inventorySignals.get(signal) ?? 0,
+                      color: INVENTORY_SIGNALS[signal],
+                    }),
+                  )}
+                  totalLabel={t('productCountLabel')}
+                  number={count}
+                  empty={t('noProducts')}
+                />
+              </CardContent>
+            </Card>
+            <Card id="bi-priorities" className="scroll-mt-20 sm:[--card-spacing:--spacing(5)]">
+              <CardHeader>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <CardTitle>{t('priorities')}</CardTitle>
+                  <Badge
+                    variant="secondary"
+                    className={cn(
+                      'tabular-nums',
+                      report.restockCount > 0 && 'bg-warning/15 text-foreground',
+                    )}
+                  >
+                    {t('priorityCount', { count: report.restockCount })}
+                  </Badge>
+                </div>
+                <CardDescription>{t('prioritiesHelp')}</CardDescription>
+              </CardHeader>
+              <CardContent>
+                {report.priorities.length === 0 ? (
+                  <p className="py-4 text-sm text-muted-foreground">{t('noPriorities')}</p>
+                ) : (
+                  <ul className="divide-y divide-border">
+                    {report.priorities.slice(0, 6).map((product): React.JSX.Element => (
+                      <li
+                        key={product.id}
+                        className="flex flex-wrap items-center justify-between gap-4 py-3.5 first:pt-0 last:pb-0"
                       >
-                        {t('reviewProduct')}
-                        <ArrowUpRight className="size-4" aria-hidden="true" />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {report.priorities.length > 6 && (
-                <p className="mt-4 text-xs text-muted-foreground tabular-nums">
-                  {t('morePriorities', { count: report.priorities.length - 6 })}
-                </p>
-              )}
-            </CardContent>
-          </Card>
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="min-w-0 text-sm [overflow-wrap:anywhere] font-semibold text-foreground">
+                              {product.name}
+                            </p>
+                            <Badge
+                              variant={
+                                product.signal === 'outOfStock' ? 'destructive' : 'secondary'
+                              }
+                              className={
+                                product.signal === 'restock'
+                                  ? 'bg-warning/15 text-foreground'
+                                  : undefined
+                              }
+                            >
+                              {t(`signals.${product.signal}`)}
+                            </Badge>
+                          </div>
+                          <p className="text-xs text-muted-foreground tabular-nums">
+                            {product.coverageDays === null
+                              ? t('noDemand')
+                              : t('coverageHelp', { count: product.coverageDays })}
+                            {' · '}
+                            <span className="font-medium text-foreground">
+                              {product.restockUnits > 0
+                                ? t('buyUnits', { count: product.restockUnits })
+                                : t('reviewDemand')}
+                            </span>
+                          </p>
+                        </div>
+                        <Link
+                          href={`/dashboard/catalog/products/${product.id}/edit`}
+                          className="inline-flex min-h-11 shrink-0 items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+                        >
+                          {t('reviewProduct')}
+                          <ArrowUpRight className="size-4" aria-hidden="true" />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {report.priorities.length > 6 && (
+                  <p className="mt-4 text-xs text-muted-foreground tabular-nums">
+                    {t('morePriorities', { count: report.priorities.length - 6 })}
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+          </div>
           <BusinessIntelligenceProducts
             key={`inventory-${intelligenceQueryKey(report.query)}`}
             products={report.products}
@@ -508,13 +597,16 @@ export function BusinessIntelligenceDashboard({
             metrics={[
               {
                 label: t('cancellations'),
+                icon: ReceiptText,
                 value: percentOrUnavailable(report.cancellationRateBps),
                 help: t('cancellationsHelp'),
               },
               {
                 label: t('stuckTitle'),
+                icon: Clock,
                 value: count.format(report.orderFlow.stuckCount),
-                help: t('flowHelp', { count: report.orderFlow.totalOrders }),
+                help: t('stuckThreshold', { hours: report.orderFlow.stuckThresholdHours }),
+                tone: report.orderFlow.stuckCount > 0 ? 'negative' : 'neutral',
               },
             ]}
           />
@@ -566,32 +658,77 @@ interface ReportMetricItem {
   readonly label: string;
   readonly value: string;
   readonly help: string;
-  readonly tone?: 'positive' | 'negative' | 'neutral';
+  readonly icon: LucideIcon;
+  readonly featured?: boolean;
+  readonly trend?: boolean;
+  readonly tone?: 'positive' | 'negative' | 'warning' | 'neutral';
 }
 
 function ReportMetrics({ metrics }: { metrics: readonly ReportMetricItem[] }): React.JSX.Element {
   return (
-    <dl className="grid divide-y rounded-xl border bg-card md:grid-flow-col md:auto-cols-fr md:divide-x md:divide-y-0">
-      {metrics.map(({ label, value, help, tone = 'neutral' }): React.JSX.Element => (
-        <div key={label} className="min-w-0 p-4 sm:p-5">
-          <dt className="text-sm font-medium text-muted-foreground">{label}</dt>
-          <dd className="mt-2 text-2xl font-semibold tracking-tight tabular-nums [overflow-wrap:anywhere] sm:text-3xl">
-            {value}
-          </dd>
-          <dd
+    <dl
+      className={cn(
+        'grid grid-cols-2 gap-2.5 sm:gap-4',
+        metrics.length === 4 && 'xl:grid-cols-4',
+        metrics.length === 3 && 'md:grid-cols-3',
+      )}
+    >
+      {metrics.map(
+        ({
+          label,
+          value,
+          help,
+          icon: Icon,
+          featured,
+          trend,
+          tone = 'neutral',
+        }): React.JSX.Element => (
+          <div
+            key={label}
             className={cn(
-              'mt-1 text-xs leading-relaxed tabular-nums sm:text-sm',
-              tone === 'positive'
-                ? 'font-medium text-emerald-700 dark:text-emerald-400'
-                : tone === 'negative'
-                  ? 'font-medium text-destructive'
-                  : 'text-muted-foreground',
+              'flex min-w-0 flex-col items-start gap-1.5 rounded-xl border bg-card p-3 sm:gap-2 sm:p-4',
+              featured && 'border-primary/20 bg-primary/5',
             )}
           >
-            {help}
-          </dd>
-        </div>
-      ))}
+            <dt className="flex min-h-8 items-center gap-1.5 text-[13px] leading-tight font-medium sm:gap-2 sm:text-sm">
+              <span
+                className={cn(
+                  'grid size-6 shrink-0 place-items-center rounded-md sm:size-8',
+                  tone === 'negative'
+                    ? 'bg-destructive/10 text-destructive'
+                    : tone === 'warning'
+                      ? 'bg-warning/15 text-foreground'
+                      : 'bg-primary/10 text-primary',
+                )}
+              >
+                <Icon className="size-3.5 sm:size-4" aria-hidden="true" />
+              </span>
+              {label}
+            </dt>
+            <dd className="text-lg leading-tight font-semibold tracking-tight tabular-nums [overflow-wrap:anywhere] min-[23.4375rem]:text-xl sm:text-2xl">
+              {value}
+            </dd>
+            <dd
+              className={cn(
+                'inline-flex gap-1 text-xs leading-snug tabular-nums',
+                tone === 'positive'
+                  ? 'rounded-md bg-success/10 px-1.5 py-0.5 font-medium text-success'
+                  : tone === 'negative'
+                    ? 'rounded-md bg-destructive/10 px-1.5 py-0.5 font-medium text-destructive'
+                    : 'text-muted-foreground',
+              )}
+            >
+              {trend && tone === 'positive' && (
+                <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0" />
+              )}
+              {trend && tone === 'negative' && (
+                <ArrowDownRight aria-hidden="true" className="size-3.5 shrink-0" />
+              )}
+              <span className="min-w-0 [overflow-wrap:anywhere]">{help}</span>
+            </dd>
+          </div>
+        ),
+      )}
     </dl>
   );
 }
@@ -609,15 +746,15 @@ function SectionHeader({
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h2 className="text-lg font-semibold tracking-tight sm:text-xl">{title}</h2>
       {pendingNotes.length > 0 && (
-        <details className="group/info relative">
+        <details className="group/info relative ml-auto max-w-full">
           <summary
             aria-label={pendingLabel}
-            className="inline-flex min-h-9 cursor-pointer list-none items-center gap-1.5 rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden"
+            className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden"
           >
             <Info className="size-3.5 shrink-0" aria-hidden="true" />
             <span>{pendingLabel}</span>
           </summary>
-          <div className="absolute right-0 top-full z-30 mt-1.5 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-border bg-popover p-3.5 text-popover-foreground shadow-lg">
+          <div className="mt-1.5 w-80 max-w-full sm:absolute sm:right-0 sm:top-full sm:z-30 sm:max-w-[calc(100vw-2rem)] rounded-xl border border-border bg-popover p-3.5 text-popover-foreground shadow-lg">
             <ul className="space-y-2 text-xs leading-relaxed text-muted-foreground">
               {pendingNotes.map((note): React.JSX.Element => (
                 <li key={note}>{note}</li>
