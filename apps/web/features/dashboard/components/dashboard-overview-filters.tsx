@@ -150,14 +150,14 @@ export function DashboardOverviewFilters({
   };
 
   return (
-    <details ref={detailsRef} className="group relative">
+    <details ref={detailsRef} className="group relative min-w-0 max-w-full">
       <summary
         ref={summaryRef}
         aria-label={t('filters')}
-        className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg border border-border bg-card px-3.5 text-sm font-medium text-foreground shadow-xs transition-colors outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none [&::-webkit-details-marker]:hidden"
+        className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-sm sm:gap-2 sm:px-3.5 font-medium text-foreground shadow-xs transition-colors outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none [&::-webkit-details-marker]:hidden"
       >
         <Calendar className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <span className="tabular-nums">{activeLabel}</span>
+        <span className="tabular-nums [overflow-wrap:anywhere]">{activeLabel}</span>
         <ChevronDown
           className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none"
           aria-hidden="true"
@@ -170,9 +170,10 @@ export function DashboardOverviewFilters({
             <Link
               key={preset.key}
               href={preset.href}
+              aria-current={preset.active ? 'true' : undefined}
               onClick={closePopover}
               className={cn(
-                'flex min-h-10 items-center justify-between rounded-lg px-2.5 text-sm transition-colors outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
+                'flex min-h-11 items-center justify-between rounded-lg px-2.5 text-sm transition-colors outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
                 preset.active ? 'bg-accent/70 font-medium text-foreground' : 'text-foreground/85',
               )}
             >
@@ -192,7 +193,7 @@ export function DashboardOverviewFilters({
           <TenantParamField />
           <p className="text-xs font-medium text-muted-foreground">{t('customRange')}</p>
           <div className="grid grid-cols-2 gap-2.5">
-            <div className="grid gap-1.5">
+            <div className="grid min-w-0 gap-1.5">
               <Label htmlFor="overview-from" className="text-xs">
                 {t('dateFrom')}
               </Label>
@@ -204,10 +205,10 @@ export function DashboardOverviewFilters({
                 max={maxDate}
                 defaultValue={rangeFrom ?? ''}
                 onChange={(): void => setRangeError(null)}
-                className="h-10 text-xs tabular-nums"
+                className="h-11 min-w-0 text-sm tabular-nums"
               />
             </div>
-            <div className="grid gap-1.5">
+            <div className="grid min-w-0 gap-1.5">
               <Label htmlFor="overview-to" className="text-xs">
                 {t('dateTo')}
               </Label>
@@ -219,7 +220,7 @@ export function DashboardOverviewFilters({
                 max={maxDate}
                 defaultValue={period.endDate ?? ''}
                 onChange={(): void => setRangeError(null)}
-                className="h-10 text-xs tabular-nums"
+                className="h-11 min-w-0 text-sm tabular-nums"
               />
             </div>
           </div>
