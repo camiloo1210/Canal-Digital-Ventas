@@ -98,6 +98,14 @@ describe('dashboard overview presentation', (): void => {
     expect(html).not.toContain('Ingresos totales');
   });
 
+  it('compares the selected and previous revenue using the read model amounts', async (): Promise<void> => {
+    const html = renderToStaticMarkup(await DashboardOverview({ overview, access }));
+    expect(html).toContain('Período seleccionado');
+    expect(html).toContain('Período anterior');
+    expect(html).toContain('2.000,00');
+    expect(html).toContain('width:80%');
+  });
+
   it('marks a revenue drop and a missing baseline honestly', async (): Promise<void> => {
     const drop = renderToStaticMarkup(
       await DashboardOverview({

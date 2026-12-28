@@ -49,23 +49,23 @@ export default async function DashboardPage({
     <TenantScope tenantId={tenant.tenantId}>
       <div className="flex flex-1 flex-col">
         <PageHeader breadcrumbs={[{ label: shell('overview'), href: null }]} />
-        <div className="mx-auto w-full max-w-7xl min-w-0 space-y-6 px-4 py-6 lg:px-8 lg:py-8">
-          <header className="flex flex-wrap items-center justify-between gap-4">
+        <div className="mx-auto w-full max-w-[96rem] min-w-0 space-y-5 px-4 py-5 sm:space-y-6 lg:px-8 lg:py-7">
+          <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
             <div className="space-y-1">
-              <h1 className="text-2xl font-semibold tracking-[-0.025em] text-balance sm:text-3xl">
+              <h1 className="text-2xl font-semibold tracking-[-0.025em] text-balance sm:text-4xl">
                 {t('title')}
               </h1>
               <p className="max-w-prose text-sm leading-relaxed text-pretty text-muted-foreground">
                 {t('description', { store: tenant.tenantName })}
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:ml-auto sm:gap-2.5">
               {canViewOverview && <DashboardOverviewFilters period={period} maxDate={todayIso()} />}
               <Button
                 nativeButton={false}
                 role="link"
-                variant="outline"
-                className="min-h-11"
+                variant="ghost"
+                className="min-h-11 px-2 sm:px-4"
                 render={<Link href={'/store/' + tenant.tenantSlug} />}
               >
                 {t('viewStore')}
