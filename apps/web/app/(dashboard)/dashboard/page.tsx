@@ -13,6 +13,7 @@ import {
 } from '@/features/dashboard/queries/business-intelligence-query';
 import { intelligenceQueryKey } from '@/features/dashboard/utils/business-intelligence-range';
 import { DashboardOverviewFilters } from '@/features/dashboard/components/dashboard-overview-filters';
+import { DashboardOverviewRefresh } from '@/features/dashboard/components/dashboard-overview-refresh';
 import { visibleDashboardNavigationKeys } from '@/features/dashboard/navigation/dashboard-navigation';
 import { tenantParam } from '@/features/dashboard/utils/tenant-scope';
 import { getMemberPermissionsQuery } from '@/features/users/queries/member-permissions.query';
@@ -77,6 +78,7 @@ export default async function DashboardPage({
               key={intelligenceQueryKey(period)}
               fallback={<DashboardOverviewSkeleton label={t('loading')} />}
             >
+              <DashboardOverviewRefresh />
               <DashboardOverviewResults
                 userId={context.userId}
                 tenantId={tenant.tenantId}
