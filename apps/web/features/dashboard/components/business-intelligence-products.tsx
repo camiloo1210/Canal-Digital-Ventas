@@ -128,7 +128,7 @@ function ProductsTable({
               <TableCell className="min-w-40 max-w-64 py-3 align-middle whitespace-normal">
                 <Link
                   href={`/dashboard/catalog/products/${product.id}/edit`}
-                  className="inline-flex items-center font-medium leading-5 text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+                  className="inline-flex min-h-11 items-center font-medium leading-5 text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
                 >
                   {product.name}
                 </Link>
@@ -193,7 +193,7 @@ function ProductsTable({
                   <Button
                     type="button"
                     variant="outline"
-                    className="mt-3 min-h-10"
+                    className="mt-3 min-h-11"
                     onClick={onClearFilters}
                   >
                     {t('clearFilters')}
@@ -203,7 +203,7 @@ function ProductsTable({
                     nativeButton={false}
                     role="link"
                     variant="outline"
-                    className="mt-3 min-h-10"
+                    className="mt-3 min-h-11"
                     render={<Link href="/dashboard/catalog/products" />}
                   >
                     {t('reviewCatalog')}
@@ -331,10 +331,10 @@ export function BusinessIntelligenceProducts({
         <Tabs defaultValue={defaultView} className="min-w-0 gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <TabsList className="h-auto min-h-11" aria-label={t('catalogView')}>
-              <TabsTrigger value="performance" className="min-h-10 px-4">
+              <TabsTrigger value="performance" className="min-h-11 px-4">
                 {t('performanceView')}
               </TabsTrigger>
-              <TabsTrigger value="inventory" className="min-h-10 px-4">
+              <TabsTrigger value="inventory" className="min-h-11 px-4">
                 {t('inventoryView')}
               </TabsTrigger>
             </TabsList>
@@ -369,7 +369,7 @@ export function BusinessIntelligenceProducts({
             <Button
               type="button"
               variant="outline"
-              className="min-h-10"
+              className="min-h-11"
               disabled={pageIndex === 0}
               onClick={(): void => setPage(pageIndex - 1)}
             >
@@ -381,7 +381,7 @@ export function BusinessIntelligenceProducts({
             <Button
               type="button"
               variant="outline"
-              className="min-h-10"
+              className="min-h-11"
               disabled={(pageIndex + 1) * 20 >= visible.length}
               onClick={(): void => setPage(pageIndex + 1)}
             >

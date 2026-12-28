@@ -124,29 +124,30 @@ export function BusinessIntelligenceFilters({
   };
 
   return (
-    <details id="bi-filters" ref={detailsRef} className="group relative">
+    <details id="bi-filters" ref={detailsRef} className="group relative min-w-0 max-w-full">
       <summary
         ref={summaryRef}
         aria-label={t('filters')}
         className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg border border-border bg-card px-3.5 text-sm font-medium text-foreground shadow-xs transition-colors outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none [&::-webkit-details-marker]:hidden"
       >
         <Calendar className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <span className="tabular-nums">{activeLabel}</span>
+        <span className="tabular-nums [overflow-wrap:anywhere]">{activeLabel}</span>
         <ChevronDown
           className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none"
           aria-hidden="true"
         />
       </summary>
 
-      <div className="absolute left-0 top-full z-40 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-border bg-popover p-3.5 text-popover-foreground shadow-lg sm:left-auto sm:right-0">
+      <div className="absolute right-0 top-full z-40 mt-2 max-h-[min(75svh,34rem)] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-border bg-popover p-3.5 text-popover-foreground shadow-lg">
         <div role="group" aria-label={t('period')} className="flex flex-col gap-0.5">
           {presets.map((preset): React.JSX.Element => (
             <Link
               key={preset.key}
               href={preset.href}
+              aria-current={preset.active ? 'true' : undefined}
               onClick={closePopover}
               className={cn(
-                'flex min-h-10 items-center justify-between rounded-lg px-2.5 text-sm transition-colors outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
+                'flex min-h-11 items-center justify-between rounded-lg px-2.5 text-sm transition-colors outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
                 preset.active ? 'bg-accent/70 font-medium text-foreground' : 'text-foreground/85',
               )}
             >
@@ -167,7 +168,7 @@ export function BusinessIntelligenceFilters({
           <input type="hidden" name="days" value={String(query.days)} />
           <p className="text-xs font-medium text-muted-foreground">{t('customRange')}</p>
           <div className="grid grid-cols-2 gap-2.5">
-            <div className="grid gap-1.5">
+            <div className="grid min-w-0 gap-1.5">
               <Label htmlFor="bi-from" className="text-xs">
                 {t('dateFrom')}
               </Label>
@@ -179,10 +180,10 @@ export function BusinessIntelligenceFilters({
                 max={maxDate}
                 defaultValue={rangeFrom ?? ''}
                 onChange={(): void => setRangeError(null)}
-                className="h-10 text-xs tabular-nums"
+                className="h-11 min-w-0 text-sm tabular-nums"
               />
             </div>
-            <div className="grid gap-1.5">
+            <div className="grid min-w-0 gap-1.5">
               <Label htmlFor="bi-to" className="text-xs">
                 {t('dateTo')}
               </Label>
@@ -194,17 +195,18 @@ export function BusinessIntelligenceFilters({
                 max={maxDate}
                 defaultValue={query.endDate ?? ''}
                 onChange={(): void => setRangeError(null)}
-                className="h-10 text-xs tabular-nums"
+                className="h-11 min-w-0 text-sm tabular-nums"
               />
             </div>
           </div>
 
           <details className="group/restock border-t border-border pt-2.5">
-            <summary className="flex min-h-9 cursor-pointer list-none items-center gap-2 rounded-md text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
               <SlidersHorizontal className="size-3.5 shrink-0" aria-hidden="true" />
               <span>{t('restockSettings')}</span>
               <span className="ml-auto tabular-nums">
-                {query.leadTimeDays}d / {query.targetCoverageDays}d
+                {t('daysShort', { count: query.leadTimeDays })} /{' '}
+                {t('daysShort', { count: query.targetCoverageDays })}
               </span>
               <ChevronDown
                 className="size-3.5 shrink-0 transition-transform group-open/restock:rotate-180 motion-reduce:transition-none"
@@ -212,7 +214,7 @@ export function BusinessIntelligenceFilters({
               />
             </summary>
             <div className="mt-2.5 grid grid-cols-2 gap-2.5">
-              <div className="grid gap-1.5">
+              <div className="grid min-w-0 gap-1.5">
                 <Label htmlFor="bi-lead" className="text-xs">
                   {t('leadTime')}
                 </Label>
@@ -227,10 +229,10 @@ export function BusinessIntelligenceFilters({
                   step={1}
                   required
                   defaultValue={query.leadTimeDays}
-                  className="h-9 text-xs tabular-nums"
+                  className="h-11 min-w-0 text-sm tabular-nums"
                 />
               </div>
-              <div className="grid gap-1.5">
+              <div className="grid min-w-0 gap-1.5">
                 <Label htmlFor="bi-coverage" className="text-xs">
                   {t('targetCoverage')}
                 </Label>
@@ -245,7 +247,7 @@ export function BusinessIntelligenceFilters({
                   step={1}
                   required
                   defaultValue={query.targetCoverageDays}
-                  className="h-9 text-xs tabular-nums"
+                  className="h-11 min-w-0 text-sm tabular-nums"
                 />
               </div>
             </div>

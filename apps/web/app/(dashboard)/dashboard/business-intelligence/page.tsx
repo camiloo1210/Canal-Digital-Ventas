@@ -36,17 +36,12 @@ export default async function BusinessIntelligencePage({
     <TenantScope tenantId={tenantId}>
       <div className="flex min-w-0 flex-1 flex-col">
         <PageHeader breadcrumbs={[{ label: t('title'), href: null }]} />
-        <div className="mx-auto w-full max-w-7xl min-w-0 space-y-6 px-4 py-6 lg:px-8 lg:py-8">
-          <header className="flex flex-wrap items-start justify-between gap-4">
-            <div className="space-y-1">
-              <h1 className="text-2xl font-semibold tracking-[-0.025em] text-balance sm:text-3xl">
-                {t('title')}
-              </h1>
-              <p className="max-w-prose text-sm leading-relaxed text-pretty text-muted-foreground">
-                {t('description')}
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2.5">
+        <div className="mx-auto w-full max-w-[96rem] min-w-0 space-y-4 px-4 py-5 sm:space-y-5 lg:px-8 lg:py-7">
+          <header className="flex flex-wrap items-center justify-between gap-3">
+            <h1 className="text-2xl font-semibold tracking-[-0.025em] text-balance sm:text-4xl">
+              {t('title')}
+            </h1>
+            <div className="ml-auto min-w-0">
               <BusinessIntelligenceFilters query={query} maxDate={todayIso()} />
             </div>
           </header>
