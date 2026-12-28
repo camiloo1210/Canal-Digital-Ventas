@@ -18,6 +18,13 @@ const row = {
   previous_revenue: '40000',
   period_orders: 5,
   period_currency_orders: 5,
+  previous_orders: 6,
+  previous_currency_orders: 4,
+  previous_buying_customers: 2,
+  revenue_buckets: [
+    { bucket: 0, current_cents: '50000', previous_cents: '0' },
+    { bucket: 6, current_cents: '0', previous_cents: '40000' },
+  ],
   lifetime_revenue: '900000',
   lifetime_orders: 40,
   buying_customers: 3,
@@ -76,17 +83,33 @@ describe('dashboard operational projection', (): void => {
       currency: 'USD',
       periodStart: '2026-10-12',
       periodEnd: '2026-10-18',
+      previousPeriodStart: '2026-10-05',
+      previousPeriodEnd: '2026-10-11',
       revenueCents: 50000,
       previousRevenueCents: 40000,
       revenueChangeBps: 2500,
       excludedCurrencyOrders: 0,
       orderCount: 5,
+      orderChangeBps: -1666,
       averageOrderValueCents: 10000,
+      averageOrderChangeBps: 0,
       lifetimeRevenueCents: 900000,
       lifetimeOrderCount: 40,
       totalCustomers: 21,
       buyingCustomers: 3,
+      buyingCustomersChangeBps: 5000,
     });
+    expect(result?.revenueTrend).toHaveLength(7);
+    expect(result?.revenueTrend[0]).toEqual({
+      start: '2026-10-12',
+      end: '2026-10-12',
+      previousStart: '2026-10-05',
+      previousEnd: '2026-10-05',
+      revenueCents: 50000,
+      previousRevenueCents: 0,
+    });
+    expect(result?.revenueTrend[1]).toMatchObject({ revenueCents: 0, previousRevenueCents: 0 });
+    expect(result?.revenueTrend[6]).toMatchObject({ previousRevenueCents: 40000 });
     expect(statement).toContain("ord.status IN ('paid','processing','shipped','delivered')");
     expect(statement).toContain('ord.tenant_id=t.id');
     expect(statement).toContain(
@@ -113,6 +136,8 @@ describe('dashboard operational projection', (): void => {
           active_products: 0,
           period_orders: 0,
           period_currency_orders: 0,
+          previous_orders: 0,
+          previous_buying_customers: 0,
           low_stock: 0,
           recent_orders: [],
         },
@@ -123,7 +148,23 @@ describe('dashboard operational projection', (): void => {
     expect(result?.activeProducts).toBe(0);
     expect(result?.lowStock).toBe(0);
     expect(result?.kpis.averageOrderValueCents).toBeNull();
+    expect(result?.kpis.averageOrderChangeBps).toBeNull();
+    expect(result?.kpis.orderChangeBps).toBeNull();
+    expect(result?.kpis.buyingCustomersChangeBps).toBeNull();
     expect(result?.recentOrders).toEqual([]);
+  });
+  it('keeps long periods to twelve buckets without extending a partial final bucket', async (): Promise<void> => {
+    const adapter = new PostgresDashboardOverviewReadAdapter(
+      vi.fn().mockResolvedValue([row]) as unknown as postgres.Sql<Record<string, unknown>>,
+    );
+    const result = await adapter.findForManager('actor', 'tenant', { days: 31 });
+    expect(result?.revenueTrend).toHaveLength(11);
+    expect(result?.revenueTrend[10]).toMatchObject({
+      start: '2026-10-18',
+      end: '2026-10-18',
+      previousStart: '2026-09-17',
+      previousEnd: '2026-09-17',
+    });
   });
   it('translates database errors instead of returning a misleading empty summary', async (): Promise<void> => {
     const adapter = new PostgresDashboardOverviewReadAdapter(

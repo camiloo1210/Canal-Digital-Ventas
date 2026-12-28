@@ -3,9 +3,13 @@ import NextLink from 'next/link';
 import { TenantLink as Link } from '@/features/dashboard/components/tenant-scope';
 import { getLocale, getTranslations } from 'next-intl/server';
 import {
+  ArrowDownRight,
   ArrowRight,
+  ArrowUpRight,
   CheckCircle2,
+  ChevronDown,
   ChevronRight,
+  Minus,
   ReceiptText,
   ShoppingBag,
   UsersRound,
@@ -28,6 +32,7 @@ import {
   TableHead,
   TableCell,
 } from '@/components/ui/table';
+import { DashboardRevenueChart } from '@/features/dashboard/components/dashboard-revenue-chart';
 import { OrderStatusBadge } from '@/features/orders/components/order-status-badge';
 import { formatMoney } from '@/lib/money';
 import { cn } from '@/lib/utils';
@@ -63,14 +68,21 @@ export async function DashboardOverview({
   const kpis = overview.kpis;
   const percent = new Intl.NumberFormat(locale, {
     style: 'percent',
-    maximumFractionDigits: 1,
+    maximumFractionDigits: 2,
     signDisplay: 'exceptZero',
   });
   const shortDate = new Intl.DateTimeFormat(locale, {
     day: 'numeric',
     month: 'short',
+    year:
+      kpis.previousPeriodStart.slice(0, 4) === kpis.periodEnd.slice(0, 4) ? undefined : '2-digit',
     timeZone: 'UTC',
   });
+
+  const formatRange = (start: string, end: string): string =>
+    shortDate.formatRange(new Date(start), new Date(end));
+  const currentDates = formatRange(kpis.periodStart, kpis.periodEnd);
+  const previousDates = formatRange(kpis.previousPeriodStart, kpis.previousPeriodEnd);
 
   const periodMetrics = [
     {
@@ -78,79 +90,71 @@ export async function DashboardOverview({
       icon: Wallet,
       label: t('kpiPeriodRevenue'),
       value: formatMoney(kpis.revenueCents, kpis.currency, locale),
-      help:
-        kpis.revenueChangeBps === null
-          ? t('kpiNoComparison')
-          : t('kpiComparison', { percent: percent.format(kpis.revenueChangeBps / 10000) }),
-      tone:
-        kpis.revenueChangeBps === null
-          ? 'text-muted-foreground'
-          : kpis.revenueChangeBps < 0
-            ? 'text-destructive font-medium'
-            : kpis.revenueChangeBps > 0
-              ? 'text-success font-medium'
-              : 'text-muted-foreground',
+      comparison: kpis.revenueChangeBps,
+      accent: 'bg-primary/10 text-primary',
     },
     {
       key: 'periodOrders',
       icon: ShoppingBag,
       label: t('kpiPeriodOrders'),
       value: number.format(kpis.orderCount),
-      help: t('kpiOrdersHelp'),
-      tone: 'text-muted-foreground',
+      comparison: kpis.orderChangeBps,
+      accent: 'bg-chart-2/15 text-foreground',
     },
     {
       key: 'averageOrder',
       icon: ReceiptText,
       label: t('kpiAverageOrder'),
-      value:
-        kpis.averageOrderValueCents !== null
-          ? formatMoney(kpis.averageOrderValueCents, kpis.currency, locale)
-          : '—',
-      help:
-        kpis.averageOrderValueCents !== null ? t('kpiAverageOrderHelp') : t('kpiAverageOrderEmpty'),
-      tone: 'text-muted-foreground',
+      value: formatMoney(kpis.averageOrderValueCents, kpis.currency, locale),
+      comparison: kpis.averageOrderChangeBps,
+      accent: 'bg-chart-5/15 text-foreground',
+      missing: kpis.averageOrderValueCents === null ? t('kpiAverageOrderEmpty') : undefined,
     },
     {
       key: 'buyingCustomers',
       icon: UsersRound,
       label: t('kpiBuyingCustomers'),
       value: number.format(kpis.buyingCustomers),
-      help: t('kpiBuyingCustomersContext', { total: kpis.totalCustomers }),
-      tone: 'text-muted-foreground',
+      comparison: kpis.buyingCustomersChangeBps,
+      accent: 'bg-chart-3/15 text-foreground',
     },
   ];
 
-  const revenueComparison = [
-    { label: t('currentPeriod'), cents: kpis.revenueCents, color: 'bg-primary' },
-    { label: t('previousPeriod'), cents: kpis.previousRevenueCents, color: 'bg-primary/40' },
-  ];
-  const chartLimit = Math.max(1, kpis.revenueCents, kpis.previousRevenueCents);
-  const canPlotRevenue = kpis.revenueCents >= 0 && kpis.previousRevenueCents >= 0;
+  const hasRevenue = overview.revenueTrend.some(
+    (bucket): boolean => bucket.revenueCents !== 0 || bucket.previousRevenueCents !== 0,
+  );
 
   const queues = [
     {
       status: 'paid',
       label: t('paid'),
-      description: t('paidHelp'),
       count: overview.awaitingPreparation,
-      urgent: overview.awaitingPreparation > 0,
+      color: '--primary',
+      marker: 'bg-primary',
     },
     {
       status: 'processing',
       label: t('processing'),
-      description: t('processingHelp'),
       count: overview.processing,
-      urgent: false,
+      color: '--chart-2',
+      marker: 'bg-chart-2',
     },
     {
       status: 'pending_payment',
       label: t('pendingPayment'),
-      description: t('pendingPaymentHelp'),
       count: overview.pendingPayment,
-      urgent: false,
+      color: '--warning',
+      marker: 'bg-warning',
     },
   ];
+
+  const queueTotal = queues.reduce((total, queue): number => total + queue.count, 0);
+  let offset = 0;
+  const queueSegments = queues.map((queue): string => {
+    const start = offset;
+    offset += queue.count;
+    return `var(${queue.color}) ${start / Math.max(1, queueTotal)}turn ${offset / Math.max(1, queueTotal)}turn`;
+  });
 
   const catalogHealthItems = [
     {
@@ -217,10 +221,10 @@ export async function DashboardOverview({
             {t('kpiTitle')}
           </h2>
           <p className="text-xs font-medium text-muted-foreground tabular-nums">
-            {t('kpiPeriod', {
-              from: shortDate.format(new Date(`${kpis.periodStart}T00:00:00Z`)),
-              to: shortDate.format(new Date(`${kpis.periodEnd}T00:00:00Z`)),
-            })}
+            {currentDates}
+            <span className="ml-2 text-muted-foreground/85">
+              {t('comparedWithDates', { dates: previousDates })}
+            </span>
           </p>
         </div>
 
@@ -231,102 +235,213 @@ export async function DashboardOverview({
         )}
 
         <dl className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">
-          {periodMetrics.map((metric): React.JSX.Element => (
-            <div
-              key={metric.key}
-              className={cn(
-                'flex min-w-0 flex-col gap-1.5 rounded-xl border bg-card p-3 sm:gap-2 sm:p-5',
-                metric.key === 'periodRevenue' && 'border-primary/20 bg-primary/5',
-              )}
-            >
-              <dt className="flex min-h-8 items-center gap-1.5 text-[13px] leading-tight font-medium text-foreground sm:gap-2 sm:text-sm">
-                <span className="grid size-6 shrink-0 place-items-center rounded-md bg-primary/10 text-primary sm:size-8 sm:rounded-lg">
-                  <metric.icon className="size-3.5 sm:size-4" aria-hidden="true" />
-                </span>
-                {metric.label}
-              </dt>
-              <dd
+          {periodMetrics.map((metric): React.JSX.Element => {
+            const change = metric.comparison;
+            const Direction =
+              change === null || change === 0 ? Minus : change > 0 ? ArrowUpRight : ArrowDownRight;
+            const changeClass =
+              change === null || change === 0
+                ? 'bg-muted text-muted-foreground'
+                : change > 0
+                  ? 'bg-success/10 text-success'
+                  : 'bg-destructive/10 text-destructive';
+
+            return (
+              <div
+                key={metric.key}
                 className={cn(
-                  'text-lg leading-tight font-semibold tracking-tight text-foreground tabular-nums [overflow-wrap:anywhere] min-[23.4375rem]:text-xl sm:text-2xl',
-                  metric.key === 'periodRevenue' && 'sm:text-3xl',
+                  'flex min-w-0 flex-col items-start gap-1.5 rounded-xl border bg-card p-3 sm:gap-2 sm:p-4',
+                  metric.key === 'periodRevenue' && 'border-primary/20 bg-primary/5',
                 )}
               >
-                {metric.value}
-              </dd>
-              <dd className={cn('text-xs tabular-nums', metric.tone)}>{metric.help}</dd>
-            </div>
-          ))}
+                <dt className="flex min-h-8 items-center gap-1.5 text-[13px] leading-tight font-medium text-foreground sm:gap-2 sm:text-sm">
+                  <span
+                    className={cn(
+                      'grid size-6 shrink-0 place-items-center rounded-md sm:size-8 sm:rounded-lg',
+                      metric.accent,
+                    )}
+                  >
+                    <metric.icon className="size-3.5 sm:size-4" aria-hidden="true" />
+                  </span>
+                  {metric.label}
+                </dt>
+                <dd
+                  className={cn(
+                    'text-lg leading-tight font-semibold tracking-tight text-foreground tabular-nums [overflow-wrap:anywhere] min-[23.4375rem]:text-xl sm:text-2xl',
+                    metric.key === 'periodRevenue' && 'xl:text-3xl',
+                  )}
+                >
+                  {metric.value}
+                </dd>
+                <dd className="min-w-0 text-xs tabular-nums">
+                  {change === null ? (
+                    <span className="text-muted-foreground">
+                      {metric.missing ?? t('kpiNoComparison')}
+                    </span>
+                  ) : (
+                    <span
+                      className={cn(
+                        'inline-flex max-w-full items-center gap-1 rounded-md px-1.5 py-0.5 font-medium',
+                        changeClass,
+                      )}
+                    >
+                      <Direction className="size-3 shrink-0" aria-hidden="true" />
+                      <span className="[overflow-wrap:anywhere]">
+                        {percent.format(change / 10000)}
+                      </span>
+                      <span className="sr-only"> · {t('previousPeriod')}</span>
+                    </span>
+                  )}
+                  {metric.key === 'buyingCustomers' && (
+                    <span className="mt-1 block text-muted-foreground">
+                      {t('kpiBuyingCustomersContext', { total: kpis.totalCustomers })}
+                    </span>
+                  )}
+                </dd>
+              </div>
+            );
+          })}
         </dl>
         {salesFilters}
       </section>
 
       <div className="grid min-w-0 gap-4 lg:grid-cols-12 lg:gap-5">
         <section
+          aria-labelledby="dashboard-revenue-trend"
+          className="min-w-0 rounded-xl border bg-card p-4 sm:p-5 lg:col-span-7"
+        >
+          <h2 id="dashboard-revenue-trend" className="text-base font-semibold tracking-tight">
+            {t('revenueTrendTitle')}
+          </h2>
+          <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-2 sm:gap-x-7">
+            <div className="min-w-0">
+              <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <span aria-hidden="true" className="w-4 shrink-0 border-t-2 border-primary" />
+                {t('currentPeriod')}
+              </dt>
+              <dd className="mt-0.5 text-sm font-semibold tabular-nums [overflow-wrap:anywhere]">
+                {formatMoney(kpis.revenueCents, kpis.currency, locale)}
+              </dd>
+            </div>
+            <div className="min-w-0">
+              <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <span
+                  aria-hidden="true"
+                  className="w-4 shrink-0 border-t-2 border-dashed border-chart-5"
+                />
+                {t('previousPeriod')}
+              </dt>
+              <dd className="mt-0.5 text-sm font-semibold tabular-nums [overflow-wrap:anywhere]">
+                {formatMoney(kpis.previousRevenueCents, kpis.currency, locale)}
+              </dd>
+            </div>
+          </dl>
+          {hasRevenue ? (
+            <div className="mt-3">
+              <DashboardRevenueChart trend={overview.revenueTrend} currency={kpis.currency} />
+              <details className="group mt-1 border-t border-border">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-sm text-sm font-medium text-primary focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+                  {t('trendDetails')}
+                  <ChevronDown aria-hidden="true" className="size-4 group-open:rotate-180" />
+                </summary>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead scope="col">{t('currentPeriod')}</TableHead>
+                      <TableHead scope="col">{t('previousPeriod')}</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {overview.revenueTrend.map((bucket): React.JSX.Element => (
+                      <TableRow key={bucket.start} className="tabular-nums">
+                        <TableCell className="whitespace-normal">
+                          <span className="block text-xs text-muted-foreground">
+                            {formatRange(bucket.start, bucket.end)}
+                          </span>
+                          {formatMoney(bucket.revenueCents, kpis.currency, locale)}
+                        </TableCell>
+                        <TableCell className="whitespace-normal">
+                          <span className="block text-xs text-muted-foreground">
+                            {formatRange(bucket.previousStart, bucket.previousEnd)}
+                          </span>
+                          {formatMoney(bucket.previousRevenueCents, kpis.currency, locale)}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </details>
+            </div>
+          ) : (
+            <p className="mt-4 grid min-h-48 place-items-center rounded-lg bg-muted/50 p-4 text-center text-sm text-muted-foreground">
+              {t('trendEmpty')}
+            </p>
+          )}
+        </section>
+
+        <section
           aria-labelledby="dashboard-order-queues"
-          className="min-w-0 rounded-xl border bg-card p-4 sm:p-5 lg:col-span-5 lg:col-start-8 lg:row-start-1"
+          className="min-w-0 rounded-xl border bg-card p-4 sm:p-5 lg:col-span-5"
         >
           <h2 id="dashboard-order-queues" className="text-base font-semibold tracking-tight">
             {t('ordersTitle')}
           </h2>
 
-          <ul className="mt-4 divide-y divide-border border-y border-border">
-            {queues.map((queue): React.JSX.Element => {
-              const rowClass =
-                'grid min-h-14 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-4 px-1 py-3';
-              const rowContent = (
-                <>
-                  <span className="min-w-0">
-                    <span className="flex items-center gap-2 font-medium text-foreground">
-                      {queue.urgent && (
-                        <span
-                          aria-hidden="true"
-                          className="size-2 shrink-0 rounded-full bg-warning"
-                        />
-                      )}
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-3">
+            <div
+              className="mx-auto grid size-24 shrink-0 place-items-center rounded-full bg-muted xl:size-28"
+              style={
+                queueTotal > 0
+                  ? { backgroundImage: `conic-gradient(${queueSegments.join(', ')})` }
+                  : undefined
+              }
+            >
+              <div className="grid size-[76%] content-center justify-items-center rounded-full bg-card text-center leading-tight">
+                <div className="text-lg font-semibold tabular-nums">
+                  {number.format(queueTotal)}
+                </div>
+                <div className="text-xs text-muted-foreground">{t('openOrders')}</div>
+              </div>
+            </div>
+            <ul className="min-w-40 flex-1 divide-y divide-border">
+              {queues.map((queue): React.JSX.Element => {
+                const rowClass =
+                  'grid min-h-12 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 rounded-md px-1.5 py-1 text-sm';
+                const rowContent = (
+                  <>
+                    <span className="flex min-w-0 items-center gap-1.5">
+                      <span
+                        aria-hidden="true"
+                        className={cn('size-2 shrink-0 rounded-full', queue.marker)}
+                      />
                       <span>{queue.label}</span>
                     </span>
-                    <span className="block text-xs text-muted-foreground">{queue.description}</span>
-                  </span>
-                  <span
-                    className={cn(
-                      'text-xl font-semibold tabular-nums',
-                      queue.urgent ? 'text-foreground' : 'text-foreground/85',
+                    <span className="font-semibold tabular-nums">{number.format(queue.count)}</span>
+                  </>
+                );
+
+                return (
+                  <li key={queue.status}>
+                    {access.orders ? (
+                      <Link
+                        href={'/dashboard/orders?status=' + queue.status}
+                        className={cn(
+                          rowClass,
+                          'font-medium hover:bg-muted/50 hover:underline focus-visible:outline-2 focus-visible:outline-ring',
+                        )}
+                      >
+                        {rowContent}
+                      </Link>
+                    ) : (
+                      <div className={rowClass}>{rowContent}</div>
                     )}
-                  >
-                    {number.format(queue.count)}
-                  </span>
-                  {access.orders ? (
-                    <ChevronRight
-                      aria-hidden="true"
-                      className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
-                    />
-                  ) : (
-                    <span aria-hidden="true" />
-                  )}
-                </>
-              );
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
 
-              return (
-                <li key={queue.status}>
-                  {access.orders ? (
-                    <Link
-                      href={'/dashboard/orders?status=' + queue.status}
-                      className={cn(
-                        rowClass,
-                        'group rounded-md transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
-                      )}
-                    >
-                      {rowContent}
-                    </Link>
-                  ) : (
-                    <div className={rowClass}>{rowContent}</div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs text-muted-foreground">
             <p className="tabular-nums">{t('shippedCount', { count: overview.shipped })}</p>
             {overview.awaitingPreparation === 0 && overview.processing === 0 && (
               <p className="inline-flex items-center gap-1.5 text-foreground/80">
@@ -344,35 +459,6 @@ export async function DashboardOverview({
               <ArrowRight aria-hidden="true" className="size-3.5" />
             </Link>
           )}
-        </section>
-
-        <section
-          aria-labelledby="dashboard-revenue-comparison"
-          className="min-w-0 rounded-xl border bg-card p-4 sm:p-5 lg:col-span-7 lg:col-start-1 lg:row-start-1"
-        >
-          <h2 id="dashboard-revenue-comparison" className="text-base font-semibold tracking-tight">
-            {t('revenueComparisonTitle')}
-          </h2>
-          <dl className="mt-5 space-y-5">
-            {revenueComparison.map((series): React.JSX.Element => (
-              <div key={series.label} className="min-w-0 space-y-2">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                  <dt className="text-sm text-muted-foreground">{series.label}</dt>
-                  <dd className="text-sm font-semibold tabular-nums [overflow-wrap:anywhere]">
-                    {formatMoney(series.cents, kpis.currency, locale)}
-                  </dd>
-                </div>
-                {canPlotRevenue && (
-                  <div aria-hidden="true" className="h-4 overflow-hidden rounded-sm bg-muted">
-                    <div
-                      className={cn('h-full rounded-sm', series.color)}
-                      style={{ width: `${(series.cents / chartLimit) * 100}%` }}
-                    />
-                  </div>
-                )}
-              </div>
-            ))}
-          </dl>
         </section>
 
         <section

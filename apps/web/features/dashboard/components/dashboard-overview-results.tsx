@@ -74,15 +74,15 @@ export function DashboardOverviewSkeleton({ label }: { label: string }): React.J
       <div aria-hidden="true" className="space-y-3">
         <Skeleton className="h-5 w-40 motion-reduce:animate-none" />
         <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">
-          <Skeleton className="h-32 rounded-xl motion-reduce:animate-none" />
-          <Skeleton className="h-32 rounded-xl motion-reduce:animate-none" />
-          <Skeleton className="h-32 rounded-xl motion-reduce:animate-none" />
-          <Skeleton className="h-32 rounded-xl motion-reduce:animate-none" />
+          <Skeleton className="h-28 rounded-xl motion-reduce:animate-none sm:h-32" />
+          <Skeleton className="h-28 rounded-xl motion-reduce:animate-none sm:h-32" />
+          <Skeleton className="h-28 rounded-xl motion-reduce:animate-none sm:h-32" />
+          <Skeleton className="h-28 rounded-xl motion-reduce:animate-none sm:h-32" />
         </div>
       </div>
       <div aria-hidden="true" className="grid gap-4 lg:grid-cols-12 lg:gap-5">
-        <Skeleton className="h-72 rounded-xl motion-reduce:animate-none lg:col-span-5 lg:col-start-8 lg:row-start-1" />
-        <Skeleton className="h-72 rounded-xl motion-reduce:animate-none lg:col-span-7 lg:col-start-1 lg:row-start-1" />
+        <Skeleton className="h-[22rem] rounded-xl motion-reduce:animate-none sm:h-96 lg:col-span-7" />
+        <Skeleton className="h-72 rounded-xl motion-reduce:animate-none lg:h-96 lg:col-span-5" />
         <Skeleton className="h-64 rounded-xl motion-reduce:animate-none lg:col-span-7" />
         <Skeleton className="h-64 rounded-xl motion-reduce:animate-none lg:col-span-5" />
       </div>

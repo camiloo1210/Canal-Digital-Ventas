@@ -3,8 +3,11 @@ import type {
   DashboardOverviewPeriod,
   DashboardOverviewReadModel,
   DashboardOverviewReadPort,
+  DashboardOverviewRevenueBucket,
 } from '@/dashboard/application/ports/out/dashboard-overview-read.port';
 import { DashboardOverviewReadException } from '@/dashboard/application/exceptions/dashboard-overview-read.exception';
+
+const DAY_MS = 86_400_000;
 
 interface OverviewRow {
   name: string;
@@ -19,7 +22,15 @@ interface OverviewRow {
   period_revenue: string;
   previous_revenue: string;
   period_orders: number;
-  period_currency_orders?: number;
+  period_currency_orders: number;
+  previous_orders: number;
+  previous_currency_orders: number;
+  previous_buying_customers: number;
+  revenue_buckets: {
+    bucket: number;
+    current_cents: string;
+    previous_cents: string;
+  }[];
   lifetime_revenue: string;
   lifetime_orders: number;
   foreign_currency_orders: number;
@@ -47,6 +58,25 @@ function safeInteger(value: string | bigint | number): number {
   return result;
 }
 
+function averageOrderValue(revenue: bigint, count: number): number | null {
+  if (count === 0) return null;
+  const orders = BigInt(count);
+  return safeInteger((revenue + orders / BigInt(2)) / orders);
+}
+
+function changeBps(
+  current: bigint | number | null,
+  previous: bigint | number | null,
+): number | null {
+  if (current === null || previous === null || BigInt(previous) === BigInt(0)) return null;
+  const base = BigInt(previous);
+  return safeInteger(((BigInt(current) - base) * BigInt(10_000)) / base);
+}
+
+function calendarDate(start: number, offset: number): string {
+  return new Date(start + offset * DAY_MS).toISOString().slice(0, 10);
+}
+
 export class PostgresDashboardOverviewReadAdapter implements DashboardOverviewReadPort {
   constructor(private readonly sql: postgres.Sql<Record<string, unknown>>) {}
 
@@ -59,10 +89,12 @@ export class PostgresDashboardOverviewReadAdapter implements DashboardOverviewRe
       throw new DashboardOverviewReadException(new Error('Invalid overview period'));
     try {
       const endDate = period.endDate ?? null;
+      const bucketDays = Math.ceil(period.days / 12);
       // One statement gives counts and the recent list the same database snapshot.
       const rows = await this.sql<OverviewRow[]>`
         SELECT t.name,t.slug,t.base_currency AS currency,current_timestamp AS observed_at,
-          k.period_ends,k.period_revenue,k.previous_revenue,k.period_orders,k.period_currency_orders,
+          b.ends AS period_ends,k.period_revenue,k.previous_revenue,k.period_orders,k.period_currency_orders,
+          k.previous_orders,k.previous_currency_orders,k.previous_buying_customers,k.revenue_buckets,
           k.lifetime_revenue,k.lifetime_orders,k.buying_customers,k.foreign_currency_orders,
           (SELECT count(*)::int FROM sales.customers cu WHERE cu.tenant_id=t.id) AS total_customers,
           o.awaiting_preparation,o.processing,o.shipped,o.pending_payment,
@@ -83,23 +115,45 @@ export class PostgresDashboardOverviewReadAdapter implements DashboardOverviewRe
             ELSE ((${endDate}::date + 1)::timestamp AT TIME ZONE 'UTC') END AS ends
         ) b
         CROSS JOIN LATERAL (
+          SELECT (b.ends AT TIME ZONE 'UTC')::date - ${period.days}::int AS current_start,
+            (b.ends AT TIME ZONE 'UTC')::date - ${period.days}::int * 2 AS previous_start
+        ) window_start
+        CROSS JOIN LATERAL (
           -- Net merchandise per order: items minus discount capped at items (same policy as business intelligence).
-          SELECT b.ends AS period_ends,
-            coalesce(sum(n.net) FILTER (WHERE n.currency=t.base_currency AND n.created_at>=b.ends-${period.days}::int*interval '1 day' AND n.created_at<b.ends),0)::text AS period_revenue,
-            coalesce(sum(n.net) FILTER (WHERE n.currency=t.base_currency AND n.created_at>=b.ends-${period.days}::int*2*interval '1 day' AND n.created_at<b.ends-${period.days}::int*interval '1 day'),0)::text AS previous_revenue,
-            (count(*) FILTER (WHERE n.created_at>=b.ends-${period.days}::int*interval '1 day' AND n.created_at<b.ends))::int AS period_orders,
-            (count(*) FILTER (WHERE n.currency=t.base_currency AND n.created_at>=b.ends-${period.days}::int*interval '1 day' AND n.created_at<b.ends))::int AS period_currency_orders,
-            coalesce(sum(n.net) FILTER (WHERE n.currency=t.base_currency),0)::text AS lifetime_revenue,
-            (count(*) FILTER (WHERE n.currency<>t.base_currency))::int AS foreign_currency_orders,
-            count(n.customer_id)::int AS lifetime_orders,
-            (count(DISTINCT n.customer_id) FILTER (WHERE n.created_at>=b.ends-${period.days}::int*interval '1 day' AND n.created_at<b.ends))::int AS buying_customers
-          FROM (
-            SELECT ord.customer_id,ord.created_at,ord.currency,g.gross-least(ord.discount_amount_cents::bigint,g.gross) AS net
-            FROM sales.orders ord CROSS JOIN LATERAL (
+          WITH net_orders AS MATERIALIZED (
+            SELECT ord.customer_id,ord.currency,s.day,
+              s.day>=window_start.current_start AND ord.created_at<b.ends AS in_current,
+              s.day>=window_start.previous_start AND s.day<window_start.current_start AS in_previous,
+              g.gross-least(ord.discount_amount_cents::bigint,g.gross) AS net
+            FROM sales.orders ord
+            CROSS JOIN LATERAL (SELECT (ord.created_at AT TIME ZONE 'UTC')::date AS day) s
+            CROSS JOIN LATERAL (
               SELECT coalesce(sum(i.subtotal_cents),0)::bigint AS gross FROM sales.order_items i WHERE i.order_id=ord.id
             ) g
             WHERE ord.tenant_id=t.id AND ord.status IN ('paid','processing','shipped','delivered')
-          ) n
+          )
+          SELECT
+            coalesce(sum(n.net) FILTER (WHERE n.currency=t.base_currency AND n.in_current),0)::text AS period_revenue,
+            coalesce(sum(n.net) FILTER (WHERE n.currency=t.base_currency AND n.in_previous),0)::text AS previous_revenue,
+            (count(*) FILTER (WHERE n.in_current))::int AS period_orders,
+            (count(*) FILTER (WHERE n.currency=t.base_currency AND n.in_current))::int AS period_currency_orders,
+            (count(*) FILTER (WHERE n.in_previous))::int AS previous_orders,
+            (count(*) FILTER (WHERE n.currency=t.base_currency AND n.in_previous))::int AS previous_currency_orders,
+            (count(DISTINCT n.customer_id) FILTER (WHERE n.in_previous))::int AS previous_buying_customers,
+            coalesce(sum(n.net) FILTER (WHERE n.currency=t.base_currency),0)::text AS lifetime_revenue,
+            (count(*) FILTER (WHERE n.currency<>t.base_currency))::int AS foreign_currency_orders,
+            count(n.customer_id)::int AS lifetime_orders,
+            (count(DISTINCT n.customer_id) FILTER (WHERE n.in_current))::int AS buying_customers,
+            coalesce((SELECT jsonb_agg(series ORDER BY series.bucket) FROM (
+              SELECT ((d.day - CASE WHEN d.in_current THEN window_start.current_start
+                ELSE window_start.previous_start END) / ${bucketDays}::int) AS bucket,
+                coalesce(sum(d.net) FILTER (WHERE d.in_current),0)::text AS current_cents,
+                coalesce(sum(d.net) FILTER (WHERE d.in_previous),0)::text AS previous_cents
+              FROM net_orders d
+              WHERE d.currency=t.base_currency AND (d.in_current OR d.in_previous)
+              GROUP BY 1
+            ) series),'[]'::jsonb) AS revenue_buckets
+          FROM net_orders n
         ) k
         CROSS JOIN LATERAL (
           SELECT count(*) FILTER (WHERE status='paid')::int AS awaiting_preparation,
@@ -118,33 +172,58 @@ export class PostgresDashboardOverviewReadAdapter implements DashboardOverviewRe
         WHERE t.id=${tenantId}::uuid`;
       const row = rows[0];
       if (!row) return null;
-      const day = 86400000;
-      const ends = row.period_ends.getTime();
+      const currentStart = row.period_ends.getTime() - period.days * DAY_MS;
+      const previousStart = currentStart - period.days * DAY_MS;
       const revenue = BigInt(row.period_revenue);
       const previous = BigInt(row.previous_revenue);
-      const aovOrderCount = row.period_currency_orders ?? row.period_orders;
-      const averageOrderValueCents =
-        aovOrderCount > 0
-          ? safeInteger((revenue + BigInt(aovOrderCount) / BigInt(2)) / BigInt(aovOrderCount))
-          : null;
+      const averageOrderValueCents = averageOrderValue(revenue, row.period_currency_orders);
+      const previousAverageOrderValueCents = averageOrderValue(
+        previous,
+        row.previous_currency_orders,
+      );
+      const buckets = new Map(
+        row.revenue_buckets.map((bucket): [number, OverviewRow['revenue_buckets'][number]] => [
+          bucket.bucket,
+          bucket,
+        ]),
+      );
+      const revenueTrend = Array.from(
+        { length: Math.ceil(period.days / bucketDays) },
+        (_, index): DashboardOverviewRevenueBucket => {
+          const from = index * bucketDays;
+          const to = Math.min(from + bucketDays, period.days) - 1;
+          const bucket = buckets.get(index);
+          return {
+            start: calendarDate(currentStart, from),
+            end: calendarDate(currentStart, to),
+            previousStart: calendarDate(previousStart, from),
+            previousEnd: calendarDate(previousStart, to),
+            revenueCents: safeInteger(bucket?.current_cents ?? 0),
+            previousRevenueCents: safeInteger(bucket?.previous_cents ?? 0),
+          };
+        },
+      );
       return {
+        revenueTrend,
         kpis: {
           currency: row.currency,
-          periodStart: new Date(ends - period.days * day).toISOString().slice(0, 10),
-          periodEnd: new Date(ends - day).toISOString().slice(0, 10),
+          periodStart: calendarDate(currentStart, 0),
+          periodEnd: calendarDate(currentStart, period.days - 1),
+          previousPeriodStart: calendarDate(previousStart, 0),
+          previousPeriodEnd: calendarDate(previousStart, period.days - 1),
           revenueCents: safeInteger(revenue),
           previousRevenueCents: safeInteger(previous),
-          revenueChangeBps:
-            previous === BigInt(0)
-              ? null
-              : safeInteger(((revenue - previous) * BigInt(10000)) / previous),
+          revenueChangeBps: changeBps(revenue, previous),
           excludedCurrencyOrders: row.foreign_currency_orders ?? 0,
           orderCount: row.period_orders,
+          orderChangeBps: changeBps(row.period_orders, row.previous_orders),
           averageOrderValueCents,
+          averageOrderChangeBps: changeBps(averageOrderValueCents, previousAverageOrderValueCents),
           lifetimeRevenueCents: safeInteger(row.lifetime_revenue),
           lifetimeOrderCount: row.lifetime_orders,
           totalCustomers: row.total_customers,
           buyingCustomers: row.buying_customers,
+          buyingCustomersChangeBps: changeBps(row.buying_customers, row.previous_buying_customers),
         },
         tenantName: row.name,
         tenantSlug: row.slug,

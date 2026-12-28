@@ -16,23 +16,41 @@ vi.mock('next-intl/server', (): object => ({
 vi.mock('@/features/orders/components/order-status-badge', (): object => ({
   OrderStatusBadge: ({ status }: { status: string }): React.JSX.Element => <span>{status}</span>,
 }));
+vi.mock('@/features/dashboard/components/dashboard-revenue-chart', (): object => ({
+  DashboardRevenueChart: (): null => null,
+}));
 
 const overview: DashboardOverviewReadModel = {
   kpis: {
     currency: 'USD',
     periodStart: '2026-10-12',
     periodEnd: '2026-10-18',
+    previousPeriodStart: '2026-10-05',
+    previousPeriodEnd: '2026-10-11',
     revenueCents: 250000,
     previousRevenueCents: 200000,
     revenueChangeBps: 2500,
     excludedCurrencyOrders: 0,
     orderCount: 8,
+    orderChangeBps: -2000,
     averageOrderValueCents: 31250,
+    averageOrderChangeBps: 0,
     lifetimeRevenueCents: 987600,
     lifetimeOrderCount: 41,
     totalCustomers: 17,
     buyingCustomers: 6,
+    buyingCustomersChangeBps: 5000,
   },
+  revenueTrend: [
+    {
+      start: '2026-10-12',
+      end: '2026-10-18',
+      previousStart: '2026-10-05',
+      previousEnd: '2026-10-11',
+      revenueCents: 250000,
+      previousRevenueCents: 200000,
+    },
+  ],
   tenantName: 'Store',
   tenantSlug: 'store',
   observedAt: '2026-10-19T17:00:00Z',
@@ -98,12 +116,16 @@ describe('dashboard overview presentation', (): void => {
     expect(html).not.toContain('Ingresos totales');
   });
 
-  it('compares the selected and previous revenue using the read model amounts', async (): Promise<void> => {
+  it('shows comparison directions, totals and exact chart values', async (): Promise<void> => {
     const html = renderToStaticMarkup(await DashboardOverview({ overview, access }));
     expect(html).toContain('Período seleccionado');
     expect(html).toContain('Período anterior');
     expect(html).toContain('2.000,00');
-    expect(html).toContain('width:80%');
+    expect(html).toContain('Ver valores por fecha');
+    expect(html).toMatch(/[-−]20/);
+    expect(html).toContain('+50');
+    expect(html).toContain('text-success');
+    expect(html).toContain('text-destructive');
   });
 
   it('marks a revenue drop and a missing baseline honestly', async (): Promise<void> => {
@@ -124,12 +146,23 @@ describe('dashboard overview presentation', (): void => {
   });
 
   it('shows honest empty states and the first category action', async (): Promise<void> => {
-    const html = renderToStaticMarkup(await DashboardOverview({ overview, access }));
+    const html = renderToStaticMarkup(
+      await DashboardOverview({
+        overview: {
+          ...overview,
+          kpis: { ...overview.kpis, revenueCents: 0, previousRevenueCents: 0 },
+          revenueTrend: [],
+        },
+        access,
+      }),
+    );
     expect(html).toContain('Todavía no hay pedidos');
     expect(html).toContain('Crear primera categoría');
     expect(html).toContain('No tienes pedidos pagados pendientes');
     expect(html).not.toContain('45,678');
     expect(html).not.toContain('Total Revenue');
+    expect(html).toContain('Sin ingresos netos en los dos períodos');
+    expect(html).not.toContain('Ver valores por fecha');
   });
 
   it('links recent orders to real details, truncates long order codes cleanly, and formats persisted minor units', async (): Promise<void> => {

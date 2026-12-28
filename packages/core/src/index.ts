@@ -1,6 +1,7 @@
 export type {
   DashboardOverviewReadModel,
   DashboardOverviewKpis,
+  DashboardOverviewRevenueBucket,
   DashboardOverviewPeriod,
   DashboardOverviewReadPort,
 } from '@/dashboard/application/ports/out/dashboard-overview-read.port';

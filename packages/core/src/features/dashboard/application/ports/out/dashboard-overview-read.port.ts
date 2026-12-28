@@ -8,20 +8,35 @@ export interface DashboardOverviewKpis {
   readonly currency: string;
   readonly periodStart: string;
   readonly periodEnd: string;
+  readonly previousPeriodStart: string;
+  readonly previousPeriodEnd: string;
   readonly revenueCents: number;
   readonly previousRevenueCents: number;
   readonly revenueChangeBps: number | null;
   readonly excludedCurrencyOrders: number;
   readonly orderCount: number;
+  readonly orderChangeBps: number | null;
   readonly averageOrderValueCents: number | null;
+  readonly averageOrderChangeBps: number | null;
   readonly lifetimeRevenueCents: number;
   readonly lifetimeOrderCount: number;
   readonly totalCustomers: number;
   readonly buyingCustomers: number;
+  readonly buyingCustomersChangeBps: number | null;
+}
+
+export interface DashboardOverviewRevenueBucket {
+  readonly start: string;
+  readonly end: string;
+  readonly previousStart: string;
+  readonly previousEnd: string;
+  readonly revenueCents: number;
+  readonly previousRevenueCents: number;
 }
 
 export interface DashboardOverviewReadModel {
   readonly kpis: DashboardOverviewKpis;
+  readonly revenueTrend: readonly DashboardOverviewRevenueBucket[];
   readonly tenantName: string;
   readonly tenantSlug: string;
   readonly observedAt: string;
