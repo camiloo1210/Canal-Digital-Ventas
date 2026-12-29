@@ -77,7 +77,7 @@ export function CatalogItemActions({
               type="button"
               variant="ghost"
               size="icon"
-              className="size-10 shrink-0 focus-visible:ring-2 focus-visible:ring-ring"
+              className="size-11 shrink-0 focus-visible:ring-2 focus-visible:ring-ring"
               aria-label={t('itemActions', { name })}
             />
           }

@@ -45,6 +45,12 @@
     "unavailable": "The service is temporarily unavailable. Please try again shortly."
   },
   "BusinessIntelligence": {
+    "inventoryDepleted": "Out of stock",
+    "inventoryDepletedHelp": "Products with no stock remaining.",
+    "inventoryRestockSoon": "Restock soon",
+    "inventoryRestockSoonHelp": "Up to {count} days of stock remaining.",
+    "inventoryWithoutSales": "In stock with no sales",
+    "inventoryWithoutSalesValue": "Value at current cost: {value}.",
     "barSignal": {
       "ahead": "Ahead",
       "even": "Unchanged",
@@ -1328,6 +1334,34 @@
     "dashboardHint": "Return to your dashboard to continue managing your store."
   },
   "AdminCatalog": {
+    "inventoryTitle": "Inventory status",
+    "inventoryQueues": "Filter by inventory priority",
+    "inventoryClear": "Clear inventory filter",
+    "inventorySort": "Inventory priority first",
+    "inventoryQueue": {
+      "outOfStock": "Out of stock",
+      "restock": "Restock soon",
+      "noSales": "No sales"
+    },
+    "inventoryBasis": {
+      "outOfStock": "Zero units left",
+      "restock": "Up to {days} days of stock",
+      "noSales": "Last {days} days"
+    },
+    "inventorySignal": {
+      "outOfStock": "Out of stock",
+      "restock": "Restock soon",
+      "noSales": "No sales",
+      "variants": "Check variants"
+    },
+    "inventoryCoverage": "Restock · {days} d of stock",
+    "inventoryVariants": "Varies by variant",
+    "inventoryEmpty": {
+      "outOfStock": "No out-of-stock products",
+      "restock": "No products to restock soon",
+      "noSales": "No in-stock products without sales"
+    },
+    "inventoryEmptyDescription": "Explore the other signals or return to the full catalog.",
     "productsMetadata": "Products | Canal Digital",
     "categoriesMetadata": "Categories | Canal Digital",
     "productsTitle": "Products",

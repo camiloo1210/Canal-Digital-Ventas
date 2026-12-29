@@ -13,7 +13,7 @@ const mocks = vi.hoisted(
   } => ({ products: vi.fn(), categories: vi.fn(), redirect: vi.fn() }),
 );
 vi.mock('next-intl/server', (): object => ({
-  getTranslations: async (): Promise<ReturnType<typeof createTranslator>> =>
+  getTranslations: async (): Promise<ReturnType<typeof createTranslator<typeof es.AdminCatalog>>> =>
     createTranslator({ locale: 'es', messages: es.AdminCatalog }),
 }));
 vi.mock('next/navigation', (): object => ({ redirect: mocks.redirect }));
@@ -28,6 +28,9 @@ vi.mock('@/features/dashboard/components/catalog-pagination', (): object => ({
 }));
 vi.mock('@/features/dashboard/components/product-catalog-table', (): object => ({
   ProductCatalogTable: (): React.JSX.Element => <span />,
+}));
+vi.mock('@/features/dashboard/components/product-inventory-queues', (): object => ({
+  ProductInventoryQueues: (): React.JSX.Element => <span />,
 }));
 vi.mock('@/features/dashboard/components/category-catalog-table', (): object => ({
   CategoryCatalogTable: (): React.JSX.Element => <span />,
@@ -63,6 +66,26 @@ describe('catalog recovery and pagination', (): void => {
     );
     expect(html).toContain('Organiza tu primer catálogo');
     expect(html).toContain('href="/dashboard/catalog/categories/new"');
+  });
+  it('keeps an empty inventory queue distinct from an empty catalog', async (): Promise<void> => {
+    mocks.products.mockResolvedValue({
+      items: [],
+      totalItems: 0,
+      totalPages: 1,
+      currentPage: 1,
+      inventory: {
+        canViewDemand: true,
+        counts: { outOfStock: 0, restock: 2, noSales: 1 },
+        days: 30,
+        leadTimeDays: 7,
+      },
+    });
+    const query = parseCatalogQuery({ inventory: 'outOfStock' }, 'products');
+    const html = renderToStaticMarkup(
+      await CatalogResults({ kind: 'products', query, userId: 'actor', tenantId: 'tenant' }),
+    );
+    expect(html).toContain('Sin productos agotados');
+    expect(html).not.toContain('Tu catálogo empieza aquí');
   });
   it('does not show unauthorized membership as an empty catalog', async (): Promise<void> => {
     mocks.products.mockResolvedValue(null);

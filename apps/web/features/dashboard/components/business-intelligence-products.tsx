@@ -175,10 +175,13 @@ function ProductsTable({
               )}
               <TableCell className="py-3 pl-6 align-middle">
                 <Badge
-                  variant={
-                    product.signal === 'outOfStock' || product.signal === 'restock'
-                      ? 'destructive'
-                      : 'secondary'
+                  variant={product.signal === 'outOfStock' ? 'destructive' : 'secondary'}
+                  className={
+                    product.signal === 'restock'
+                      ? 'bg-warning/15 text-foreground'
+                      : product.signal === 'noSales'
+                        ? 'bg-chart-5/15 text-foreground'
+                        : undefined
                   }
                 >
                   {t(`signals.${product.signal}`)}

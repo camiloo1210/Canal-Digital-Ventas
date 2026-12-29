@@ -8,9 +8,14 @@ const query: AdminCatalogQuery = { q: '50%_\\', status: 'archived', page: 3, lim
 
 describe('admin catalog read projection', (): void => {
   it('scopes product search by actor and tenant and requests records after the first 50', async (): Promise<void> => {
-    const sql = vi
-      .fn()
-      .mockResolvedValue([{ total: 51, items: [{ id: 'product-51', priceCents: 12345 }] }]);
+    const sql = vi.fn().mockResolvedValue([
+      {
+        total: 51,
+        canViewDemand: true,
+        inventoryCounts: { outOfStock: 3, restock: 4, noSales: 5 },
+        items: [{ id: 'product-51', priceCents: 12345 }],
+      },
+    ]);
     const repository = new PostgresAdminCatalogReadAdapter(
       sql as unknown as postgres.Sql<Record<string, unknown>>,
     );
@@ -20,17 +25,28 @@ describe('admin catalog read projection', (): void => {
       totalPages: 3,
       currentPage: 3,
       items: [{ id: 'product-51', priceCents: 12345 }],
+      inventory: {
+        canViewDemand: true,
+        counts: { outOfStock: 3, restock: 4, noSales: 5 },
+        days: 30,
+        leadTimeDays: 7,
+      },
     });
     const [parts, ...values] = sql.mock.calls[0] as [TemplateStringsArray, ...unknown[]];
     const statement = parts.join('?');
     expect(values).toEqual([
       'tenant',
       'actor',
+      30,
+      30,
+      7,
       'archived',
       'archived',
       query.q,
       '%50\\%\\_\\\\%',
       '%50\\%\\_\\\\%',
+      null,
+      null,
       null,
       null,
       25,
@@ -43,9 +59,11 @@ describe('admin catalog read projection', (): void => {
     expect(statement).toContain('t.id=?::uuid');
     expect(statement).toContain('p.tenant_id');
     expect(statement).toContain('c.tenant_id=p.tenant_id');
-    expect(statement).toContain('p.name ILIKE ? OR p.sku ILIKE ?');
+    expect(statement).toContain('c.name ILIKE ? OR c.sku ILIKE ?');
     expect(statement).toContain('SELECT count(*)::int FROM filtered');
-    expect(statement).toContain('ORDER BY created_at DESC,id DESC');
+    expect(statement).toContain('ORDER BY priority,created_at DESC,id DESC');
+    expect(statement).toContain('o.tenant_id=a.id AND a.can_view_demand');
+    expect(statement).toContain("ARRAY['VIEW_REPORTS']::text[]");
     expect(statement).not.toContain('50%_');
     expect(sql).toHaveBeenCalledTimes(1);
   });
@@ -55,10 +73,15 @@ describe('admin catalog read projection', (): void => {
     const repository = new PostgresAdminCatalogReadAdapter(
       sql as unknown as postgres.Sql<Record<string, unknown>>,
     );
-    await repository.findProductsForManager('actor', 'tenant', { ...query, categoryId });
+    await repository.findProductsForManager('actor', 'tenant', {
+      ...query,
+      categoryId,
+      inventory: 'noSales',
+    });
     const [parts, ...values] = sql.mock.calls[0] as [TemplateStringsArray, ...unknown[]];
-    expect(parts.join('?')).toContain('(?::uuid IS NULL OR c.id=?::uuid)');
-    expect(values.slice(-4)).toEqual([categoryId, categoryId, 25, 50]);
+    expect(parts.join('?')).toContain('(?::uuid IS NULL OR c.category_id=?::uuid)');
+    expect(parts.join('?')).toContain('(?::text IS NULL OR c."inventorySignal"=?::text)');
+    expect(values.slice(-6)).toEqual([categoryId, categoryId, 'noSales', 'noSales', 25, 50]);
   });
   it('scopes category counts and product associations to the same tenant', async (): Promise<void> => {
     const sql = vi.fn().mockResolvedValue([{ total: 0, items: [] }]);

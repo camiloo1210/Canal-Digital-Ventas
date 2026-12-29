@@ -458,23 +458,33 @@ export function BusinessIntelligenceDashboard({
           <ReportMetrics
             metrics={[
               {
-                label: t('restock'),
+                label: t('inventoryDepleted'),
                 icon: Package,
-                value: count.format(report.restockCount),
-                help: t('restockHelp', { count: report.query.leadTimeDays }),
-                tone: report.restockCount > 0 ? 'warning' : 'neutral',
+                value: count.format(inventorySignals.get('outOfStock') ?? 0),
+                help: t('inventoryDepletedHelp'),
+                tone: inventorySignals.has('outOfStock') ? 'negative' : 'neutral',
+              },
+              {
+                label: t('inventoryRestockSoon'),
+                icon: Package,
+                value: count.format(inventorySignals.get('restock') ?? 0),
+                help: t('inventoryRestockSoonHelp', { count: report.query.leadTimeDays }),
+                tone: inventorySignals.has('restock') ? 'warning' : 'neutral',
+              },
+              {
+                label: t('inventoryWithoutSales'),
+                icon: Package,
+                value: count.format(report.unsoldProductCount),
+                help: t('inventoryWithoutSalesValue', {
+                  value: money(report.unsoldInventoryCents),
+                }),
+                tone: report.unsoldProductCount > 0 ? 'noSales' : 'neutral',
               },
               {
                 label: t('stockValue'),
                 icon: Package,
                 value: money(report.inventoryCostCents),
                 help: t('stockValueHelp'),
-              },
-              {
-                label: t('unsoldInventory'),
-                icon: Package,
-                value: money(report.unsoldInventoryCents),
-                help: t('unsoldInventoryHelp', { count: report.unsoldProductCount }),
               },
             ]}
           />
@@ -664,7 +674,7 @@ interface ReportMetricItem {
   readonly icon: LucideIcon;
   readonly featured?: boolean;
   readonly trend?: boolean;
-  readonly tone?: 'positive' | 'negative' | 'warning' | 'neutral';
+  readonly tone?: 'positive' | 'negative' | 'warning' | 'noSales' | 'neutral';
 }
 
 function ReportMetrics({ metrics }: { metrics: readonly ReportMetricItem[] }): React.JSX.Element {
@@ -701,7 +711,9 @@ function ReportMetrics({ metrics }: { metrics: readonly ReportMetricItem[] }): R
                     ? 'bg-destructive/10 text-destructive'
                     : tone === 'warning'
                       ? 'bg-warning/15 text-foreground'
-                      : 'bg-primary/10 text-primary',
+                      : tone === 'noSales'
+                        ? 'bg-chart-5/15 text-foreground'
+                        : 'bg-primary/10 text-primary',
                 )}
               >
                 <Icon className="size-3.5 sm:size-4" aria-hidden="true" />

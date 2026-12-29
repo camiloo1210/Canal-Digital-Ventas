@@ -14,6 +14,7 @@ import { TenantScope } from '@/features/dashboard/components/tenant-scope';
 import { tenantParam } from '@/features/dashboard/utils/tenant-scope';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { CatalogToolbar } from '@/features/dashboard/components/catalog-toolbar';
 import {
   CatalogResults,
@@ -50,15 +51,29 @@ export async function AdminCatalogScreen({
     <TenantScope tenantId={tenantId}>
       <div className="flex min-w-0 flex-1 flex-col">
         <PageHeader breadcrumbs={[{ label: title, href: null }]} />
-        <div className="mx-auto w-full max-w-7xl min-w-0 space-y-6 px-4 py-6 lg:px-8 lg:py-8">
+        <div
+          className={cn(
+            'mx-auto w-full min-w-0 px-4 lg:px-8',
+            kind === 'products'
+              ? 'max-w-[96rem] space-y-4 py-5 sm:space-y-5 lg:py-7'
+              : 'max-w-7xl space-y-6 py-6 lg:py-8',
+          )}
+        >
           <header className="flex flex-wrap items-center justify-between gap-4">
             <div className="space-y-1">
-              <h1 className="text-2xl font-semibold tracking-[-0.025em] text-balance sm:text-3xl">
+              <h1
+                className={cn(
+                  'text-2xl font-semibold tracking-[-0.025em] text-balance',
+                  kind === 'products' ? 'sm:text-4xl' : 'sm:text-3xl',
+                )}
+              >
                 {title}
               </h1>
-              <p className="max-w-prose text-sm leading-relaxed text-pretty text-muted-foreground">
-                {t(kind === 'products' ? 'productsDescription' : 'categoriesDescription')}
-              </p>
+              {kind === 'categories' && (
+                <p className="max-w-prose text-sm leading-relaxed text-pretty text-muted-foreground">
+                  {t('categoriesDescription')}
+                </p>
+              )}
             </div>
             <Button
               nativeButton={false}
@@ -73,7 +88,7 @@ export async function AdminCatalogScreen({
           <CatalogToolbar kind={kind} query={query} categoryOptions={categoryOptions} />
           <Suspense
             key={JSON.stringify(query)}
-            fallback={<CatalogResultsSkeleton label={t('loading')} />}
+            fallback={<CatalogResultsSkeleton label={t('loading')} kind={kind} />}
           >
             <CatalogResults kind={kind} query={query} userId={userId} tenantId={tenantId} />
           </Suspense>

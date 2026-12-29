@@ -1,4 +1,5 @@
 export type CatalogStatus = 'active' | 'inactive' | 'archived' | 'out_of_stock';
+export type CatalogInventoryQueue = 'outOfStock' | 'restock' | 'noSales';
 
 export interface AdminCatalogQuery {
   q: string;
@@ -6,6 +7,7 @@ export interface AdminCatalogQuery {
   page: number;
   limit: number;
   categoryId?: string;
+  inventory?: CatalogInventoryQueue;
 }
 
 export interface AdminCatalogCategoryOption {
@@ -21,6 +23,9 @@ export interface AdminProductCatalogItem {
   priceCents: number;
   currency: string;
   stock: number;
+  hasVariants: boolean;
+  inventorySignal: CatalogInventoryQueue | 'variants' | null;
+  coverageDays: number | null;
   status: CatalogStatus;
   imageUrl: string | null;
 }
@@ -38,6 +43,15 @@ export interface AdminCatalogPage<T> {
   totalItems: number;
   totalPages: number;
   currentPage: number;
+}
+
+export interface AdminProductCatalogPage extends AdminCatalogPage<AdminProductCatalogItem> {
+  inventory: {
+    counts: Record<CatalogInventoryQueue, number>;
+    canViewDemand: boolean;
+    days: number;
+    leadTimeDays: number;
+  };
 }
 
 export interface ProductFormContextReadModel {
@@ -59,7 +73,7 @@ export interface AdminCatalogReadPort {
     userId: string,
     tenantId: string,
     query: AdminCatalogQuery,
-  ): Promise<AdminCatalogPage<AdminProductCatalogItem> | null>;
+  ): Promise<AdminProductCatalogPage | null>;
   findCategoriesForManager(
     userId: string,
     tenantId: string,

@@ -1,6 +1,6 @@
 import { TenantLink as Link } from '@/features/dashboard/components/tenant-scope';
 import Image from 'next/image';
-import { ImageIcon } from 'lucide-react';
+import { Box, ImageIcon, Layers, PackageMinus, PackagePlus } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { AdminProductCatalogItem } from '@canaldigital/packages/core';
 import {
@@ -20,7 +20,20 @@ import { ProductCardActions } from '@/features/products/components/product-card-
 import { formatMoney } from '@/lib/money';
 import { cn } from '@/lib/utils';
 
-const LOW_STOCK_THRESHOLD = 5;
+const signalStyles = {
+  outOfStock: {
+    icon: PackageMinus,
+    tone: 'bg-destructive/10 text-destructive',
+    border: 'border-l-destructive',
+  },
+  restock: { icon: PackagePlus, tone: 'bg-warning/15 text-foreground', border: 'border-l-warning' },
+  noSales: { icon: Box, tone: 'bg-chart-5/15 text-foreground', border: 'border-l-chart-5' },
+  variants: {
+    icon: Layers,
+    tone: 'bg-muted text-muted-foreground',
+    border: 'border-l-transparent',
+  },
+} as const;
 
 function ProductThumbnail({ product }: { product: AdminProductCatalogItem }): React.JSX.Element {
   return (
@@ -42,6 +55,23 @@ export async function ProductCatalogTable({
   const [t, locale] = await Promise.all([getTranslations('AdminCatalog'), getLocale()]);
   const number = new Intl.NumberFormat(locale, { useGrouping: 'always' });
   const editHref = (id: string): string => '/dashboard/catalog/products/' + id + '/edit';
+  const signalBadge = (product: AdminProductCatalogItem): React.JSX.Element | null => {
+    if (!product.inventorySignal) return null;
+    const { icon: Icon, tone } = signalStyles[product.inventorySignal];
+    return (
+      <span
+        className={cn(
+          'inline-flex max-w-full items-center gap-1 rounded-md px-1.5 py-0.5 text-xs leading-snug font-medium whitespace-normal tabular-nums',
+          tone,
+        )}
+      >
+        <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+        {product.inventorySignal === 'restock' && product.coverageDays !== null
+          ? t('inventoryCoverage', { days: product.coverageDays })
+          : t(`inventorySignal.${product.inventorySignal}`)}
+      </span>
+    );
+  };
 
   return (
     <>
@@ -50,16 +80,16 @@ export async function ProductCatalogTable({
           <caption className="sr-only">{t('productsTitle')}</caption>
           <TableHeader>
             <TableRow>
-              <TableHead scope="col" className="w-[36%] pl-5">
+              <TableHead scope="col" className="w-[34%] pl-5">
                 {t('product')}
               </TableHead>
-              <TableHead scope="col" className="w-[18%]">
+              <TableHead scope="col" className="w-[16%]">
                 {t('category')}
               </TableHead>
               <TableHead scope="col" className="w-[15%] text-right">
                 {t('price')}
               </TableHead>
-              <TableHead scope="col" className="w-[13%] text-right">
+              <TableHead scope="col" className="w-[17%] text-right">
                 {t('stock')}
               </TableHead>
               <TableHead scope="col" className="w-[14%] pl-6">
@@ -72,13 +102,18 @@ export async function ProductCatalogTable({
           </TableHeader>
           <TableBody>
             {items.map((product): React.JSX.Element => {
-              const isOutOfStock = product.stock === 0;
-              const isLowStock = product.stock > 0 && product.stock < LOW_STOCK_THRESHOLD;
               const linkId = 'product-link-' + product.id;
 
               return (
                 <CatalogClickableRow key={product.id} linkId={linkId}>
-                  <TableCell className="py-3.5 pl-5 align-middle whitespace-normal">
+                  <TableCell
+                    className={cn(
+                      'border-l-2 py-3.5 pl-5 align-middle whitespace-normal',
+                      product.inventorySignal
+                        ? signalStyles[product.inventorySignal].border
+                        : 'border-l-transparent',
+                    )}
+                  >
                     <div className="flex items-center gap-3">
                       <ProductThumbnail product={product} />
                       <div className="min-w-0">
@@ -98,32 +133,17 @@ export async function ProductCatalogTable({
                   <TableCell className="py-3.5 align-middle whitespace-normal break-words text-sm text-muted-foreground">
                     {product.categoryName}
                   </TableCell>
-                  <TableCell className="py-3.5 text-right align-middle whitespace-normal font-semibold tabular-nums">
+                  <TableCell className="py-3.5 text-right align-middle whitespace-normal font-semibold tabular-nums [overflow-wrap:anywhere]">
                     {formatMoney(product.priceCents, product.currency, locale)}
                   </TableCell>
                   <TableCell className="py-3.5 text-right align-middle tabular-nums">
-                    <span
-                      className={cn(
-                        'block font-medium',
-                        isOutOfStock
-                          ? 'font-semibold text-destructive'
-                          : isLowStock
-                            ? 'font-semibold text-warning'
-                            : 'text-foreground',
+                    <div className="flex flex-col items-end gap-1">
+                      {product.hasVariants ? null : (
+                        <span className="font-medium">{number.format(product.stock)}</span>
                       )}
-                    >
-                      {number.format(product.stock)}
-                    </span>
-                    {isOutOfStock && (
-                      <span className="block text-[11px] font-medium text-destructive">
-                        {t('noStock')}
-                      </span>
-                    )}
-                    {isLowStock && (
-                      <span className="block text-[11px] font-medium text-warning">
-                        {t('lowStock')}
-                      </span>
-                    )}
+                      {signalBadge(product) ??
+                        (product.hasVariants ? t('inventoryVariants') : null)}
+                    </div>
                   </TableCell>
                   <TableCell className="py-3.5 pl-6 align-middle">
                     <CatalogStatusBadge status={product.status} label={t(product.status)} />
@@ -144,14 +164,17 @@ export async function ProductCatalogTable({
 
       <ul className="divide-y divide-border lg:hidden">
         {items.map((product): React.JSX.Element => {
-          const isOutOfStock = product.stock === 0;
-          const isLowStock = product.stock > 0 && product.stock < LOW_STOCK_THRESHOLD;
           const mobileLinkId = 'product-mobile-link-' + product.id;
           return (
             <CatalogClickableCard
               key={product.id}
               linkId={mobileLinkId}
-              className="space-y-3 p-4 sm:p-5"
+              className={cn(
+                'space-y-2 border-l-2 p-3.5 sm:p-5',
+                product.inventorySignal
+                  ? signalStyles[product.inventorySignal].border
+                  : 'border-l-transparent',
+              )}
             >
               <div className="flex items-start gap-3">
                 <ProductThumbnail product={product} />
@@ -159,7 +182,7 @@ export async function ProductCatalogTable({
                   <Link
                     id={mobileLinkId}
                     href={editHref(product.id)}
-                    className="inline-flex min-h-10 items-center break-words text-sm font-semibold text-foreground underline-offset-4 hover:underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [overflow-wrap:anywhere]"
+                    className="inline-flex min-h-11 items-center break-words text-sm font-semibold text-foreground underline-offset-4 hover:underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [overflow-wrap:anywhere]"
                   >
                     {product.name}
                   </Link>
@@ -173,36 +196,23 @@ export async function ProductCatalogTable({
                   productName={product.name}
                 />
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="min-w-0 break-words text-sm text-muted-foreground">
-                  {product.categoryName}
-                </p>
-                <CatalogStatusBadge status={product.status} label={t(product.status)} />
+              <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">
+                {product.categoryName}
+              </p>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                <span className="font-semibold tabular-nums [overflow-wrap:anywhere]">
+                  {formatMoney(product.priceCents, product.currency, locale)}
+                </span>
+                <span className="text-muted-foreground tabular-nums">
+                  {product.hasVariants
+                    ? t('inventoryVariants')
+                    : t('units', { count: product.stock })}
+                </span>
               </div>
-              <dl className="flex flex-wrap justify-between gap-4 text-sm">
-                <div>
-                  <dt className="text-xs text-muted-foreground">{t('price')}</dt>
-                  <dd className="mt-0.5 font-semibold tabular-nums">
-                    {formatMoney(product.priceCents, product.currency, locale)}
-                  </dd>
-                </div>
-                <div className="text-right">
-                  <dt className="text-xs text-muted-foreground">{t('stock')}</dt>
-                  <dd
-                    className={cn(
-                      'mt-0.5 font-medium tabular-nums',
-                      isOutOfStock
-                        ? 'font-semibold text-destructive'
-                        : isLowStock
-                          ? 'font-semibold text-warning'
-                          : 'text-foreground',
-                    )}
-                  >
-                    {t('units', { count: product.stock })}
-                    {isOutOfStock && <span className="ml-1.5 text-xs">· {t('noStock')}</span>}
-                  </dd>
-                </div>
-              </dl>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <CatalogStatusBadge status={product.status} label={t(product.status)} />
+                {signalBadge(product)}
+              </div>
             </CatalogClickableCard>
           );
         })}

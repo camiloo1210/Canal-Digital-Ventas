@@ -20,12 +20,17 @@ export function parseCatalogQuery(
   const page =
     typeof params.page === 'string' && /^[1-9]\d{0,5}$/.test(params.page) ? Number(params.page) : 1;
   const category = categoryIdSchema.safeParse(params.category);
+  const inventory = params.inventory;
   return {
     q,
     status: allowed.includes(status) ? (status as CatalogStatus) : 'all',
     page,
     limit: CATALOG_PAGE_SIZE,
     ...(kind === 'products' && category.success ? { categoryId: category.data } : {}),
+    ...(kind === 'products' &&
+    (inventory === 'outOfStock' || inventory === 'restock' || inventory === 'noSales')
+      ? { inventory }
+      : {}),
   };
 }
 
@@ -39,6 +44,7 @@ export function catalogHref(
   if (query.q) params.set('q', query.q);
   if (query.status !== 'all') params.set('status', query.status);
   if (kind === 'products' && query.categoryId) params.set('category', query.categoryId);
+  if (kind === 'products' && query.inventory) params.set('inventory', query.inventory);
   if (page > 1) params.set('page', String(page));
   if (tenantId) params.set('tenant', tenantId);
   return '/dashboard/catalog/' + kind + (params.size ? '?' + params.toString() : '');

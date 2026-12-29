@@ -1,12 +1,17 @@
 import { z } from 'zod';
-import { MAX_INTELLIGENCE_DAYS, type IntelligenceQuery } from '@canaldigital/packages/core';
+import {
+  DEFAULT_INVENTORY_LEAD_TIME_DAYS,
+  DEFAULT_INVENTORY_LOOKBACK_DAYS,
+  MAX_INTELLIGENCE_DAYS,
+  type IntelligenceQuery,
+} from '@canaldigital/packages/core';
 
 import { DAY_MS } from '@/features/dashboard/utils/business-intelligence-range';
 
 export type IntelligenceSearchParams = Record<string, string | string[] | undefined>;
 
 const daysSchema = z.enum(['7', '30', '90']).catch('30');
-const daysByValue = { '7': 7, '30': 30, '90': 90 } as const;
+const daysByValue = { '7': 7, '30': DEFAULT_INVENTORY_LOOKBACK_DAYS, '90': 90 } as const;
 const positiveDays = z
   .string()
   .regex(/^\d+$/)
@@ -55,7 +60,7 @@ export function parseIntelligenceQuery(
 ): IntelligenceQuery {
   return {
     ...parseIntelligencePeriod(params, now),
-    leadTimeDays: positiveDays.catch(7).parse(params.leadTimeDays),
+    leadTimeDays: positiveDays.catch(DEFAULT_INVENTORY_LEAD_TIME_DAYS).parse(params.leadTimeDays),
     targetCoverageDays: positiveDays.catch(30).parse(params.targetCoverageDays),
   };
 }

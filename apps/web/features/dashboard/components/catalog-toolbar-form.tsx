@@ -14,6 +14,8 @@ import {
   SelectItem,
 } from '@/components/ui/select';
 import type { CatalogKind } from '@/features/dashboard/queries/catalog-query';
+import type { CatalogInventoryQueue } from '@canaldigital/packages/core';
+import { cn } from '@/lib/utils';
 
 const DEBOUNCE_MS = 300;
 
@@ -43,6 +45,7 @@ export interface CatalogToolbarFormProps {
   initialQuery: string;
   initialCategory: string;
   initialStatus: string;
+  inventory?: CatalogInventoryQueue;
   categories: readonly SelectOption[];
   statuses: readonly SelectOption[];
   categoryOptionsUnavailable: boolean;
@@ -62,6 +65,7 @@ export function CatalogToolbarForm({
   initialQuery,
   initialCategory,
   initialStatus,
+  inventory,
   categories,
   statuses,
   categoryOptionsUnavailable,
@@ -153,7 +157,7 @@ export function CatalogToolbarForm({
         }
         lastSubmittedRef.current = searchValue.trim();
       }}
-      className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center"
+      className="flex min-w-0 flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center"
     >
       <TenantParamField />
       {kind === 'products' && (
@@ -165,6 +169,9 @@ export function CatalogToolbarForm({
         />
       )}
       <input ref={statusInputRef} type="hidden" name="status" defaultValue={initialStatus} />
+      {kind === 'products' && inventory && (
+        <input type="hidden" name="inventory" value={inventory} />
+      )}
 
       <div className="relative min-w-0 flex-1 sm:max-w-sm">
         <label htmlFor="catalog-search" className="sr-only">
@@ -181,58 +188,65 @@ export function CatalogToolbarForm({
           maxLength={200}
           enterKeyHint="search"
           placeholder={labels.searchPlaceholder}
-          className="h-11 bg-card pl-10 pr-10 text-sm [&::-webkit-search-cancel-button]:hidden"
+          className="h-11 bg-card pl-10 pr-11 text-sm [&::-webkit-search-cancel-button]:hidden"
         />
         {searchValue.length > 0 && (
           <button
             type="button"
             onClick={handleClearSearch}
             aria-label={labels.clearSearch}
-            className="absolute inset-y-0 right-0 flex w-10 cursor-pointer items-center justify-center rounded-r-lg text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset motion-reduce:transition-none"
+            className="absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center rounded-r-lg text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset motion-reduce:transition-none"
           >
             <X className="size-4" aria-hidden="true" />
           </button>
         )}
       </div>
 
-      {kind === 'products' && (
-        <div className="w-full min-w-0 sm:w-52">
-          <Select value={categoryValue} items={categories} onValueChange={handleCategoryChange}>
+      <div
+        className={cn(
+          'min-w-0',
+          kind === 'products' ? 'grid grid-cols-2 gap-2.5 sm:flex' : 'sm:w-44',
+        )}
+      >
+        {kind === 'products' && (
+          <div className="w-full min-w-0 sm:w-52">
+            <Select value={categoryValue} items={categories} onValueChange={handleCategoryChange}>
+              <SelectTrigger
+                id="catalog-category"
+                aria-label={labels.categoryLabel}
+                className="min-h-11 h-11 w-full min-w-0 max-w-full bg-card text-[13px] sm:text-sm"
+              >
+                <SelectValue className="min-w-0 overflow-hidden" />
+              </SelectTrigger>
+              <SelectContent>
+                {categories.map((category): React.JSX.Element => (
+                  <SelectItem key={category.value} value={category.value} className="min-h-11">
+                    {category.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
+
+        <div className="w-full min-w-0 sm:w-44">
+          <Select value={statusValue} items={statuses} onValueChange={handleStatusChange}>
             <SelectTrigger
-              id="catalog-category"
-              aria-label={labels.categoryLabel}
-              className="min-h-11 h-11 w-full bg-card"
+              id="catalog-status"
+              aria-label={labels.statusLabel}
+              className="min-h-11 h-11 w-full min-w-0 max-w-full bg-card text-[13px] sm:text-sm"
             >
-              <SelectValue />
+              <SelectValue className="min-w-0 overflow-hidden" />
             </SelectTrigger>
             <SelectContent>
-              {categories.map((category): React.JSX.Element => (
-                <SelectItem key={category.value} value={category.value} className="min-h-10">
-                  {category.label}
+              {statuses.map((status): React.JSX.Element => (
+                <SelectItem key={status.value} value={status.value} className="min-h-11">
+                  {status.label}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
-      )}
-
-      <div className="w-full sm:w-44">
-        <Select value={statusValue} items={statuses} onValueChange={handleStatusChange}>
-          <SelectTrigger
-            id="catalog-status"
-            aria-label={labels.statusLabel}
-            className="min-h-11 h-11 w-full bg-card"
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {statuses.map((status): React.JSX.Element => (
-              <SelectItem key={status.value} value={status.value} className="min-h-10">
-                {status.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
       </div>
 
       {hasActiveFilters && (

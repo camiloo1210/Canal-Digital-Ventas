@@ -37,6 +37,7 @@ export async function CatalogPagination({
               <PaginationLink
                 href={catalogHref(kind, query, query.page - 1, tenantId)}
                 aria-label={t('previous')}
+                className="size-11"
               >
                 <ChevronLeft aria-hidden="true" className="size-4" />
               </PaginationLink>
@@ -60,6 +61,7 @@ export async function CatalogPagination({
               <PaginationLink
                 href={catalogHref(kind, query, query.page + 1, tenantId)}
                 aria-label={t('next')}
+                className="size-11"
               >
                 <ChevronRight aria-hidden="true" className="size-4" />
               </PaginationLink>

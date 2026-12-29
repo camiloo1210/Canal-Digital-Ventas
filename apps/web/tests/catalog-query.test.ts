@@ -52,6 +52,16 @@ describe('catalog URL state', (): void => {
     expect(url.searchParams.has('status')).toBe(false);
     expect(url.hash).toBe('');
   });
+  it('accepts inventory queues only for products and carries them through pagination', (): void => {
+    const query = parseCatalogQuery({ q: 'café', inventory: 'noSales' }, 'products');
+    expect(catalogHref('products', query, 2)).toBe(
+      '/dashboard/catalog/products?q=caf%C3%A9&inventory=noSales&page=2',
+    );
+    expect(parseCatalogQuery({ inventory: 'noSales' }, 'categories').inventory).toBeUndefined();
+    expect(
+      parseCatalogQuery({ inventory: ['outOfStock', 'restock'] }, 'products').inventory,
+    ).toBeUndefined();
+  });
   it('limits request text and preserves the default clean route', (): void => {
     expect(parseCatalogQuery({ q: 'x'.repeat(300) }, 'products').q).toHaveLength(200);
     expect(catalogHref('categories', parseCatalogQuery({}, 'categories'))).toBe(

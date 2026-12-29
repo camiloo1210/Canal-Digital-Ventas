@@ -45,6 +45,12 @@
     "unavailable": "El servicio no está disponible temporalmente. Inténtalo de nuevo en unos momentos."
   },
   "BusinessIntelligence": {
+    "inventoryDepleted": "Agotados",
+    "inventoryDepletedHelp": "Productos sin existencias.",
+    "inventoryRestockSoon": "Reponer pronto",
+    "inventoryRestockSoonHelp": "Con stock para hasta {count} días.",
+    "inventoryWithoutSales": "Con stock y sin ventas",
+    "inventoryWithoutSalesValue": "Valor al costo actual: {value}.",
     "barSignal": {
       "ahead": "Por encima",
       "even": "Igual",
@@ -1328,6 +1334,34 @@
     "dashboardHint": "Vuelve a tu panel para continuar gestionando tu tienda."
   },
   "AdminCatalog": {
+    "inventoryTitle": "Estado del inventario",
+    "inventoryQueues": "Filtrar por prioridad de inventario",
+    "inventoryClear": "Quitar filtro de inventario",
+    "inventorySort": "Inventario prioritario primero",
+    "inventoryQueue": {
+      "outOfStock": "Agotados",
+      "restock": "Reponer pronto",
+      "noSales": "Sin ventas"
+    },
+    "inventoryBasis": {
+      "outOfStock": "Sin existencias",
+      "restock": "Hasta {days} días de stock",
+      "noSales": "Últimos {days} días"
+    },
+    "inventorySignal": {
+      "outOfStock": "Sin stock",
+      "restock": "Reponer pronto",
+      "noSales": "Sin ventas",
+      "variants": "Revisar variantes"
+    },
+    "inventoryCoverage": "Reponer · {days} d de stock",
+    "inventoryVariants": "Según variante",
+    "inventoryEmpty": {
+      "outOfStock": "Sin productos agotados",
+      "restock": "Sin productos por reponer pronto",
+      "noSales": "Sin productos con stock que no se vendan"
+    },
+    "inventoryEmptyDescription": "Puedes revisar las demás señales o volver al catálogo completo.",
     "productsMetadata": "Productos | Canal Digital",
     "categoriesMetadata": "Categorías | Canal Digital",
     "productsTitle": "Productos",

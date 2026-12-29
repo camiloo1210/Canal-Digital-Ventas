@@ -38,11 +38,12 @@ export async function CatalogToolbar({
 
   return (
     <CatalogToolbarForm
-      key={JSON.stringify([query.q, query.status, selectedCategory])}
+      key={JSON.stringify([query.q, query.status, selectedCategory, query.inventory])}
       kind={kind}
       initialQuery={query.q}
       initialCategory={selectedCategory}
       initialStatus={query.status}
+      inventory={query.inventory}
       categories={categories}
       statuses={statuses}
       categoryOptionsUnavailable={categoryOptions === null}

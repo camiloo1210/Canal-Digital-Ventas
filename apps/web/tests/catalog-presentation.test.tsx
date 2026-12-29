@@ -5,12 +5,13 @@ import es from '@/messages/es.json';
 import { CatalogPagination } from '@/features/dashboard/components/catalog-pagination';
 import { CatalogToolbar } from '@/features/dashboard/components/catalog-toolbar';
 import { ProductCatalogTable } from '@/features/dashboard/components/product-catalog-table';
+import { ProductInventoryQueues } from '@/features/dashboard/components/product-inventory-queues';
 import { CategoryCatalogTable } from '@/features/dashboard/components/category-catalog-table';
 import { parseCatalogQuery } from '@/features/dashboard/queries/catalog-query';
 
 vi.mock('next-intl/server', (): object => ({
   getLocale: async (): Promise<string> => 'es',
-  getTranslations: async (): Promise<ReturnType<typeof createTranslator>> =>
+  getTranslations: async (): Promise<ReturnType<typeof createTranslator<typeof es.AdminCatalog>>> =>
     createTranslator({ locale: 'es', messages: es.AdminCatalog }),
 }));
 vi.mock('@/features/products/components/product-card-actions', (): object => ({
@@ -26,12 +27,13 @@ describe('catalog presentation', (): void => {
     const html = renderToStaticMarkup(
       await CatalogToolbar({
         kind: 'products',
-        query: parseCatalogQuery({ q: 'tempera', category: id }, 'products'),
+        query: parseCatalogQuery({ q: 'tempera', category: id, inventory: 'restock' }, 'products'),
         categoryOptions: [{ id, name: 'Útiles escolares' }],
       }),
     );
     expect(html).toContain('Útiles escolares');
     expect(html).toContain(`name="category" value="${id}"`);
+    expect(html).toContain('name="inventory" value="restock"');
     expect(html).toContain('Limpiar filtros');
     expect(html).toContain('aria-label="Limpiar búsqueda"');
     expect(html).not.toContain('>Buscar<');
@@ -75,6 +77,9 @@ describe('catalog presentation', (): void => {
             priceCents: 12345,
             currency: 'EUR',
             stock: 51,
+            hasVariants: false,
+            inventorySignal: 'restock',
+            coverageDays: 7,
             status: 'out_of_stock',
             imageUrl: null,
           },
@@ -86,6 +91,9 @@ describe('catalog presentation', (): void => {
             priceCents: 200000,
             currency: 'USD',
             stock: 0,
+            hasVariants: false,
+            inventorySignal: 'outOfStock',
+            coverageDays: 0,
             status: 'active',
             imageUrl: null,
           },
@@ -97,6 +105,9 @@ describe('catalog presentation', (): void => {
             priceCents: 500,
             currency: 'USD',
             stock: 8976,
+            hasVariants: false,
+            inventorySignal: 'noSales',
+            coverageDays: null,
             status: 'active',
             imageUrl: null,
           },
@@ -109,11 +120,35 @@ describe('catalog presentation', (): void => {
     expect(html).toContain('2.000,00');
     expect(html).toContain('8.976');
     expect(html).toContain('Sin stock');
+    expect(html).toContain('Reponer · 7 d de stock');
+    expect(html).toContain('Sin ventas');
     expect(html).toContain('text-destructive');
     expect(html).toContain('€');
     expect(html).toContain('51 unidades');
     expect(html).toContain('Agotado');
     expect(html).not.toContain('line-clamp');
+  });
+  it('renders tenant-wide queue counts and hides demand queues from a catalog-only viewer', async (): Promise<void> => {
+    const inventory = {
+      counts: { outOfStock: 2, restock: 3, noSales: 4 },
+      canViewDemand: true,
+      days: 30,
+      leadTimeDays: 7,
+    };
+    const query = parseCatalogQuery(
+      { q: 'Acme', status: 'active', inventory: 'noSales' },
+      'products',
+    );
+    const html = renderToStaticMarkup(await ProductInventoryQueues({ inventory, query }));
+    expect(html).toContain('href="/dashboard/catalog/products?inventory=noSales"');
+    expect(html).toContain('href="/dashboard/catalog/products?q=Acme&amp;status=active"');
+    expect(html).toContain('Últimos 30 días');
+    const restricted = renderToStaticMarkup(
+      await ProductInventoryQueues({ inventory: { ...inventory, canViewDemand: false }, query }),
+    );
+    expect(restricted).toContain('Agotados');
+    expect(restricted).not.toContain('Reponer pronto');
+    expect(restricted).not.toContain('Sin ventas');
   });
   it('localizes missing descriptions, uses balanced proportions, and links product counts to filtered catalog', async (): Promise<void> => {
     const html = renderToStaticMarkup(
