@@ -1,5 +1,6 @@
 'use client';
 
+import { HorizontalControlRail } from '@/components/ui/horizontal-control-rail';
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
 import type { KiviConnectionReadModel, KiviMessagingStatus } from '@canaldigital/packages/core';
@@ -81,70 +82,74 @@ export function IntegrationsTabsShell({
 
   return (
     <div className="space-y-6">
-      <div
-        role="tablist"
-        aria-label={nav('label')}
-        className="flex flex-wrap items-center gap-2 border-b border-border pb-3"
-      >
-        {INTEGRATIONS_SECTIONS.map((section, index): React.JSX.Element => {
-          const active = activeId === section.id;
-          return (
-            <button
-              key={section.id}
-              ref={(node): void => {
-                tabRefs.current[section.id] = node;
-              }}
-              id={`tab-${section.id}`}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              aria-controls={section.id}
-              tabIndex={active ? 0 : -1}
-              onClick={(): void => selectSection(section.id)}
-              onKeyDown={(event): void => handleKeyDown(event, index)}
-              className={cn(
-                'inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg px-3.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
-                active
-                  ? 'bg-foreground text-background'
-                  : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-              )}
-            >
-              <span>{nav(section.labelKey)}</span>
-              {section.id === 'integration-knowledge' && knowledgeAvailable && (
-                <span
-                  className={cn(
-                    'inline-flex items-center rounded-full px-1.5 text-[11px] font-semibold tabular-nums',
-                    active ? 'bg-background/20 text-background' : 'bg-muted text-muted-foreground',
-                  )}
-                >
-                  {knowledge.length}/{maxDocuments}
-                </span>
-              )}
-              {section.id === 'integration-whatsapp' && messaging.channel === 'connected' && (
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'size-2 rounded-full',
-                    active ? 'bg-emerald-400' : 'bg-emerald-600 dark:bg-emerald-400',
-                  )}
-                />
-              )}
-              {section.id === 'integration-deliveries' && failedDeliveries > 0 && (
-                <span
-                  className={cn(
-                    'inline-flex min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold tabular-nums',
-                    active
-                      ? 'bg-background/20 text-background'
-                      : 'bg-destructive/15 text-destructive',
-                  )}
-                >
-                  {failedDeliveries}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
+      <HorizontalControlRail activeKey={activeId} className="border-b border-border pb-3">
+        <div
+          role="tablist"
+          aria-label={nav('label')}
+          className="flex w-max items-center gap-1.5 whitespace-nowrap"
+        >
+          {INTEGRATIONS_SECTIONS.map((section, index): React.JSX.Element => {
+            const active = activeId === section.id;
+            return (
+              <button
+                key={section.id}
+                ref={(node): void => {
+                  tabRefs.current[section.id] = node;
+                }}
+                id={`tab-${section.id}`}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                aria-controls={section.id}
+                tabIndex={active ? 0 : -1}
+                onClick={(): void => selectSection(section.id)}
+                onKeyDown={(event): void => handleKeyDown(event, index)}
+                className={cn(
+                  'inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-[13px] sm:px-3.5 sm:text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
+                  active
+                    ? 'bg-foreground text-background'
+                    : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                )}
+              >
+                <span>{nav(section.labelKey)}</span>
+                {section.id === 'integration-knowledge' && knowledgeAvailable && (
+                  <span
+                    className={cn(
+                      'inline-flex items-center rounded-full px-1.5 text-[11px] font-semibold tabular-nums',
+                      active
+                        ? 'bg-background/20 text-background'
+                        : 'bg-muted text-muted-foreground',
+                    )}
+                  >
+                    {knowledge.length}/{maxDocuments}
+                  </span>
+                )}
+                {section.id === 'integration-whatsapp' && messaging.channel === 'connected' && (
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'size-2 rounded-full',
+                      active ? 'bg-emerald-400' : 'bg-emerald-600 dark:bg-emerald-400',
+                    )}
+                  />
+                )}
+                {section.id === 'integration-deliveries' && failedDeliveries > 0 && (
+                  <span
+                    className={cn(
+                      'inline-flex min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold tabular-nums',
+                      active
+                        ? 'bg-background/20 text-background'
+                        : 'bg-destructive/15 text-destructive',
+                    )}
+                  >
+                    {failedDeliveries}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </HorizontalControlRail>
 
       <div className="max-w-4xl">
         {activeId === 'integration-connection' && (

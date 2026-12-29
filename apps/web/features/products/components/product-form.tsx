@@ -1,5 +1,6 @@
 'use client';
 
+import { HorizontalControlRail } from '@/components/ui/horizontal-control-rail';
 import { useActionState, useRef, useState } from 'react';
 import { TenantIdField } from '@/features/dashboard/components/tenant-scope';
 import { useTranslations } from 'next-intl';
@@ -158,52 +159,54 @@ export function ProductForm({
         }}
       />
 
-      <div
-        role="tablist"
-        aria-label={t('navLabel')}
-        className="flex gap-1.5 overflow-x-auto border-b border-border/80 pb-3"
-      >
-        {PRODUCT_FORM_SECTIONS.map((section, index): React.JSX.Element => {
-          const selected = activeSection === section.id;
-          const sectionErrors = errorCountBySection.get(section.id) ?? 0;
-          return (
-            <button
-              key={section.id}
-              ref={(el): void => {
-                tabRefs.current[section.id] = el;
-              }}
-              id={'tab-' + section.id}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              aria-controls={section.id}
-              tabIndex={selected ? 0 : -1}
-              onClick={(): void => setActiveSection(section.id)}
-              onKeyDown={(event): void => handleTabKeyDown(event, index)}
-              className={cn(
-                'inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-lg px-3.5 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
-                selected
-                  ? 'bg-foreground text-background'
-                  : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-              )}
-            >
-              <span>{t(section.labelKey)}</span>
-              {sectionErrors > 0 && (
-                <span
-                  className={cn(
-                    'inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-semibold tabular-nums',
-                    selected
-                      ? 'bg-destructive text-destructive-foreground'
-                      : 'bg-destructive/15 text-destructive',
-                  )}
-                >
-                  {sectionErrors}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
+      <HorizontalControlRail activeKey={activeSection} className="border-b border-border/80 pb-3">
+        <div
+          role="tablist"
+          aria-label={t('navLabel')}
+          className="flex w-max items-center gap-1.5 whitespace-nowrap"
+        >
+          {PRODUCT_FORM_SECTIONS.map((section, index): React.JSX.Element => {
+            const selected = activeSection === section.id;
+            const sectionErrors = errorCountBySection.get(section.id) ?? 0;
+            return (
+              <button
+                key={section.id}
+                ref={(el): void => {
+                  tabRefs.current[section.id] = el;
+                }}
+                id={'tab-' + section.id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                aria-controls={section.id}
+                tabIndex={selected ? 0 : -1}
+                onClick={(): void => setActiveSection(section.id)}
+                onKeyDown={(event): void => handleTabKeyDown(event, index)}
+                className={cn(
+                  'inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-lg px-3.5 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
+                  selected
+                    ? 'bg-foreground text-background'
+                    : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                )}
+              >
+                <span>{t(section.labelKey)}</span>
+                {sectionErrors > 0 && (
+                  <span
+                    className={cn(
+                      'inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-semibold tabular-nums',
+                      selected
+                        ? 'bg-destructive text-destructive-foreground'
+                        : 'bg-destructive/15 text-destructive',
+                    )}
+                  >
+                    {sectionErrors}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </HorizontalControlRail>
 
       <fieldset disabled={pending} aria-busy={pending} className="min-w-0 disabled:opacity-70">
         <ProductFormFields

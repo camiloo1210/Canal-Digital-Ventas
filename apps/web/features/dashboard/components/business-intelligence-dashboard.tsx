@@ -1,5 +1,6 @@
 'use client';
 
+import { HorizontalControlRail } from '@/components/ui/horizontal-control-rail';
 import * as React from 'react';
 import { TenantLink as Link } from '@/features/dashboard/components/tenant-scope';
 import { useLocale, useTranslations } from 'next-intl';
@@ -166,63 +167,65 @@ export function BusinessIntelligenceDashboard({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
-        <div
-          role="tablist"
-          aria-label={t('areasLabel')}
-          className="grid w-full grid-cols-3 items-stretch gap-1.5 sm:flex sm:w-auto sm:flex-wrap"
-        >
-          {AREAS.map((area, index): React.JSX.Element => {
-            const active = activeArea === area;
-            return (
-              <button
-                key={area}
-                ref={(node): void => {
-                  tabRefs.current[area] = node;
-                }}
-                id={`bi-tab-${area}`}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                aria-controls={`bi-${area}`}
-                tabIndex={active ? 0 : -1}
-                onClick={(): void => selectArea(area)}
-                onKeyDown={(event): void => handleTabKeyDown(event, index)}
-                className={cn(
-                  'inline-flex min-h-11 min-w-0 cursor-pointer items-center justify-center gap-1 rounded-lg px-2 text-[13px] leading-tight font-medium sm:gap-2 sm:px-3.5 sm:text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
-                  active
-                    ? 'bg-primary text-primary-foreground'
-                    : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-                )}
-              >
-                <span>{t(`areas.${area}`)}</span>
-                {area === 'inventory' && report.restockCount > 0 && (
-                  <span
-                    className={cn(
-                      'inline-flex min-w-5 shrink-0 items-center justify-center rounded-full px-1 text-xs font-semibold tabular-nums',
-                      active
-                        ? 'bg-primary-foreground/20 text-primary-foreground'
-                        : 'bg-warning/15 text-foreground',
-                    )}
-                  >
-                    {count.format(report.restockCount)}
-                  </span>
-                )}
-                {area === 'logistics' && report.orderFlow.stuckCount > 0 && (
-                  <span
-                    className={cn(
-                      'inline-flex min-w-5 shrink-0 items-center justify-center rounded-full px-1 text-xs font-semibold tabular-nums',
-                      active
-                        ? 'bg-primary-foreground/20 text-primary-foreground'
-                        : 'bg-destructive/12 text-destructive',
-                    )}
-                  >
-                    {count.format(report.orderFlow.stuckCount)}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
+        <HorizontalControlRail activeKey={activeArea}>
+          <div
+            role="tablist"
+            aria-label={t('areasLabel')}
+            className="flex w-max items-center gap-1.5 whitespace-nowrap"
+          >
+            {AREAS.map((area, index): React.JSX.Element => {
+              const active = activeArea === area;
+              return (
+                <button
+                  key={area}
+                  ref={(node): void => {
+                    tabRefs.current[area] = node;
+                  }}
+                  id={`bi-tab-${area}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  aria-controls={`bi-${area}`}
+                  tabIndex={active ? 0 : -1}
+                  onClick={(): void => selectArea(area)}
+                  onKeyDown={(event): void => handleTabKeyDown(event, index)}
+                  className={cn(
+                    'inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium sm:px-3.5 sm:text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
+                    active
+                      ? 'bg-primary text-primary-foreground'
+                      : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                  )}
+                >
+                  <span>{t(`areas.${area}`)}</span>
+                  {area === 'inventory' && report.restockCount > 0 && (
+                    <span
+                      className={cn(
+                        'inline-flex min-w-5 shrink-0 items-center justify-center rounded-full px-1 text-xs font-semibold tabular-nums',
+                        active
+                          ? 'bg-primary-foreground/20 text-primary-foreground'
+                          : 'bg-warning/15 text-foreground',
+                      )}
+                    >
+                      {count.format(report.restockCount)}
+                    </span>
+                  )}
+                  {area === 'logistics' && report.orderFlow.stuckCount > 0 && (
+                    <span
+                      className={cn(
+                        'inline-flex min-w-5 shrink-0 items-center justify-center rounded-full px-1 text-xs font-semibold tabular-nums',
+                        active
+                          ? 'bg-primary-foreground/20 text-primary-foreground'
+                          : 'bg-destructive/12 text-destructive',
+                      )}
+                    >
+                      {count.format(report.orderFlow.stuckCount)}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </HorizontalControlRail>
         <div className="flex flex-wrap items-center gap-3">
           <p className="text-xs text-muted-foreground tabular-nums">{periodRangeLabel}</p>
           {filters}

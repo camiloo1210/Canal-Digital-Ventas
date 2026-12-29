@@ -1,3 +1,4 @@
+import { HorizontalControlRail } from '@/components/ui/horizontal-control-rail';
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
@@ -46,28 +47,33 @@ export async function SellerOrdersScreen({
           </header>
 
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <nav aria-label={t('quickFilters')} className="flex flex-wrap items-center gap-1.5">
-              {quickOrderStatuses.map((status): React.JSX.Element => (
-                <Link
-                  key={status}
-                  href={sellerOrdersHref(query, { status, page: 1, order: null })}
-                  aria-current={query.status === status ? 'page' : undefined}
-                  className="inline-flex min-h-11 items-center rounded-lg border border-border bg-card px-2.5 text-[13px] font-medium text-foreground/85 transition-colors outline-none hover:bg-muted/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:border-primary aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary motion-reduce:transition-none sm:px-3.5 sm:text-sm"
-                >
-                  {status === 'all' ? t('allStatuses') : t('views.' + status)}
-                </Link>
-              ))}
-              {!quickOrderStatuses.some((value): boolean => value === query.status) && (
-                <span
-                  aria-current="page"
-                  className="inline-flex min-h-11 items-center rounded-lg border border-primary bg-primary/10 px-2.5 text-sm font-medium text-primary"
-                >
-                  {t('views.' + query.status)}
-                </span>
-              )}
-            </nav>
+            <HorizontalControlRail activeKey={query.status}>
+              <nav
+                aria-label={t('quickFilters')}
+                className="flex w-max items-center gap-1.5 whitespace-nowrap"
+              >
+                {quickOrderStatuses.map((status): React.JSX.Element => (
+                  <Link
+                    key={status}
+                    href={sellerOrdersHref(query, { status, page: 1, order: null })}
+                    aria-current={query.status === status ? 'page' : undefined}
+                    className="inline-flex min-h-11 items-center rounded-lg border border-border bg-card px-2.5 text-[13px] font-medium text-foreground/85 transition-colors outline-none hover:bg-muted/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:border-primary aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary motion-reduce:transition-none sm:px-3.5 sm:text-sm"
+                  >
+                    {status === 'all' ? t('allStatuses') : t('views.' + status)}
+                  </Link>
+                ))}
+                {!quickOrderStatuses.some((value): boolean => value === query.status) && (
+                  <span
+                    aria-current="page"
+                    className="inline-flex min-h-11 items-center rounded-lg border border-primary bg-primary/10 px-2.5 text-sm font-medium text-primary"
+                  >
+                    {t('views.' + query.status)}
+                  </span>
+                )}
+              </nav>
+            </HorizontalControlRail>
 
-            <div className="order-first flex min-w-0 flex-wrap items-center gap-2 lg:order-none lg:flex-nowrap">
+            <div className="flex min-w-0 flex-wrap items-center gap-2 lg:flex-nowrap">
               <SellerOrdersSearch
                 key={`${query.q}:${query.status}:${query.priority}:${tenantId}`}
                 initialQuery={query.q}

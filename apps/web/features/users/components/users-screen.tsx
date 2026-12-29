@@ -1,3 +1,4 @@
+import { HorizontalControlRail } from '@/components/ui/horizontal-control-rail';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import {
@@ -58,40 +59,44 @@ export async function UsersScreen({
             </p>
           </header>
           <Tabs defaultValue="roles" className="min-w-0 gap-6">
-            <TabsList
-              className="h-auto max-w-full flex-wrap justify-start gap-2 bg-transparent p-0"
-              aria-label={t('tabs.label')}
-            >
-              <TabsTrigger
-                value="roles"
-                className="min-h-10 gap-2 rounded-lg border border-transparent px-3.5 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring data-active:border-border data-active:bg-card data-active:shadow-xs"
+            <HorizontalControlRail>
+              <TabsList
+                className="h-auto w-max justify-start gap-1.5 bg-transparent p-0"
+                aria-label={t('tabs.label')}
               >
-                <span>{t('tabs.roles')}</span>
-                <span className="text-xs text-muted-foreground tabular-nums">{roles.length}</span>
-              </TabsTrigger>
-              <TabsTrigger
-                value="invitations"
-                className="min-h-10 gap-2 rounded-lg border border-transparent px-3.5 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring data-active:border-border data-active:bg-card data-active:shadow-xs"
-              >
-                <span>{t('tabs.invitations')}</span>
-                <span className="text-xs text-muted-foreground tabular-nums">
-                  {invitations.length}
-                </span>
-              </TabsTrigger>
-              <TabsTrigger
-                value="members"
-                className="min-h-10 gap-2 rounded-lg border border-transparent px-3.5 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring data-active:border-border data-active:bg-card data-active:shadow-xs"
-              >
-                <span>{t('tabs.members')}</span>
-                <span className="text-xs text-muted-foreground tabular-nums">{members.length}</span>
-              </TabsTrigger>
-              <TabsTrigger
-                value="demographics"
-                className="min-h-10 rounded-lg border border-transparent px-3.5 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring data-active:border-border data-active:bg-card data-active:shadow-xs"
-              >
-                {t('tabs.demographics')}
-              </TabsTrigger>
-            </TabsList>
+                <TabsTrigger
+                  value="roles"
+                  className="min-h-11 shrink-0 gap-2 rounded-lg border border-transparent px-3.5 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring data-active:border-border data-active:bg-card data-active:shadow-xs"
+                >
+                  <span>{t('tabs.roles')}</span>
+                  <span className="text-xs text-muted-foreground tabular-nums">{roles.length}</span>
+                </TabsTrigger>
+                <TabsTrigger
+                  value="invitations"
+                  className="min-h-11 shrink-0 gap-2 rounded-lg border border-transparent px-3.5 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring data-active:border-border data-active:bg-card data-active:shadow-xs"
+                >
+                  <span>{t('tabs.invitations')}</span>
+                  <span className="text-xs text-muted-foreground tabular-nums">
+                    {invitations.length}
+                  </span>
+                </TabsTrigger>
+                <TabsTrigger
+                  value="members"
+                  className="min-h-11 shrink-0 gap-2 rounded-lg border border-transparent px-3.5 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring data-active:border-border data-active:bg-card data-active:shadow-xs"
+                >
+                  <span>{t('tabs.members')}</span>
+                  <span className="text-xs text-muted-foreground tabular-nums">
+                    {members.length}
+                  </span>
+                </TabsTrigger>
+                <TabsTrigger
+                  value="demographics"
+                  className="min-h-11 shrink-0 rounded-lg border border-transparent px-3.5 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring data-active:border-border data-active:bg-card data-active:shadow-xs"
+                >
+                  {t('tabs.demographics')}
+                </TabsTrigger>
+              </TabsList>
+            </HorizontalControlRail>
             <TabsContent value="roles" className="border-t pt-6">
               <RolesPanel roles={roles} />
             </TabsContent>

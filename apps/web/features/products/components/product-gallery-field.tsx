@@ -5,7 +5,6 @@ import Image from 'next/image';
 import { ImageIcon, RotateCcw, Star, Upload, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Field, FieldDescription, FieldError } from '@/components/ui/field';
 import { useTenantId } from '@/features/dashboard/components/tenant-scope';
 import { createClient } from '@/lib/supabase/client';
@@ -349,7 +348,7 @@ export function ProductGalleryField({
       )}
 
       <Field data-invalid={Boolean(error)} className="gap-2">
-        <Input
+        <input
           ref={inputRef}
           id="image"
           type="file"
