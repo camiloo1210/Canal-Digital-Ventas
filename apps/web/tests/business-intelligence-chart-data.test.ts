@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { BusinessIntelligenceReport } from '@canaldigital/packages/core';
-import { findIntelligenceDay } from '@/features/dashboard/components/business-intelligence-chart-data';
+import {
+  findIntelligenceDay,
+  intelligenceBarSignal,
+} from '@/features/dashboard/components/business-intelligence-chart-data';
 
 const daily: BusinessIntelligenceReport['daily'] = [
   {
@@ -16,6 +19,15 @@ const daily: BusinessIntelligenceReport['daily'] = [
 ];
 
 describe('chart payload boundary', (): void => {
+  it('distinguishes meaningful changes, zero baselines and loss days', (): void => {
+    expect(intelligenceBarSignal(10, 8, 2, false)).toBe('ahead');
+    expect(intelligenceBarSignal(0, 8, 2, false)).toBe('behind');
+    expect(intelligenceBarSignal(0, 0, 0, false)).toBe('uncompared');
+    expect(intelligenceBarSignal(10, 0, 0, false)).toBe('uncompared');
+    expect(intelligenceBarSignal(0, 0, 2, false)).toBe('even');
+    expect(intelligenceBarSignal(-5, -10, 1, true)).toBe('behind');
+    expect(intelligenceBarSignal(-5, 0, 0, true)).toBe('behind');
+  });
   it('resolves chart dates only against the trusted report', (): void => {
     expect(findIntelligenceDay('2026-10-24', daily)).toBe(daily[0]);
     expect(findIntelligenceDay({ date: '2026-10-24', revenueCents: 'invalid' }, daily)).toBe(

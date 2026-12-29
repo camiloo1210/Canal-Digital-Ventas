@@ -98,14 +98,23 @@ export function BusinessIntelligenceRanking({
                       </span>
                     </div>
                     <div className="pl-6">
-                      <div
-                        className="h-2.5 w-full overflow-hidden rounded-full bg-muted"
-                        aria-hidden="true"
-                      >
+                      <div className="mx-1.5 h-1.5 rounded-full bg-muted" aria-hidden="true">
                         <div
-                          className={cn('h-full rounded-full', RANK_COLORS[index] ?? 'bg-primary')}
+                          className={cn(
+                            'relative h-full rounded-full',
+                            RANK_COLORS[index] ?? 'bg-primary',
+                          )}
                           style={{ width: `${pct}%` }}
-                        />
+                        >
+                          {value > 0 && (
+                            <span
+                              className={cn(
+                                'absolute top-1/2 right-0 size-3 -translate-y-1/2 translate-x-1/2 rounded-full ring-2 ring-card',
+                                RANK_COLORS[index] ?? 'bg-primary',
+                              )}
+                            />
+                          )}
+                        </div>
                       </div>
                     </div>
                   </li>

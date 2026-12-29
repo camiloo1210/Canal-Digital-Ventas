@@ -100,10 +100,10 @@ export function BusinessIntelligenceOrders({ flow }: { flow: OrderFlowReport }):
               {t('stuckTitle')}
             </h3>
             <Link
-              href="/dashboard/orders"
+              href="/dashboard/orders?priority=overdue"
               className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
             >
-              {t('viewOrders')}
+              {t('viewOverdueOrders')}
               <ArrowUpRight className="size-4" aria-hidden="true" />
             </Link>
           </div>
@@ -119,9 +119,12 @@ export function BusinessIntelligenceOrders({ flow }: { flow: OrderFlowReport }):
                   className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
                 >
                   <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-                    <span className="font-mono text-sm font-medium text-foreground [overflow-wrap:anywhere]">
+                    <Link
+                      href={`/dashboard/orders?priority=overdue&order=${order.id}`}
+                      className="inline-flex min-h-11 items-center font-mono text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring [overflow-wrap:anywhere]"
+                    >
                       {order.orderNumber}
-                    </span>
+                    </Link>
                     <Badge variant="destructive">{t(`flowStatus.${order.status}`)}</Badge>
                   </div>
                   <p className="text-sm text-muted-foreground tabular-nums">

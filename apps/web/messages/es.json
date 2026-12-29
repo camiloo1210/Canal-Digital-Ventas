@@ -45,6 +45,15 @@
     "unavailable": "El servicio no está disponible temporalmente. Inténtalo de nuevo en unos momentos."
   },
   "BusinessIntelligence": {
+    "barSignal": {
+      "ahead": "Por encima",
+      "even": "Igual",
+      "uncompared": "Sin base",
+      "behind": "Por debajo"
+    },
+    "signalLossOrDrop": "Caída o pérdida",
+    "comparisonSignals": "Días por señal",
+    "viewOverdueOrders": "Ver atrasados",
     "shortComparison": "{percent} vs. anterior",
     "restockLeadSummary": "Plazo: {count, plural, one {# día} other {# días}}",
     "attentionTitle": "Requiere atención",
@@ -196,7 +205,7 @@
     "legend": "Leyenda del gráfico",
     "currentPeriod": "Período actual",
     "previousPeriod": "Período anterior",
-    "comparisonHelp": "Barras: cada día del período actual. Línea discontinua: día equivalente del período anterior. Consulta los valores exactos al interactuar o en la tabla.",
+    "comparisonHelp": "Cada barra compara ese día con su equivalente del período anterior. El rojo también identifica días con pérdida en el gráfico de beneficio.",
     "rankingTitle": "Productos que impulsan tus ventas",
     "rankingHelp": "Los 5 primeros, ordenados por ventas o unidades.",
     "rankingMetric": "Orden del ranking",

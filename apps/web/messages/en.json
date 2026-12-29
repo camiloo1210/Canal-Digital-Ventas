@@ -45,6 +45,15 @@
     "unavailable": "The service is temporarily unavailable. Please try again shortly."
   },
   "BusinessIntelligence": {
+    "barSignal": {
+      "ahead": "Ahead",
+      "even": "Unchanged",
+      "uncompared": "No baseline",
+      "behind": "Behind"
+    },
+    "signalLossOrDrop": "Decline or loss",
+    "comparisonSignals": "Days by signal",
+    "viewOverdueOrders": "View overdue orders",
     "shortComparison": "{percent} vs. prior",
     "restockLeadSummary": "Lead time: {count, plural, one {# day} other {# days}}",
     "attentionTitle": "Needs attention",
@@ -196,7 +205,7 @@
     "legend": "Chart legend",
     "currentPeriod": "Current period",
     "previousPeriod": "Previous period",
-    "comparisonHelp": "Bars: each day in the current period. Dashed line: the corresponding day in the previous period. Interact or open the table for exact values.",
+    "comparisonHelp": "Each bar compares the day with its equivalent in the prior period. Red also marks losses in the profit chart.",
     "rankingTitle": "Products driving your sales",
     "rankingHelp": "Your top 5, ranked by sales or units.",
     "rankingMetric": "Product ranking metric",
