@@ -1,8 +1,10 @@
 import { z } from 'zod';
 import {
+  CUSTOMER_ACTIVITY_GROUPS,
   DEFAULT_INVENTORY_LEAD_TIME_DAYS,
   DEFAULT_INVENTORY_LOOKBACK_DAYS,
   MAX_INTELLIGENCE_DAYS,
+  type CustomerActivitySelection,
   type IntelligenceQuery,
 } from '@canaldigital/packages/core';
 
@@ -18,6 +20,21 @@ const positiveDays = z
   .transform(Number)
   .pipe(z.number().int().min(1).max(90));
 const isoDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const customerGroup = z.enum(CUSTOMER_ACTIVITY_GROUPS).optional().catch(undefined);
+const customerPage = z
+  .string()
+  .regex(/^[1-9]\d{0,8}$/)
+  .transform(Number)
+  .catch(1);
+
+export function parseCustomerActivitySelection(
+  params: IntelligenceSearchParams,
+): CustomerActivitySelection {
+  return {
+    group: customerGroup.parse(params.customerGroup),
+    page: customerPage.parse(params.customerPage),
+  };
+}
 
 function dayStart(value: string): number | null {
   const time = Date.parse(`${value}T00:00:00Z`);

@@ -94,6 +94,39 @@
     "averageOrderHelp": "Ingresos de productos por pedido pagado en la moneda de la tienda.",
     "returningBuyers": "Clientes que vuelven a comprar",
     "returningBuyersHelp": "Compradores del período con alguna compra antes del inicio.",
+    "customers": {
+      "title": "Actividad de clientes",
+      "asOf": "Al {date}",
+      "groups": "Segmentos de clientes",
+      "top": {
+        "label": "Más compras",
+        "basis": "En el período",
+        "heading": "Ranking por pedidos pagados",
+        "empty": "Ningún cliente tiene pedidos pagados en este período."
+      },
+      "followUp": {
+        "label": "Seguimiento",
+        "basis": "{min}–{max} días",
+        "heading": "Clientes para contactar",
+        "empty": "Ningún cliente está en el tramo de seguimiento."
+      },
+      "lapsed": {
+        "label": "Sin compras",
+        "basis": "{min}+ días",
+        "heading": "Clientes que dejaron de comprar",
+        "empty": "Ningún cliente lleva tanto tiempo sin comprar."
+      },
+      "orders": "{count, plural, one {# pedido} other {# pedidos}}",
+      "idleDays": "{count, plural, one {# día sin compra} other {# días sin compra}}",
+      "lastPurchase": "Última compra el {date}",
+      "openOrder": "Abrir último pedido pagado",
+      "range": "{from, number}–{to, number} de {total, number}",
+      "pagination": "Páginas de clientes",
+      "previous": "Página anterior",
+      "next": "Página siguiente",
+      "page": "{page, number} de {pages, number}"
+    },
+    "conversionPendingLabel": "Conversión pendiente",
     "conversionPending": "Tasa de conversión · Requiere medir las visitas que terminan en compra.",
     "refunds": "Monto reembolsado",
     "refundsHelp": "Reembolsos registrados hasta hoy de pedidos del período en la moneda de la tienda.",

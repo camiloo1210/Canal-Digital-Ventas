@@ -94,6 +94,39 @@
     "averageOrderHelp": "Merchandise revenue per paid order in the store currency.",
     "returningBuyers": "Returning customers",
     "returningBuyersHelp": "Customers who purchased during the period and had purchased before it began.",
+    "customers": {
+      "title": "Customer activity",
+      "asOf": "As of {date}",
+      "groups": "Customer segments",
+      "top": {
+        "label": "Top buyers",
+        "basis": "In this period",
+        "heading": "Ranked by paid orders",
+        "empty": "No customers placed paid orders in this period."
+      },
+      "followUp": {
+        "label": "Follow up",
+        "basis": "{min}–{max} days",
+        "heading": "Customers to contact",
+        "empty": "No customers are due for follow-up."
+      },
+      "lapsed": {
+        "label": "Lapsed buyers",
+        "basis": "{min}+ days",
+        "heading": "Customers who stopped buying",
+        "empty": "No customers have gone this long without a purchase."
+      },
+      "orders": "{count, plural, one {# order} other {# orders}}",
+      "idleDays": "{count, plural, one {# day since purchase} other {# days since purchase}}",
+      "lastPurchase": "Last purchase on {date}",
+      "openOrder": "Open last paid order",
+      "range": "{from, number}–{to, number} of {total, number}",
+      "pagination": "Customer pages",
+      "previous": "Previous page",
+      "next": "Next page",
+      "page": "{page, number} of {pages, number}"
+    },
+    "conversionPendingLabel": "Conversion pending",
     "conversionPending": "Conversion rate · Requires tracking which visits result in a purchase.",
     "refunds": "Refunded amount",
     "refundsHelp": "Refunds recorded to date for orders placed during the period in the store currency.",

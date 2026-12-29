@@ -3,11 +3,15 @@ import { describe, it, expect, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { NextIntlClientProvider, createTranslator } from 'next-intl';
 import { DashboardOverviewFilters } from '@/features/dashboard/components/dashboard-overview-filters';
-import { parseIntelligencePeriod } from '@/features/dashboard/queries/business-intelligence-query';
+import {
+  parseCustomerActivitySelection,
+  parseIntelligencePeriod,
+  parseIntelligenceQuery,
+} from '@/features/dashboard/queries/business-intelligence-query';
 import { BusinessIntelligenceFilters } from '@/features/dashboard/components/business-intelligence-filters';
-import { parseIntelligenceQuery } from '@/features/dashboard/queries/business-intelligence-query';
 import { visibleIntelligenceProducts } from '@/features/dashboard/components/business-intelligence-products';
 import { BusinessIntelligenceDashboard } from '@/features/dashboard/components/business-intelligence-dashboard';
+import { TenantScope } from '@/features/dashboard/components/tenant-scope';
 import { analyzeBusinessIntelligence } from '@/dashboard/domain/business-intelligence';
 import es from '@/messages/es.json';
 
@@ -63,6 +67,65 @@ const report = analyzeBusinessIntelligence(
 );
 
 describe('business intelligence delivery', (): void => {
+  it('keeps the customer queues in Sales, preserves the business and period, and links to the last paid order', (): void => {
+    expect(
+      parseCustomerActivitySelection({ customerGroup: 'followUp', customerPage: '2' }),
+    ).toEqual({
+      group: 'followUp',
+      page: 2,
+    });
+    expect(parseCustomerActivitySelection({ customerGroup: ['top'], customerPage: '-2' })).toEqual({
+      group: undefined,
+      page: 1,
+    });
+    const tenant = '829f651b-3db4-4dc5-baa8-f16369083ba1';
+    const lastOrder = '34aed711-92ac-4e82-9814-08b1db7a6556';
+    const html = renderToStaticMarkup(
+      <NextIntlClientProvider locale="es" messages={es} timeZone="UTC">
+        <TenantScope tenantId={tenant}>
+          <BusinessIntelligenceDashboard
+            initialArea="sales"
+            report={{
+              ...report,
+              query: { ...report.query, endDate: '2026-10-24' },
+              customerActivity: {
+                asOf: '2026-10-24',
+                pageSize: 5,
+                followUpDays: 30,
+                lapsedDays: 60,
+                groups: {
+                  followUp: {
+                    total: 6,
+                    page: 1,
+                    firstCustomerName: 'Ada Contreras',
+                    maxOrders: 0,
+                    rows: [
+                      {
+                        name: 'Ada Contreras',
+                        lastOrderId: lastOrder,
+                        lastPurchaseDate: '2026-09-24',
+                        daysSincePurchase: 30,
+                        periodOrders: 0,
+                        rank: 1,
+                      },
+                    ],
+                  },
+                },
+              },
+            }}
+          />
+        </TenantScope>
+      </NextIntlClientProvider>,
+    );
+    expect(html).toContain('Actividad de clientes');
+    expect(html).toContain('Clientes para contactar');
+    expect(html).toContain('30 días sin compra');
+    expect(html).toContain(
+      `from=2026-09-25&amp;to=2026-10-24&amp;customerPage=2&amp;tenant=${tenant}#bi-sales`,
+    );
+    expect(html).toContain(`/dashboard/orders?order=${lastOrder}&amp;tenant=${tenant}`);
+    expect(html).not.toContain('NaN');
+  });
   it('parses GET primitives and safely defaults malformed and repeated values', (): void => {
     expect(
       parseIntelligenceQuery({ days: '90', leadTimeDays: '14', targetCoverageDays: '45' }),
@@ -117,6 +180,7 @@ describe('business intelligence delivery', (): void => {
       </NextIntlClientProvider>,
     );
     expect(salesHtml).toContain('Sin ventas en este período');
+    expect(salesHtml).not.toContain('Actividad de clientes');
     expect(summaryHtml).toContain('Evolución de las ventas');
     expect(summaryHtml).toContain('Requiere atención');
     expect(summaryHtml).toContain('Cómo calculamos los indicadores');

@@ -20,6 +20,7 @@ const props = {
   userId: 'actor',
   tenantId: 'tenant',
   query: { days: 90 as const, leadTimeDays: 14, targetCoverageDays: 45 },
+  customers: { page: 1 },
 };
 
 describe('business intelligence recovery', (): void => {
@@ -28,7 +29,7 @@ describe('business intelligence recovery', (): void => {
     const html = renderToStaticMarkup(await BusinessIntelligenceResults(props));
     expect(html).toContain('Análisis no disponible');
     expect(html).not.toContain('Sin ventas en este período');
-    expect(mocks.find).toHaveBeenLastCalledWith('actor', 'tenant', props.query);
+    expect(mocks.find).toHaveBeenLastCalledWith('actor', 'tenant', props.query, props.customers);
   });
   it('masks infrastructure failures and retries with the same scenario', async (): Promise<void> => {
     mocks.find.mockRejectedValue(new Error('private database detail'));

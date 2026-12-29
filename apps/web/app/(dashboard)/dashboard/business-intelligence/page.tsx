@@ -4,6 +4,7 @@ import { PageHeader } from '@/components/page-header';
 import { requireDashboardPermission } from '@/features/dashboard/queries/dashboard-context.query';
 import { UserPermission } from '@canaldigital/packages/core';
 import {
+  parseCustomerActivitySelection,
   parseIntelligenceQuery,
   todayIso,
   type IntelligenceSearchParams,
@@ -31,6 +32,7 @@ export default async function BusinessIntelligencePage({
     tenantParam(params.tenant),
   );
   const query = parseIntelligenceQuery(params);
+  const customers = parseCustomerActivitySelection(params);
   const t = await getTranslations('BusinessIntelligence');
   return (
     <TenantScope tenantId={tenantId}>
@@ -49,7 +51,12 @@ export default async function BusinessIntelligencePage({
             key={intelligenceQueryKey(query)}
             fallback={<BusinessIntelligenceSkeleton label={t('loading')} />}
           >
-            <BusinessIntelligenceResults userId={userId} tenantId={tenantId} query={query} />
+            <BusinessIntelligenceResults
+              userId={userId}
+              tenantId={tenantId}
+              query={query}
+              customers={customers}
+            />
           </React.Suspense>
         </div>
       </div>

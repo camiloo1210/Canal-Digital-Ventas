@@ -19,7 +19,11 @@ import {
   Wallet,
   type LucideIcon,
 } from 'lucide-react';
-import type { BusinessIntelligenceReport, IntelligenceSignal } from '@canaldigital/packages/core';
+import type {
+  BusinessIntelligenceReport,
+  CustomerActivityGroup,
+  IntelligenceSignal,
+} from '@canaldigital/packages/core';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { BusinessIntelligenceChart } from '@/features/dashboard/components/business-intelligence-chart';
@@ -30,6 +34,7 @@ import {
 import { BusinessIntelligenceRanking } from '@/features/dashboard/components/business-intelligence-ranking';
 import { BusinessIntelligenceAdvisor } from '@/features/dashboard/components/business-intelligence-advisor';
 import { BusinessIntelligenceOrders } from '@/features/dashboard/components/business-intelligence-orders';
+import { BusinessIntelligenceCustomers } from '@/features/dashboard/components/business-intelligence-customers';
 import { intelligenceQueryKey } from '@/features/dashboard/utils/business-intelligence-range';
 import { BusinessIntelligenceProducts } from '@/features/dashboard/components/business-intelligence-products';
 import {
@@ -77,10 +82,12 @@ export function BusinessIntelligenceDashboard({
   report,
   filters,
   initialArea = 'summary',
+  customerGroup,
 }: {
   report: BusinessIntelligenceReport;
   filters?: React.ReactNode;
   initialArea?: BusinessIntelligenceArea;
+  customerGroup?: CustomerActivityGroup;
 }): React.JSX.Element {
   const t = useTranslations('BusinessIntelligence');
   const locale = useLocale();
@@ -100,7 +107,7 @@ export function BusinessIntelligenceDashboard({
   const selectArea = (area: BusinessIntelligenceArea): void => {
     setActiveArea(area);
     if (typeof window !== 'undefined' && window.history?.replaceState) {
-      const hash = area === 'summary' ? '' : `#bi-${area}`;
+      const hash = area === 'summary' && !customerGroup ? '' : `#bi-${area}`;
       const nextUrl = `${window.location.pathname}${window.location.search}${hash}`;
       window.history.replaceState(null, '', nextUrl);
     }
@@ -351,9 +358,16 @@ export function BusinessIntelligenceDashboard({
         <section id="bi-sales" role="tabpanel" aria-labelledby="bi-tab-sales" className="space-y-5">
           <SectionHeader
             title={t('areas.sales')}
-            pendingLabel={t('pendingMetricsLabel')}
+            pendingLabel={t('conversionPendingLabel')}
             pendingNotes={[t('conversionPending')]}
           />
+          {report.customerActivity && (
+            <BusinessIntelligenceCustomers
+              activity={report.customerActivity}
+              query={report.query}
+              group={customerGroup}
+            />
+          )}
           <ReportMetrics
             metrics={[
               {

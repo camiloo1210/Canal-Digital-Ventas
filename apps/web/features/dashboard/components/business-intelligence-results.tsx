@@ -1,6 +1,10 @@
 import * as React from 'react';
 import { getTranslations } from 'next-intl/server';
-import type { BusinessIntelligenceReport, IntelligenceQuery } from '@canaldigital/packages/core';
+import type {
+  BusinessIntelligenceReport,
+  CustomerActivitySelection,
+  IntelligenceQuery,
+} from '@canaldigital/packages/core';
 import { getBusinessIntelligenceReadRepository } from '@/features/dashboard/di/dashboard.di';
 import { TenantParamField } from '@/features/dashboard/components/tenant-scope';
 import { BusinessIntelligenceDashboard } from '@/features/dashboard/components/business-intelligence-dashboard';
@@ -12,18 +16,25 @@ export async function BusinessIntelligenceResults({
   userId,
   tenantId,
   query,
+  customers,
   filters,
 }: {
   userId: string;
   tenantId: string;
   query: IntelligenceQuery;
+  customers: CustomerActivitySelection;
   filters?: React.ReactNode;
 }): Promise<React.JSX.Element> {
   const t = await getTranslations('BusinessIntelligence');
   let report: BusinessIntelligenceReport | null = null;
   let failed = false;
   try {
-    report = await getBusinessIntelligenceReadRepository().findForManager(userId, tenantId, query);
+    report = await getBusinessIntelligenceReadRepository().findForManager(
+      userId,
+      tenantId,
+      query,
+      customers,
+    );
   } catch (error: unknown) {
     console.error('[BusinessIntelligence]', error);
     failed = true;
@@ -47,6 +58,12 @@ export async function BusinessIntelligenceResults({
               )}
               <input type="hidden" name="leadTimeDays" value={query.leadTimeDays} />
               <input type="hidden" name="targetCoverageDays" value={query.targetCoverageDays} />
+              {customers.group && (
+                <>
+                  <input type="hidden" name="customerGroup" value={customers.group} />
+                  <input type="hidden" name="customerPage" value={customers.page} />
+                </>
+              )}
               <Button type="submit" variant="outline" className="mt-3 min-h-11">
                 {t('retry')}
               </Button>
@@ -55,5 +72,12 @@ export async function BusinessIntelligenceResults({
         </AlertDescription>
       </Alert>
     );
-  return <BusinessIntelligenceDashboard report={report} filters={filters} />;
+  return (
+    <BusinessIntelligenceDashboard
+      report={report}
+      filters={filters}
+      initialArea={customers.group ? 'sales' : 'summary'}
+      customerGroup={customers.group}
+    />
+  );
 }
