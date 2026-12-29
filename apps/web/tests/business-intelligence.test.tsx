@@ -67,6 +67,22 @@ const report = analyzeBusinessIntelligence(
 );
 
 describe('business intelligence delivery', (): void => {
+  it.each(['summary', 'sales', 'finance', 'inventory', 'logistics'] as const)(
+    'renders one AI request with the %s scope and applied dates',
+    (scope): void => {
+      const html = renderToStaticMarkup(
+        <NextIntlClientProvider locale="es" messages={es} timeZone="UTC">
+          <BusinessIntelligenceDashboard report={report} initialArea={scope} />
+        </NextIntlClientProvider>,
+      );
+      const fields = html.match(/<input[^>]*name="scope"[^>]*>/g);
+      expect(fields).toHaveLength(1);
+      expect(fields?.[0]).toContain(`value="${scope}"`);
+      expect(html).toContain(es.BusinessIntelligence.advisorScope[scope]);
+      expect(html).toContain('name="from" value="2026-09-25"');
+      expect(html).toContain('name="to" value="2026-10-24"');
+    },
+  );
   it('keeps the customer queues in Sales, preserves the business and period, and links to the last paid order', (): void => {
     expect(
       parseCustomerActivitySelection({ customerGroup: 'followUp', customerPage: '2' }),

@@ -2,7 +2,7 @@
 
 import { HorizontalControlRail } from '@/components/ui/horizontal-control-rail';
 import * as React from 'react';
-import { TenantLink as Link } from '@/features/dashboard/components/tenant-scope';
+import { TenantLink as Link, useTenantId } from '@/features/dashboard/components/tenant-scope';
 import { useLocale, useTranslations } from 'next-intl';
 import {
   ArrowDownRight,
@@ -20,6 +20,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type {
+  AdviceScope,
   BusinessIntelligenceReport,
   CustomerActivityGroup,
   IntelligenceSignal,
@@ -43,7 +44,7 @@ import {
 } from '@/features/dashboard/components/business-intelligence-format';
 import { cn } from '@/lib/utils';
 
-export type BusinessIntelligenceArea = 'summary' | 'sales' | 'finance' | 'inventory' | 'logistics';
+export type BusinessIntelligenceArea = AdviceScope;
 
 const AREAS: readonly BusinessIntelligenceArea[] = [
   'summary',
@@ -91,6 +92,7 @@ export function BusinessIntelligenceDashboard({
 }): React.JSX.Element {
   const t = useTranslations('BusinessIntelligence');
   const locale = useLocale();
+  const tenantId = useTenantId();
   const [activeArea, setActiveArea] = React.useState<BusinessIntelligenceArea>(initialArea);
   const tabRefs = React.useRef<Record<string, HTMLButtonElement | null>>({});
 
@@ -170,6 +172,17 @@ export function BusinessIntelligenceDashboard({
           to: shortDate(report.daily[report.daily.length - 1].date),
         })
       : t('days', { count: report.query.days });
+  const advisorQuery = {
+    ...report.query,
+    endDate: report.daily.at(-1)?.date ?? report.query.endDate,
+  };
+  const advisor = (
+    <BusinessIntelligenceAdvisor
+      key={`${tenantId}:${activeArea}:${intelligenceQueryKey(advisorQuery)}`}
+      query={advisorQuery}
+      scope={activeArea}
+    />
+  );
 
   return (
     <div className="space-y-6">
@@ -291,6 +304,7 @@ export function BusinessIntelligenceDashboard({
             ]}
           />
 
+          {advisor}
           <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
             <BusinessIntelligenceChart report={report} mode="revenue" />
             <Card className="min-w-0 sm:[--card-spacing:--spacing(5)]">
@@ -349,8 +363,6 @@ export function BusinessIntelligenceDashboard({
               </CardContent>
             </Card>
           </div>
-
-          <BusinessIntelligenceAdvisor query={report.query} />
         </section>
       )}
 
@@ -361,6 +373,7 @@ export function BusinessIntelligenceDashboard({
             pendingLabel={t('conversionPendingLabel')}
             pendingNotes={[t('conversionPending')]}
           />
+          {advisor}
           {report.customerActivity && (
             <BusinessIntelligenceCustomers
               activity={report.customerActivity}
@@ -422,6 +435,7 @@ export function BusinessIntelligenceDashboard({
               t('contributionPending'),
             ]}
           />
+          {advisor}
           <ReportMetrics
             metrics={[
               {
@@ -469,6 +483,7 @@ export function BusinessIntelligenceDashboard({
             pendingLabel={t('pendingMetricsLabel')}
             pendingNotes={[t('turnoverPending')]}
           />
+          {advisor}
           <ReportMetrics
             metrics={[
               {
@@ -620,6 +635,7 @@ export function BusinessIntelligenceDashboard({
             pendingLabel={t('pendingMetricsLabel')}
             pendingNotes={[t('deliveryPending')]}
           />
+          {advisor}
           <ReportMetrics
             metrics={[
               {

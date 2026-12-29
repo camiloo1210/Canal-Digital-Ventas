@@ -1,7 +1,9 @@
 'use server';
 
 import { getLocale, getTranslations } from 'next-intl/server';
+import { z } from 'zod';
 import {
+  ADVICE_SCOPES,
   BusinessAdviceAccessDeniedException,
   BusinessAdvisorException,
   UserPermission,
@@ -14,7 +16,7 @@ import { getGenerateBusinessAdviceUseCase } from '@/features/dashboard/di/dashbo
 import { parseIntelligenceQuery } from '@/features/dashboard/queries/business-intelligence-query';
 
 export type BusinessAdviceErrorCode =
-  'UNAUTHORIZED' | 'NOT_CONFIGURED' | 'UNAVAILABLE' | 'UNEXPECTED';
+  'UNAUTHORIZED' | 'INVALID_SCOPE' | 'NOT_CONFIGURED' | 'UNAVAILABLE' | 'UNEXPECTED';
 
 export interface BusinessAdviceActionState {
   readonly status: 'idle' | 'success' | 'error';
@@ -26,6 +28,7 @@ export interface BusinessAdviceActionState {
 }
 
 const FIELDS = ['days', 'from', 'to', 'leadTimeDays', 'targetCoverageDays'] as const;
+const scopeSchema = z.tuple([z.enum(ADVICE_SCOPES)]);
 
 export async function generateBusinessAdviceAction(
   previous: BusinessAdviceActionState,
@@ -52,6 +55,8 @@ export async function generateBusinessAdviceAction(
     if (!tenant) return fail('UNAUTHORIZED', t('advisorUnauthorized'));
     if (!(await userHasAnyPermission(user.id, tenant.tenantId, [UserPermission.VIEW_REPORTS])))
       return fail('UNAUTHORIZED', t('advisorUnauthorized'));
+    const scope = scopeSchema.safeParse(formData.getAll('scope'));
+    if (!scope.success) return fail('INVALID_SCOPE', t('advisorInvalidScope'));
     const raw: Record<string, string> = {};
     for (const field of FIELDS) {
       const value = formData.get(field);
@@ -61,6 +66,7 @@ export async function generateBusinessAdviceAction(
       authenticatedUserId: user.id,
       tenantId: tenant.tenantId,
       ...parseIntelligenceQuery(raw),
+      scope: scope.data[0],
       locale: (await getLocale()) === 'en' ? 'en' : 'es',
     });
     return {
