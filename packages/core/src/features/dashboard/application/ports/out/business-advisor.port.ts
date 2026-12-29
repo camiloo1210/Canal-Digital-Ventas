@@ -1,4 +1,14 @@
+import type {
+  BusinessIntelligenceReport,
+  IntelligenceProductResult,
+  IntelligenceSignal,
+  OrderFlowReport,
+} from '@/dashboard/domain/business-intelligence';
+
 export type AdviceLocale = 'es' | 'en';
+
+export const ADVICE_SCOPES = ['summary', 'sales', 'finance', 'inventory', 'logistics'] as const;
+export type AdviceScope = (typeof ADVICE_SCOPES)[number];
 
 export const ADVICE_CATEGORIES = [
   'promotions',
@@ -21,62 +31,102 @@ export interface BusinessAdvice {
   readonly tips: readonly BusinessAdviceTip[];
 }
 
-export interface DigestProduct {
-  readonly name: string;
-  readonly category: string;
-  readonly signal: string;
-  readonly unitsSold: number;
-  readonly revenueCents: number;
-  readonly marginBps: number | null;
-  readonly stock: number;
-  readonly coverageDays: number | null;
-  readonly priceCents: number;
-}
+type ProductReference = { readonly productRef: number };
+type SalesProduct = ProductReference &
+  Pick<IntelligenceProductResult, 'unitsSold' | 'revenueCents'>;
+type FinanceProduct = SalesProduct &
+  Pick<IntelligenceProductResult, 'estimatedProfitCents' | 'marginBps'>;
+type InventoryProduct = ProductReference &
+  Pick<
+    IntelligenceProductResult,
+    'signal' | 'unitsSold' | 'stock' | 'coverageDays' | 'restockUnits'
+  >;
 
 /**
- * Aggregated, customer-free facts about one store and period. Money is in integer minor units of
- * `currency`. Nothing here identifies a buyer.
+ * Aggregates without identities. Product references are numbered within a single request.
  */
-export interface BusinessAdvisorDigest {
+interface DigestMetadata {
   readonly locale: AdviceLocale;
   readonly currency: string;
   /** Decimal places of the currency's minor unit (0 for CLP, 2 for USD): divide money by 10^exponent. */
   readonly currencyExponent: number;
   readonly period: { readonly start: string; readonly end: string; readonly days: number };
-  readonly totals: {
-    readonly revenueCents: number;
-    readonly previousRevenueCents: number;
-    readonly revenueChangeBps: number | null;
-    readonly estimatedProfitCents: number;
-    readonly marginBps: number | null;
-    readonly excludedCurrencyOrders: number;
-    readonly orderCount: number;
-    readonly unitsSold: number;
-    readonly inventoryCostCents: number;
-  };
-  /** Revenue grouped by weekday, 0 = Sunday .. 6 = Saturday, across the whole period. */
-  readonly revenueByWeekday: readonly {
-    readonly weekday: number;
-    readonly revenueCents: number;
-    readonly unitsSold: number;
-  }[];
-  readonly topByRevenue: readonly DigestProduct[];
-  readonly topByUnits: readonly DigestProduct[];
-  readonly restockPriorities: readonly DigestProduct[];
-  /** Sellable products with stock but no sales or a thin margin. */
-  readonly slowMovers: readonly DigestProduct[];
-  readonly orderFlow: {
-    readonly totalOrders: number;
-    readonly statusCounts: readonly { readonly status: string; readonly count: number }[];
-    readonly averageMinutesPerStage: readonly {
-      readonly from: string;
-      readonly to: string;
-      readonly averageMinutes: number | null;
-    }[];
-    readonly stuckOrders: number;
-    readonly stuckThresholdHours: number;
-  };
 }
+
+export interface AdvisorSections {
+  readonly sales: Pick<
+    BusinessIntelligenceReport,
+    | 'revenueCents'
+    | 'previousRevenueCents'
+    | 'revenueChangeBps'
+    | 'excludedCurrencyOrders'
+    | 'orderCount'
+    | 'unitsSold'
+    | 'averageOrderCents'
+    | 'returningBuyerRateBps'
+  > & {
+    /** Revenue grouped by weekday, 0 = Sunday .. 6 = Saturday, across the whole period. */
+    readonly revenueByWeekday: readonly {
+      weekday: number;
+      revenueCents: number;
+      unitsSold: number;
+    }[];
+    readonly topByRevenue: readonly SalesProduct[];
+    readonly topByUnits: readonly SalesProduct[];
+    readonly buyerActivity: {
+      readonly buyersInPeriod: number;
+      readonly buyersToFollowUp: number;
+      readonly lapsedBuyers: number;
+      readonly followUpDays: number;
+      readonly lapsedDays: number;
+      readonly asOf: string;
+    } | null;
+  };
+  readonly finance: Pick<
+    BusinessIntelligenceReport,
+    'estimatedProfitCents' | 'marginBps' | 'refundedCents' | 'excludedCurrencyOrders'
+  > & {
+    readonly profitByDay: readonly {
+      date: string;
+      previousDate: string;
+      estimatedProfitCents: number;
+      previousEstimatedProfitCents: number;
+    }[];
+    readonly mostProfitableProducts: readonly FinanceProduct[];
+    readonly leastProfitableProducts: readonly FinanceProduct[];
+  };
+  readonly inventory: Pick<
+    BusinessIntelligenceReport,
+    'inventoryCostCents' | 'unsoldProductCount' | 'unsoldInventoryCents' | 'restockCount'
+  > & {
+    readonly leadTimeDays: number;
+    readonly targetCoverageDays: number;
+    readonly signalCounts: Partial<Record<IntelligenceSignal, number>>;
+    readonly restockPriorities: readonly InventoryProduct[];
+    readonly slowMovers: readonly InventoryProduct[];
+  };
+  readonly logistics: Pick<BusinessIntelligenceReport, 'cancellationRateBps'> &
+    Pick<
+      OrderFlowReport,
+      | 'totalOrders'
+      | 'statusCounts'
+      | 'stages'
+      | 'stuckCount'
+      | 'stuckThresholdHours'
+      | 'unknownSinceCount'
+    >;
+}
+
+export type BusinessAdvisorDigest = DigestMetadata &
+  (
+    | { readonly scope: 'summary'; readonly sections: AdvisorSections }
+    | {
+        [Section in keyof AdvisorSections]: {
+          readonly scope: Section;
+          readonly sections: Pick<AdvisorSections, Section>;
+        };
+      }[keyof AdvisorSections]
+  );
 
 export interface BusinessAdvisorPort {
   advise(digest: BusinessAdvisorDigest): Promise<BusinessAdvice>;

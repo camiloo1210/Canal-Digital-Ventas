@@ -415,11 +415,15 @@ export { PostgresBusinessIntelligenceReadAdapter } from '@/dashboard/infrastruct
 export type {
   AdviceCategory,
   AdviceLocale,
+  AdviceScope,
   BusinessAdvice,
   BusinessAdviceTip,
   BusinessAdvisorPort,
 } from '@/dashboard/application/ports/out/business-advisor.port';
-export { ADVICE_CATEGORIES } from '@/dashboard/application/ports/out/business-advisor.port';
+export {
+  ADVICE_CATEGORIES,
+  ADVICE_SCOPES,
+} from '@/dashboard/application/ports/out/business-advisor.port';
 export {
   BusinessAdvisorException,
   BusinessAdviceAccessDeniedException,
