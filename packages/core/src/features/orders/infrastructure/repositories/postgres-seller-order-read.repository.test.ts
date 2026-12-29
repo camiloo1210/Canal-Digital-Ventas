@@ -9,6 +9,8 @@ const row = {
   id: '750e8400-e29b-41d4-a716-446655440000',
   orderNumber: 'ORD-51',
   status: 'paid',
+  signal: 'overdue',
+  hoursInStatus: 56,
   version: 4,
   totalAmountCents: 12345,
   currency: 'USD',
@@ -20,23 +22,30 @@ const row = {
 
 describe('seller order search projection', (): void => {
   it('searches the complete tenant catalog and paginates deterministically with a full count', async (): Promise<void> => {
-    const sql = vi.fn().mockResolvedValue([{ total: 51, canManage: true, items: [row] }]);
+    const queueCounts = { all: 98, overdue: 51, attention: 25 };
+    const sql = vi
+      .fn()
+      .mockResolvedValue([{ total: 51, canManage: true, queueCounts, items: [row] }]);
     const repository = new PostgresSellerOrderReadRepository(
       sql as unknown as postgres.Sql<Record<string, unknown>>,
     );
     const result = await repository.findBySeller(actor, tenant, 3, {
       query: '50%_',
       status: 'paid',
+      priority: 'overdue',
     });
     expect(result).toMatchObject({
       authorized: true,
       page: 3,
       totalItems: 51,
       totalPages: 3,
+      queueCounts,
       hasNext: false,
       items: [
         {
           nextStatus: 'processing',
+          signal: 'overdue',
+          hoursInStatus: 56,
           totalAmountCents: 12345,
           createdAt: '2026-10-19T12:00:00.000Z',
         },
@@ -47,13 +56,18 @@ describe('seller order search projection', (): void => {
     expect(parameters).toEqual([
       tenant,
       actor,
+      ['confirmed', 'pending_payment', 'paid', 'processing', 'shipped'],
+      null,
+      null,
+      48,
+      ['paid', 'processing'],
       'paid',
       'paid',
+      'overdue',
+      'overdue',
       '50%_',
       '%50\\%\\_%',
       '%50\\%\\_%',
-      null,
-      null,
       tenant,
       50,
     ]);
@@ -64,7 +78,11 @@ describe('seller order search projection', (): void => {
     expect(statement).toContain('own.tenant_id=?::uuid');
     expect(statement).toContain("o.status<>'draft'");
     expect(statement).toContain('SELECT count(*)::int FROM filtered');
-    expect(statement).toContain('o.order_number ILIKE ? OR c.name ILIKE ?');
+    expect(statement).toContain('o."orderNumber" ILIKE ? OR o."customerName" ILIKE ?');
+    expect(statement).toContain('h.tenant_id=o.tenant_id AND h.order_id=o.id');
+    expect(statement).toContain('h.to_status=o.status AND h.from_status IS NOT NULL');
+    expect(statement).toContain('FROM classified) AS "queueCounts"');
+    expect(statement).toContain("(f.signal='overdue') DESC,(f.signal='attention') DESC");
     expect(sql).toHaveBeenCalledTimes(3);
   });
   it('does not offer shipment editing to viewers without management permission', async (): Promise<void> => {

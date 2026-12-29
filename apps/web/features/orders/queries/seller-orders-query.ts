@@ -1,9 +1,11 @@
 import 'server-only';
+import type { SellerOrderPriority } from '@canaldigital/packages/core';
 import { isTenantId, tenantParam } from '@/features/dashboard/utils/tenant-scope';
 
 export interface SellerOrdersQuery {
   q: string;
   status: string;
+  priority: SellerOrderPriority;
   page: number;
   order: string | null;
   /** Explicit business of the page, carried by every link so the choice survives navigation. */
@@ -38,7 +40,9 @@ export function parseSellerOrdersQuery(params: SellerOrdersSearchParams): Seller
       : null;
   const requestedTenant = tenantParam(params.tenant);
   const tenant = isTenantId(requestedTenant) ? requestedTenant : null;
-  return { q, status, page, order, tenant };
+  const priority =
+    params.priority === 'overdue' || params.priority === 'attention' ? params.priority : 'all';
+  return { q, status, priority, page, order, tenant };
 }
 
 export function sellerOrdersHref(
@@ -49,6 +53,7 @@ export function sellerOrdersHref(
   const params = new URLSearchParams();
   if (value.q) params.set('q', value.q);
   if (value.status !== 'all') params.set('status', value.status);
+  if (value.priority !== 'all') params.set('priority', value.priority);
   if (value.page > 1) params.set('page', String(value.page));
   if (value.order) params.set('order', value.order);
   if (value.tenant) params.set('tenant', value.tenant);

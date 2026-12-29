@@ -1502,6 +1502,27 @@
     "contextChanged": "The active business changed or you no longer have access to it. Reload the page and try again."
   },
   "AdminOrders": {
+    "queue": {
+      "overdue": "Overdue",
+      "attention": "Needs action",
+      "all": "All"
+    },
+    "priorityQueues": "Order priority",
+    "allStatuses": "All statuses",
+    "attentionScope": "Preparation and shipping",
+    "overdueThreshold": "{hours}+ h without progress",
+    "signalOverdue": "Overdue · {hours} h",
+    "signalShipment": "Check shipment",
+    "signal": {
+      "overdue": "Overdue",
+      "attention": "Needs action",
+      "onTrack": "In progress"
+    },
+    "emptyQueue": {
+      "overdue": "No overdue orders",
+      "attention": "No orders need action"
+    },
+    "emptyQueueDescription": "You can still review the rest of the store’s orders.",
     "quickFilters": "Order queues",
     "shipmentUnavailable": "Shipping details are unavailable right now.",
     "shipmentSection": "Shipping & delivery",
@@ -1532,7 +1553,7 @@
     "close": "Close details",
     "noTransition": "No fulfillment step is available for this order.",
     "timezone": "Dates and times in Quito · UTC−5",
-    "sort": "Newest first",
+    "sort": "Priority first",
     "count": "{count, plural, one {# order} other {# orders}}",
     "range": "{from}–{to} of {total, plural, one {# order} other {# orders}}",
     "page": "{current} of {total}",

@@ -1502,6 +1502,27 @@
     "contextChanged": "El negocio activo cambió o ya no tienes acceso a él. Recarga la página e inténtalo de nuevo."
   },
   "AdminOrders": {
+    "queue": {
+      "overdue": "Atrasados",
+      "attention": "Por atender",
+      "all": "Todos"
+    },
+    "priorityQueues": "Prioridad de los pedidos",
+    "allStatuses": "Todos los estados",
+    "attentionScope": "Preparación y envío",
+    "overdueThreshold": "{hours} h o más sin avanzar",
+    "signalOverdue": "Atrasado · {hours} h",
+    "signalShipment": "Revisar envío",
+    "signal": {
+      "overdue": "Atrasado",
+      "attention": "Por atender",
+      "onTrack": "En curso"
+    },
+    "emptyQueue": {
+      "overdue": "Sin pedidos atrasados",
+      "attention": "Sin pedidos por atender"
+    },
+    "emptyQueueDescription": "Puedes consultar los demás pedidos de la tienda.",
     "quickFilters": "Colas de pedidos",
     "shipmentUnavailable": "Los datos del envío no están disponibles en este momento.",
     "shipmentSection": "Envío y entrega",
@@ -1532,7 +1553,7 @@
     "close": "Cerrar detalle",
     "noTransition": "Este pedido no tiene un avance logístico disponible.",
     "timezone": "Fechas y horas de Quito · UTC−5",
-    "sort": "Más recientes primero",
+    "sort": "Prioridad primero",
     "count": "{count, plural, one {# pedido} other {# pedidos}}",
     "range": "{from}–{to} de {total, plural, one {# pedido} other {# pedidos}}",
     "page": "{current} de {total}",

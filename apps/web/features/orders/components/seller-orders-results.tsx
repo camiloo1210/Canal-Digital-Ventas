@@ -11,6 +11,7 @@ import {
   type SellerOrdersQuery,
 } from '@/features/orders/queries/seller-orders-query';
 import { SellerOrdersTable } from '@/features/orders/components/seller-orders-table';
+import { SellerOrdersQueues } from '@/features/orders/components/seller-orders-queues';
 import { SellerOrderDetailsDialog } from '@/features/orders/components/seller-order-details-dialog';
 import { SellerOrderDetails } from '@/features/orders/components/seller-order-details';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
@@ -48,6 +49,7 @@ export async function SellerOrdersResults({
       repository.findBySeller(userId, tenantId, query.page, {
         query: query.q,
         status: query.status,
+        priority: query.priority,
       }),
       query.order
         ? repository.findBySeller(userId, tenantId, 1, { orderId: query.order })
@@ -65,6 +67,7 @@ export async function SellerOrdersResults({
           <form action="/dashboard/orders" method="get">
             <input type="hidden" name="q" value={query.q} />
             <input type="hidden" name="status" value={query.status} />
+            <input type="hidden" name="priority" value={query.priority} />
             <input type="hidden" name="page" value={query.page} />
             {query.order && <input type="hidden" name="order" value={query.order} />}
             <input type="hidden" name="tenant" value={tenantId} />
@@ -84,7 +87,8 @@ export async function SellerOrdersResults({
     );
   if (query.page > result.totalPages)
     redirect(sellerOrdersHref(query, { page: result.totalPages }));
-  const filtered = Boolean(query.q || query.status !== 'all');
+  const filtered = Boolean(query.q || query.status !== 'all' || query.priority !== 'all');
+  const emptyQueue = query.priority !== 'all' && !query.q && query.status === 'all';
   const selected = detail?.items[0];
   const trackingConfig = trackingSandboxConfig(process.env);
   const trackingEnabled = Boolean(trackingConfig?.refs[tenantId]);
@@ -107,6 +111,7 @@ export async function SellerOrdersResults({
   }
   return (
     <>
+      <SellerOrdersQueues counts={result.queueCounts} query={query} />
       {query.order && !selected && (
         <Alert role="alert">
           <AlertTitle>{t('orderUnavailable')}</AlertTitle>
@@ -133,9 +138,15 @@ export async function SellerOrdersResults({
               <EmptyMedia variant="icon">
                 <PackageSearch aria-hidden="true" />
               </EmptyMedia>
-              <EmptyTitle>{t(filtered ? 'noResults' : 'emptyTitle')}</EmptyTitle>
+              <EmptyTitle>
+                {emptyQueue
+                  ? t(`emptyQueue.${query.priority}`)
+                  : t(filtered ? 'noResults' : 'emptyTitle')}
+              </EmptyTitle>
               <EmptyDescription>
-                {t(filtered ? 'noResultsDescription' : 'emptyDescription')}
+                {emptyQueue
+                  ? t('emptyQueueDescription')
+                  : t(filtered ? 'noResultsDescription' : 'emptyDescription')}
               </EmptyDescription>
             </EmptyHeader>
             {filtered && (
@@ -170,6 +181,7 @@ export async function SellerOrdersResults({
                   <PaginationLink
                     href={sellerOrdersHref(query, { page: query.page - 1, order: null })}
                     aria-label={t('previous')}
+                    className="size-11"
                   >
                     <ChevronLeft aria-hidden="true" className="size-4" />
                   </PaginationLink>
@@ -193,6 +205,7 @@ export async function SellerOrdersResults({
                   <PaginationLink
                     href={sellerOrdersHref(query, { page: query.page + 1, order: null })}
                     aria-label={t('next')}
+                    className="size-11"
                   >
                     <ChevronRight aria-hidden="true" className="size-4" />
                   </PaginationLink>

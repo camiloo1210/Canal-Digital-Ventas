@@ -57,6 +57,8 @@ const order: SellerOrderReadModel = {
   id: '550e8400-e29b-41d4-a716-446655440000',
   orderNumber: 'ORD-51',
   status: 'paid',
+  signal: 'attention',
+  hoursInStatus: 8,
   nextStatus: 'processing',
   version: 4,
   totalAmountCents: 12345,
@@ -227,10 +229,22 @@ describe('seller order URL and queue', (): void => {
   it('normalizes malformed parameters and only accepts implemented statuses and UUID detail links', (): void => {
     expect(
       parseSellerOrdersQuery({ page: '-4', status: 'invented', order: 'injected', q: ['a', 'b'] }),
-    ).toEqual({ q: '', status: 'all', page: 1, order: null, tenant: null });
+    ).toEqual({ q: '', status: 'all', priority: 'all', page: 1, order: null, tenant: null });
+    expect(parseSellerOrdersQuery({ priority: ['attention', 'overdue'] }).priority).toBe('all');
     expect(
       parseSellerOrdersQuery({ order: order.id, page: '3', status: 'processing' }),
     ).toMatchObject({ order: order.id, page: 3, status: 'processing' });
+  });
+  it('keeps the operational queue when paging, searching or opening an order', async (): Promise<void> => {
+    const params = { q: 'ORD-51', priority: 'overdue', page: '2' };
+    const query = parseSellerOrdersQuery(params);
+    expect(sellerOrdersHref(query, { order: order.id })).toContain(
+      'priority=overdue&page=2&order=',
+    );
+    const html = renderToStaticMarkup(
+      await SellerOrdersScreen({ searchParams: Promise.resolve(params) }),
+    );
+    expect(html).toContain('name="priority" value="overdue"');
   });
   it('preserves filters and page when opening details and removes only the detail parameter when closing', (): void => {
     const query = parseSellerOrdersQuery({ q: 'A&B', status: 'paid', page: '3' });
@@ -259,6 +273,8 @@ describe('seller order URL and queue', (): void => {
             ...order,
             id: '550e8400-e29b-41d4-a716-446655440009',
             orderNumber: 'ORD-CC8F-XTB5-HEHX',
+            signal: 'overdue',
+            hoursInStatus: 56,
             totalAmountCents: 200000,
             currency: 'USD',
           },
@@ -268,6 +284,8 @@ describe('seller order URL and queue', (): void => {
     );
     expect(html).toContain('ORD-51');
     expect(html).toContain('ORD-CC8F…HEHX');
+    expect(html.match(/Atrasado · 56 h/g)).toHaveLength(2);
+    expect(html.match(/Por atender/g)).toHaveLength(2);
     expect(html).toContain('title="ORD-CC8F-XTB5-HEHX"');
     expect(html).toContain('123,45');
     expect(html).toContain('2.000,00');

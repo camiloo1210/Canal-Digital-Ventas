@@ -28,62 +28,60 @@ export async function SellerOrdersScreen({
     tenantParam(params.tenant),
   );
   const query = { ...parseSellerOrdersQuery(params), tenant: tenantId };
-  const hasFilters = Boolean(query.q || query.status !== 'all');
+  const hasStatusOrSearchFilter = Boolean(query.q || query.status !== 'all');
 
   return (
     <TenantScope tenantId={tenantId}>
       <div className="flex min-w-0 flex-1 flex-col">
         <PageHeader breadcrumbs={[{ label: t('title'), href: null }]} />
-        <div className="mx-auto w-full max-w-7xl min-w-0 space-y-6 px-4 py-6 lg:px-8 lg:py-8">
-          <header className="space-y-1">
+        <div className="mx-auto w-full max-w-[96rem] min-w-0 space-y-4 px-4 py-5 sm:space-y-5 lg:px-8 lg:py-7">
+          <header>
             <h1
               id="orders-heading"
               tabIndex={-1}
-              className="text-2xl font-semibold tracking-[-0.025em] text-balance outline-none sm:text-3xl"
+              className="text-2xl font-semibold tracking-[-0.025em] text-balance outline-none sm:text-4xl"
             >
               {t('title')}
             </h1>
-            <p className="max-w-prose text-sm leading-relaxed text-pretty text-muted-foreground">
-              {t('description')}
-            </p>
           </header>
 
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <nav aria-label={t('quickFilters')} className="flex flex-wrap items-center gap-2">
+            <nav aria-label={t('quickFilters')} className="flex flex-wrap items-center gap-1.5">
               {quickOrderStatuses.map((status): React.JSX.Element => (
                 <Link
                   key={status}
                   href={sellerOrdersHref(query, { status, page: 1, order: null })}
                   aria-current={query.status === status ? 'page' : undefined}
-                  className="inline-flex min-h-10 items-center rounded-lg border border-border bg-card px-3.5 text-sm font-medium text-foreground/85 transition-colors outline-none hover:bg-muted/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:border-foreground aria-[current=page]:bg-foreground aria-[current=page]:text-background motion-reduce:transition-none"
+                  className="inline-flex min-h-11 items-center rounded-lg border border-border bg-card px-2.5 text-[13px] font-medium text-foreground/85 transition-colors outline-none hover:bg-muted/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:border-primary aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary motion-reduce:transition-none sm:px-3.5 sm:text-sm"
                 >
-                  {t('views.' + status)}
+                  {status === 'all' ? t('allStatuses') : t('views.' + status)}
                 </Link>
               ))}
               {!quickOrderStatuses.some((value): boolean => value === query.status) && (
                 <span
                   aria-current="page"
-                  className="inline-flex min-h-10 items-center rounded-lg border border-foreground bg-foreground px-3.5 text-sm font-medium text-background"
+                  className="inline-flex min-h-11 items-center rounded-lg border border-primary bg-primary/10 px-2.5 text-sm font-medium text-primary"
                 >
                   {t('views.' + query.status)}
                 </span>
               )}
             </nav>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="order-first flex min-w-0 flex-wrap items-center gap-2 lg:order-none lg:flex-nowrap">
               <SellerOrdersSearch
-                key={`${query.q}:${query.status}:${tenantId}`}
+                key={`${query.q}:${query.status}:${query.priority}:${tenantId}`}
                 initialQuery={query.q}
                 status={query.status}
+                priority={query.priority}
                 tenantId={tenantId}
                 searchLabel={t('search')}
                 placeholder={t('searchPlaceholder')}
                 clearLabel={t('clearSearch')}
               />
-              {hasFilters && (
+              {hasStatusOrSearchFilter && (
                 <Link
                   href={withTenant('/dashboard/orders', tenantId)}
-                  className="inline-flex min-h-10 items-center rounded-md px-2 text-sm font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="inline-flex min-h-11 shrink-0 items-center rounded-md px-2 text-sm font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {t('clear')}
                 </Link>

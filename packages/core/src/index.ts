@@ -255,7 +255,9 @@ export type { SellerOrderReadRepositoryPort } from '@/orders/application/ports/o
 export type {
   SellerOrderReadModel,
   SellerOrderPage,
+  SellerOrderPriority,
 } from '@/orders/application/read-models/seller-order.read-model';
+export { STUCK_ORDER_HOURS } from '@/shared/domain/order-monitoring';
 export type { CancelOrderDto } from '@/orders/application/dtos/cancel-order.dto';
 export { OrderNotFoundException } from '@/orders/application/exceptions/order-not-found.exception';
 export { InvalidOrderStateException } from '@/orders/domain/exceptions/invalid-order-state.exception';

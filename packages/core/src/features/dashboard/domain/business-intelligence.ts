@@ -1,7 +1,7 @@
 import { DomainException } from '@/shared/domain/exceptions/domain.exception';
+import { OPEN_ORDER_STATUSES, STUCK_ORDER_HOURS } from '@/shared/domain/order-monitoring';
 
 export const MAX_INTELLIGENCE_DAYS = 366;
-export const STUCK_ORDER_HOURS = 48;
 
 export interface IntelligenceQuery {
   /** Length of the analysed period in whole UTC days (1..366). */
@@ -64,13 +64,6 @@ export const FLOW_STATUSES = [
 ] as const;
 export type FlowStatus = (typeof FLOW_STATUSES)[number];
 
-const OPEN_STATUSES: readonly string[] = [
-  'confirmed',
-  'pending_payment',
-  'paid',
-  'processing',
-  'shipped',
-];
 const STAGES: readonly (readonly [FlowStatus, FlowStatus])[] = [
   ['pending_payment', 'paid'],
   ['paid', 'processing'],
@@ -225,7 +218,7 @@ function analyzeOrderFlow(
         sums[index].samples++;
       });
     }
-    if (OPEN_STATUSES.includes(status)) {
+    if (OPEN_ORDER_STATUSES.some((openStatus): boolean => openStatus === status)) {
       const since = entered.get(status);
       if (since === undefined) {
         unknownSinceCount++;

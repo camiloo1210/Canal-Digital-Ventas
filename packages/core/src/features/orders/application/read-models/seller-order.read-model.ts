@@ -1,7 +1,12 @@
+export type SellerOrderPriority = 'all' | 'overdue' | 'attention';
+export type SellerOrderSignal = 'overdue' | 'attention' | 'onTrack' | 'none';
+
 export interface SellerOrderReadModel {
   readonly id: string;
   readonly orderNumber: string;
   readonly status: string;
+  readonly signal: SellerOrderSignal;
+  readonly hoursInStatus: number | null;
   readonly nextStatus: string | null;
   readonly version: number;
   readonly shipmentAvailability?: 'available' | 'unavailable';
@@ -34,6 +39,11 @@ export interface SellerOrderPage {
   readonly authorized: boolean;
   readonly totalItems: number;
   readonly totalPages: number;
+  readonly queueCounts: {
+    readonly all: number;
+    readonly overdue: number;
+    readonly attention: number;
+  };
   readonly items: readonly SellerOrderReadModel[];
   readonly page: number;
   readonly hasNext: boolean;
@@ -42,5 +52,6 @@ export interface SellerOrderPage {
 export interface SellerOrderFilters {
   readonly query?: string;
   readonly status?: string;
+  readonly priority?: SellerOrderPriority;
   readonly orderId?: string;
 }

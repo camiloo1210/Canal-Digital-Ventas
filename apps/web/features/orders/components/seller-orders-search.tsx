@@ -4,6 +4,7 @@ import * as React from 'react';
 import Form from 'next/form';
 import { useFormStatus } from 'react-dom';
 import { Loader2, Search, X } from 'lucide-react';
+import type { SellerOrderPriority } from '@canaldigital/packages/core';
 import { Input } from '@/components/ui/input';
 
 const DEBOUNCE_MS = 300;
@@ -27,6 +28,7 @@ function SearchLeadingIcon(): React.JSX.Element {
 export interface SellerOrdersSearchProps {
   initialQuery: string;
   status: string;
+  priority: SellerOrderPriority;
   tenantId: string;
   searchLabel: string;
   placeholder: string;
@@ -36,6 +38,7 @@ export interface SellerOrdersSearchProps {
 export function SellerOrdersSearch({
   initialQuery,
   status,
+  priority,
   tenantId,
   searchLabel,
   placeholder,
@@ -102,6 +105,7 @@ export function SellerOrdersSearch({
     >
       <input type="hidden" name="tenant" value={tenantId} />
       {status !== 'all' && <input type="hidden" name="status" value={status} />}
+      {priority !== 'all' && <input type="hidden" name="priority" value={priority} />}
       <label htmlFor="order-search" className="sr-only">
         {searchLabel}
       </label>
@@ -116,14 +120,14 @@ export function SellerOrdersSearch({
         maxLength={200}
         placeholder={placeholder}
         enterKeyHint="search"
-        className="h-11 bg-card pl-10 pr-10 text-sm [&::-webkit-search-cancel-button]:hidden"
+        className="h-11 bg-card pl-10 pr-11 text-sm [&::-webkit-search-cancel-button]:hidden"
       />
       {value.length > 0 && (
         <button
           type="button"
           onClick={handleClear}
           aria-label={clearLabel}
-          className="absolute inset-y-0 right-0 flex w-10 cursor-pointer items-center justify-center rounded-r-lg text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset motion-reduce:transition-none"
+          className="absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center rounded-r-lg text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset motion-reduce:transition-none"
         >
           <X className="size-4" aria-hidden="true" />
         </button>
