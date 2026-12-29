@@ -17,12 +17,25 @@ describe.skipIf(!databaseUrl)('business intelligence PostgreSQL tenant isolation
   it('matches real net sales and denies nonmembers and unknown tenants', async (): Promise<void> => {
     const [manager] = await sql<{ user_id: string; tenant_id: string }[]>`
       SELECT user_id,tenant_id FROM core.tenant_memberships
-      WHERE status='active' AND role IN ('OWNER','ADMIN') LIMIT 1`;
+      WHERE status='active' AND role IN ('OWNER','ADMIN')
+        AND core.member_has_permission(user_id,tenant_id,ARRAY['VIEW_REPORTS']::text[])
+        AND core.member_has_permission(user_id,tenant_id,ARRAY['VIEW_ORDERS','MANAGE_ORDERS']::text[])
+      LIMIT 1`;
     expect(manager, 'An existing active store manager is required').toBeDefined();
     const adapter = new PostgresBusinessIntelligenceReadAdapter(sql);
     const query = { days: 30 as const, leadTimeDays: 7, targetCoverageDays: 30 };
-    const report = await adapter.findForManager(manager.user_id, manager.tenant_id, query);
+    const customers = { page: 1 };
+    const report = await adapter.findForManager(
+      manager.user_id,
+      manager.tenant_id,
+      query,
+      customers,
+    );
     expect(report).not.toBeNull();
+    expect(report?.customerActivity?.asOf).toBe(report?.daily.at(-1)?.date);
+    expect(report?.customerActivity?.groups.top?.total ?? 0).toBeLessThanOrEqual(
+      report!.orderCount,
+    );
     const [totals] = await sql<{ revenue: string; orders: number }[]>`
       SELECT coalesce(sum(greatest(0,subtotal_cents::bigint-discount_amount_cents)),0)::text AS revenue,count(*)::int AS orders
       FROM sales.orders WHERE tenant_id=${manager.tenant_id}::uuid
@@ -31,7 +44,11 @@ describe.skipIf(!databaseUrl)('business intelligence PostgreSQL tenant isolation
         AND created_at < date_trunc('day',current_timestamp AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'`;
     expect(report?.revenueCents).toBe(Number(totals.revenue));
     expect(report?.orderCount).toBe(totals.orders);
-    expect(await adapter.findForManager(crypto.randomUUID(), manager.tenant_id, query)).toBeNull();
-    expect(await adapter.findForManager(manager.user_id, crypto.randomUUID(), query)).toBeNull();
+    expect(
+      await adapter.findForManager(crypto.randomUUID(), manager.tenant_id, query, customers),
+    ).toBeNull();
+    expect(
+      await adapter.findForManager(manager.user_id, crypto.randomUUID(), query, customers),
+    ).toBeNull();
   });
 });

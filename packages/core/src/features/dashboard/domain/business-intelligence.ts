@@ -1,5 +1,6 @@
 import { DomainException } from '@/shared/domain/exceptions/domain.exception';
 import { OPEN_ORDER_STATUSES, STUCK_ORDER_HOURS } from '@/shared/domain/order-monitoring';
+import type { CustomerActivity } from '@/dashboard/domain/customer-activity';
 
 export const MAX_INTELLIGENCE_DAYS = 366;
 
@@ -27,6 +28,7 @@ export interface IntelligenceProduct {
 export interface IntelligenceSnapshot {
   readonly observedAt: string;
   readonly currency: string;
+  readonly customerActivity?: CustomerActivity;
   readonly commerce?: {
     readonly buyers: number;
     readonly returningBuyers: number;
@@ -113,6 +115,7 @@ export interface BusinessIntelligenceReport {
   readonly observedAt: string;
   readonly currency: string;
   readonly query: IntelligenceQuery;
+  readonly customerActivity?: CustomerActivity;
   readonly revenueCents: number;
   readonly previousRevenueCents: number;
   readonly revenueChangeBps: number | null;
@@ -423,6 +426,7 @@ export function analyzeBusinessIntelligence(
     observedAt: snapshot.observedAt,
     currency: snapshot.currency,
     query,
+    customerActivity: snapshot.customerActivity,
     revenueCents: safe(revenue),
     previousRevenueCents: safe(previousRevenue),
     revenueChangeBps:

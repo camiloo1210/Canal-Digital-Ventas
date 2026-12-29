@@ -404,6 +404,12 @@ export type {
   FlowStatus,
 } from '@/dashboard/domain/business-intelligence';
 export { MAX_INTELLIGENCE_DAYS } from '@/dashboard/domain/business-intelligence';
+export { CUSTOMER_ACTIVITY_GROUPS } from '@/dashboard/domain/customer-activity';
+export type {
+  CustomerActivity,
+  CustomerActivityGroup,
+  CustomerActivitySelection,
+} from '@/dashboard/domain/customer-activity';
 export type { BusinessIntelligenceReadPort } from '@/dashboard/application/ports/out/business-intelligence-read.port';
 export { PostgresBusinessIntelligenceReadAdapter } from '@/dashboard/infrastructure/postgres-business-intelligence-read.adapter';
 export type {

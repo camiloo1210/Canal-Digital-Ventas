@@ -7,6 +7,13 @@ import {
   type IntelligenceQuery,
   type IntelligenceSnapshot,
 } from '@/dashboard/domain/business-intelligence';
+import {
+  CUSTOMER_ACTIVITY_PAGE_SIZE,
+  CUSTOMER_FOLLOW_UP_DAYS,
+  CUSTOMER_LAPSED_DAYS,
+  type CustomerActivity,
+  type CustomerActivitySelection,
+} from '@/dashboard/domain/customer-activity';
 
 interface SnapshotRow {
   observed_at: Date;
@@ -15,6 +22,7 @@ interface SnapshotRow {
   orders: IntelligenceSnapshot['orders'];
   flow_orders: IntelligenceSnapshot['flowOrders'];
   commerce: NonNullable<IntelligenceSnapshot['commerce']>;
+  customer_activity: Pick<CustomerActivity, 'asOf' | 'groups'> | null;
 }
 
 export class PostgresBusinessIntelligenceReadAdapter implements BusinessIntelligenceReadPort {
@@ -24,7 +32,9 @@ export class PostgresBusinessIntelligenceReadAdapter implements BusinessIntellig
     userId: string,
     tenantId: string,
     query: IntelligenceQuery,
+    customers?: CustomerActivitySelection,
   ): Promise<BusinessIntelligenceReport | null> {
+    const requestedPage = customers?.page ?? 1;
     try {
       // Authorization and every projection share one statement/snapshot. No report is cached across actors.
       const rows = await this.sql<SnapshotRow[]>`
@@ -38,6 +48,40 @@ export class PostgresBusinessIntelligenceReadAdapter implements BusinessIntellig
               THEN date_trunc('day',current_timestamp AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'
               ELSE ((${query.endDate ?? null}::date + 1)::timestamp AT TIME ZONE 'UTC') END AS ends,
             ${query.days}::int AS days
+        ), customer_scope AS (
+          SELECT a.id,b.ends,b.days,(b.ends AT TIME ZONE 'UTC')::date - 1 AS as_of,
+            ${CUSTOMER_ACTIVITY_PAGE_SIZE}::int AS page_size
+          FROM authorized a CROSS JOIN bounds b
+          WHERE ${customers !== undefined}::boolean
+            AND core.member_has_permission(${userId}::uuid,a.id,ARRAY['VIEW_ORDERS','MANAGE_ORDERS']::text[])
+        ), customer_purchases AS (
+          SELECT o.customer_id,c.name,max(o.created_at) AS last_purchase,
+            s.as_of - (max(o.created_at) AT TIME ZONE 'UTC')::date AS days_since_purchase,
+            count(*) FILTER (WHERE o.created_at>=s.ends-s.days*interval '24 hours')::int AS period_orders
+          FROM customer_scope s
+          JOIN sales.orders o ON o.tenant_id=s.id
+          JOIN sales.customers c ON c.id=o.customer_id AND c.tenant_id=o.tenant_id
+          WHERE o.status IN ('paid','processing','shipped','delivered') AND o.created_at<s.ends
+          GROUP BY o.customer_id,c.name,s.as_of
+        ), customer_ranked AS (
+          SELECT p.*,g.segment,row_number() OVER (PARTITION BY g.segment ORDER BY
+            CASE WHEN g.segment='top' THEN p.period_orders END DESC,
+            CASE WHEN g.segment='followUp' THEN -p.days_since_purchase ELSE p.days_since_purchase END,
+            p.last_purchase DESC,p.customer_id) AS rank
+          FROM customer_purchases p
+          CROSS JOIN LATERAL (VALUES
+            ('top',p.period_orders>0),
+            ('followUp',p.days_since_purchase>=${CUSTOMER_FOLLOW_UP_DAYS} AND p.days_since_purchase<${CUSTOMER_LAPSED_DAYS}),
+            ('lapsed',p.days_since_purchase>=${CUSTOMER_LAPSED_DAYS})
+          ) g(segment,matches)
+          WHERE g.matches
+        ), customer_groups AS (
+          SELECT r.segment,count(*)::int AS total,max(r.period_orders) AS max_orders,
+            max(r.name) FILTER (WHERE r.rank=1) AS first_name,
+            least(CASE WHEN r.segment=${customers?.group ?? null}::text THEN greatest(1,${requestedPage}::int) ELSE 1 END,
+              (count(*)::int-1)/s.page_size+1) AS page
+          FROM customer_ranked r CROSS JOIN customer_scope s
+          GROUP BY r.segment,s.page_size
         )
         SELECT current_timestamp AS observed_at,a.base_currency AS currency,
           coalesce((SELECT jsonb_agg(jsonb_build_object(
@@ -75,7 +119,26 @@ export class PostgresBusinessIntelligenceReadAdapter implements BusinessIntellig
                 AND p.environment='production' AND p.refunded_amount_cents>0
                 AND o.created_at>=b.ends-b.days*interval '1 day' AND o.created_at<b.ends
             )
-          ) AS commerce
+          ) AS commerce,
+          (SELECT jsonb_build_object('asOf',s.as_of,'groups',coalesce((
+            SELECT jsonb_object_agg(g.segment,jsonb_build_object(
+              'total',g.total,'page',g.page,'firstCustomerName',g.first_name,'maxOrders',g.max_orders,
+              'rows',(
+                SELECT jsonb_agg(jsonb_build_object(
+                  'name',r.name,'lastPurchaseDate',(r.last_purchase AT TIME ZONE 'UTC')::date,
+                  'daysSincePurchase',r.days_since_purchase,'periodOrders',r.period_orders,
+                  'rank',r.rank,'lastOrderId',latest.id
+                ) ORDER BY r.rank)
+                FROM customer_ranked r
+                CROSS JOIN LATERAL (
+                  SELECT o.id FROM sales.orders o WHERE o.tenant_id=s.id AND o.customer_id=r.customer_id
+                    AND o.created_at=r.last_purchase AND o.status IN ('paid','processing','shipped','delivered')
+                  ORDER BY o.id DESC LIMIT 1
+                ) latest
+                WHERE r.segment=g.segment AND r.rank>(g.page-1)*s.page_size AND r.rank<=g.page*s.page_size
+              )
+            )) FROM customer_groups g
+          ),'{}'::jsonb)) FROM customer_scope s) AS customer_activity
         FROM authorized a CROSS JOIN bounds b
         CROSS JOIN LATERAL (
           SELECT count(*)::int AS total,
@@ -101,6 +164,14 @@ export class PostgresBusinessIntelligenceReadAdapter implements BusinessIntellig
               orders: row.orders,
               flowOrders: row.flow_orders,
               commerce: row.commerce,
+              customerActivity: row.customer_activity
+                ? {
+                    ...row.customer_activity,
+                    pageSize: CUSTOMER_ACTIVITY_PAGE_SIZE,
+                    followUpDays: CUSTOMER_FOLLOW_UP_DAYS,
+                    lapsedDays: CUSTOMER_LAPSED_DAYS,
+                  }
+                : undefined,
             },
             query,
           )
