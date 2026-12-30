@@ -11,7 +11,7 @@ related: [CDV-RF-061]
 superseded_by:
 sources:
   - path: context/scope/scope.md
-    date: 2026-12-29
+    commit: 314d009
   - path: packages/core/src/features/dashboard/application/use-cases/generate-business-advice.use-case.test.ts
     commit: eb7359e
   - path: apps/web/tests/business-advice.actions.test.ts

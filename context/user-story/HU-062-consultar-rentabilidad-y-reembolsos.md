@@ -11,7 +11,7 @@ related: [CDV-RF-057]
 superseded_by:
 sources:
   - path: context/scope/scope.md
-    date: 2026-12-29
+    commit: 314d009
   - path: packages/core/src/features/dashboard/domain/business-intelligence.test.ts
     commit: 6cc3579
   - path: apps/web/tests/business-intelligence.test.tsx

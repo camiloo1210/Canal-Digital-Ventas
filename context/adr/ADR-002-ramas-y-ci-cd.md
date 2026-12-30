@@ -13,7 +13,7 @@ sources:
   - document: 'Quill 0002, Política de ramas y CI/CD (quill-md d6b9331)'
     date: 2026-12-02
   - path: .github/workflows/ci.yml
-    date: 2026-12-29
+    commit: 4bee92a
   - person: product-owner
     date: 2026-12-29
 ---

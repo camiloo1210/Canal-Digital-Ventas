@@ -11,7 +11,7 @@ related: [CDV-RF-042]
 superseded_by:
 sources:
   - path: context/scope/scope.md
-    date: 2026-12-29
+    commit: 314d009
   - path: apps/web/features/users/actions/wholesale.actions.ts
     commit: 35073c3
   - path: packages/core/src/__tests__/b2b-wholesale-authorization.integration.test.ts

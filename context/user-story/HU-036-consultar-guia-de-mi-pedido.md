@@ -11,7 +11,7 @@ related: [CDV-RF-016]
 superseded_by:
 sources:
   - path: context/scope/scope.md
-    date: 2026-12-29
+    commit: 314d009
   - path: apps/web/features/orders/components/buyer-order-detail.tsx
     commit: f048c3c
   - path: apps/web/tests/buyer-tracking-timeline.test.tsx

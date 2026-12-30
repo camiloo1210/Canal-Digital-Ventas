@@ -11,7 +11,7 @@ related: [CDV-RF-048]
 superseded_by:
 sources:
   - path: context/scope/scope.md
-    date: 2026-12-29
+    commit: 314d009
   - path: apps/web/features/iam/actions/onboarding.actions.ts
     commit: 07aaec3
   - path: apps/web/features/iam/actions/signup.actions.ts

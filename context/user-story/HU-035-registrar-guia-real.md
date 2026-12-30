@@ -11,7 +11,7 @@ related: [CDV-RF-015]
 superseded_by:
 sources:
   - path: context/scope/scope.md
-    date: 2026-12-29
+    commit: 314d009
   - path: packages/core/src/features/orders/application/use-cases/register-manual-shipment.use-case.test.ts
     commit: 7300285
 ---

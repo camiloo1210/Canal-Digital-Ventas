@@ -11,7 +11,7 @@ related: [CDV-RF-037]
 superseded_by:
 sources:
   - path: context/architecture/ARCH-001-modules.md
-    date: 2026-12-29
+    commit: 314d009
   - path: apps/web/features/dashboard/queries/dashboard-context.query.ts
     commit: a6b72d5
   - path: apps/web/tests/switch-tenant.action.test.ts

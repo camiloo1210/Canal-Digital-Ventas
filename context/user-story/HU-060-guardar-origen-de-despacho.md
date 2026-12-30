@@ -11,7 +11,7 @@ related: [CDV-RF-053]
 superseded_by:
 sources:
   - path: context/limitation/limitations.md
-    date: 2026-12-29
+    commit: 314d009
   - path: packages/core/src/features/tenants/application/use-cases/save-shipping-origin.use-case.test.ts
     commit: 32c0b62
   - path: packages/core/src/features/shipment-creation/application/use-cases/create-shipment.use-case.test.ts

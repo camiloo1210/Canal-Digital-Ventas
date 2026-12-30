@@ -11,7 +11,7 @@ related: [CDV-RF-033]
 superseded_by:
 sources:
   - path: context/scope/scope.md
-    date: 2026-12-29
+    commit: 314d009
   - path: packages/core/src/features/dashboard/infrastructure/postgres-admin-catalog-read.adapter.ts
     commit: 7eeb7ca
   - path: apps/web/tests/catalog-results.test.tsx

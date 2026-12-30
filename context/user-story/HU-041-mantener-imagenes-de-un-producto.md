@@ -11,7 +11,7 @@ related: [CDV-RF-031]
 superseded_by:
 sources:
   - path: context/scope/scope.md
-    date: 2026-12-29
+    commit: 314d009
   - path: packages/core/src/features/products/domain/entities/product-gallery.test.ts
     commit: 556cc71
 ---

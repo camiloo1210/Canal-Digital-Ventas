@@ -11,7 +11,7 @@ related: [CDV-RF-045]
 superseded_by:
 sources:
   - path: context/architecture/ARCH-001-modules.md
-    date: 2026-12-29
+    commit: 314d009
   - path: apps/web/features/users/actions/profile.actions.ts
     commit: a9b4bc3
   - path: packages/core/src/features/iam/application/use-cases/user-management.use-cases.test.ts

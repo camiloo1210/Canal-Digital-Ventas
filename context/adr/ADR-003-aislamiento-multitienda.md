@@ -32,4 +32,5 @@ Las fuentes revisadas no registran alternativas evaluadas.
 
 ## Consecuencias
 
-Los cambios en el acceso se comprueban tanto en los repositorios como en las políticas de base de datos. Las pruebas revisadas cubren el rechazo de acceso entre tiendas en el catálogo. _(origen: packages/core/src/**tests**/rls-security.integration.test.ts)_
+<!-- prettier-ignore -->
+Los cambios en el acceso se comprueban tanto en los repositorios como en las políticas de base de datos. Las pruebas revisadas cubren el rechazo de acceso entre tiendas en el catálogo. _(origen: packages/core/src/__tests__/rls-security.integration.test.ts)_

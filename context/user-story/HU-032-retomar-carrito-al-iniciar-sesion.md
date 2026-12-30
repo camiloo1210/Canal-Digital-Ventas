@@ -11,7 +11,7 @@ related: [CDV-RF-007]
 superseded_by:
 sources:
   - path: context/scope/scope.md
-    date: 2026-12-29
+    commit: 314d009
   - path: apps/web/tests/cart-sync.controller.test.ts
     commit: 959d575
   - path: packages/core/src/features/carts/application/use-cases/buyer-cart.use-cases.test.ts

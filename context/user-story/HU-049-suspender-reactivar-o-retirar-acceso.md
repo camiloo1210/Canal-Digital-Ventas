@@ -11,7 +11,7 @@ related: [CDV-RF-041]
 superseded_by:
 sources:
   - path: context/architecture/ARCH-001-modules.md
-    date: 2026-12-29
+    commit: 314d009
   - path: packages/core/src/features/iam/application/use-cases/member-account-management.use-cases.test.ts
     commit: 53c9a1f
   - path: apps/web/features/dashboard/queries/dashboard-context.query.ts

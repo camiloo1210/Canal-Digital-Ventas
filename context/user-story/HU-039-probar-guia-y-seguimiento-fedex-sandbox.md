@@ -11,7 +11,7 @@ related: [CDV-RF-018, CDV-RF-019, CDV-RF-020]
 superseded_by:
 sources:
   - path: context/limitation/limitations.md
-    date: 2026-12-29
+    commit: 314d009
   - path: packages/core/src/features/shipment-creation/application/use-cases/create-shipment.use-case.test.ts
     commit: 299f147
   - path: packages/core/src/features/shipment-creation/application/use-cases/get-label-url.use-case.test.ts

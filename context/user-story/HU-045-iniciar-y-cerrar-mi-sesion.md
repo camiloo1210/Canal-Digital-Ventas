@@ -11,7 +11,7 @@ related: [CDV-RF-036]
 superseded_by:
 sources:
   - path: context/scope/scope.md
-    date: 2026-12-29
+    commit: 314d009
   - path: apps/web/features/iam/actions/login.actions.ts
     commit: d913719
   - path: apps/web/features/iam/actions/logout.action.ts

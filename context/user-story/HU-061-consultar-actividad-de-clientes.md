@@ -11,7 +11,7 @@ related: [CDV-RF-056]
 superseded_by:
 sources:
   - path: context/scope/scope.md
-    date: 2026-12-29
+    commit: 314d009
   - path: packages/core/src/features/dashboard/infrastructure/postgres-business-intelligence-read.adapter.test.ts
     commit: 676c894
   - path: apps/web/tests/business-intelligence.test.tsx

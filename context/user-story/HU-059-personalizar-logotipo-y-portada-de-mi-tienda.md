@@ -11,7 +11,7 @@ related: [CDV-RF-052]
 superseded_by:
 sources:
   - path: context/architecture/ARCH-001-modules.md
-    date: 2026-12-29
+    commit: 314d009
   - path: packages/core/src/features/tenants/application/use-cases/update-tenant-branding.use-case.test.ts
     commit: aa93b0c
   - path: apps/web/tests/store-directory.test.tsx

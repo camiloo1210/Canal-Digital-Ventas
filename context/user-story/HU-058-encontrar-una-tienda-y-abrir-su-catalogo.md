@@ -11,7 +11,7 @@ related: [CDV-RF-051]
 superseded_by:
 sources:
   - path: context/scope/scope.md
-    date: 2026-12-29
+    commit: 314d009
   - path: apps/web/tests/store-directory.test.tsx
     commit: f96852b
   - path: packages/core/src/features/tenants/infrastructure/repositories/postgres-public-tenant-directory-read.adapter.ts

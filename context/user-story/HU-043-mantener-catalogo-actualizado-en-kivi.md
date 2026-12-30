@@ -11,7 +11,7 @@ related: [CDV-RF-034]
 superseded_by:
 sources:
   - path: context/scope/scope.md
-    date: 2026-12-29
+    commit: 314d009
   - path: packages/core/src/features/kivi/application/use-cases/sync-kivi-product.use-case.test.ts
     commit: e9e678f
 ---

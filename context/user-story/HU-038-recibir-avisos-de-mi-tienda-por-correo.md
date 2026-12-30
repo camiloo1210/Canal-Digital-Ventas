@@ -11,7 +11,7 @@ related: [CDV-RF-017]
 superseded_by:
 sources:
   - path: context/scope/scope.md
-    date: 2026-12-29
+    commit: 314d009
   - path: packages/core/src/features/notifications/application/deliver-merchant-notifications.use-case.test.ts
     commit: 8422028
 ---

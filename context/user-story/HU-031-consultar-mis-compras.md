@@ -11,7 +11,7 @@ related: [CDV-RF-004]
 superseded_by:
 sources:
   - path: context/scope/scope.md
-    date: 2026-12-29
+    commit: 314d009
   - path: apps/web/tests/buyer-purchase-details-page.test.tsx
     commit: d53ecd6
 ---
