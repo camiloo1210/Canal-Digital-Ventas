@@ -1,0 +1,37 @@
+project: Canal Digital Ventas
+prefix: CDV
+language: es
+modules:
+  - "Tiendas y directorio"
+  - "Identidad y acceso"
+  - "Catálogo e inventario"
+  - "Carrito y pedidos"
+  - "Pagos y reembolsos"
+  - "Logística y notificaciones"
+  - "Reportes comerciales"
+topics:
+  - name: general
+    description: Lo que afecta a todo el sistema
+  - name: "Tiendas y directorio"
+    description: "Configura el perfil y la presentación de cada tienda y facilita que el comprador la encuentre."
+  - name: "Identidad y acceso"
+    description: "Gestiona cuentas, equipos, membresías, permisos y elegibilidad para compras mayoristas."
+  - name: "Catálogo e inventario"
+    description: "Gestiona productos, categorías, existencias y reglas de precio por tienda."
+  - name: "Carrito y pedidos"
+    description: "Prepara la compra, calcula el precio aplicable y gestiona el ciclo del pedido."
+  - name: "Pagos y reembolsos"
+    description: "Gestiona el cobro en línea, la conciliación de eventos de pago y los reembolsos."
+  - name: "Logística y notificaciones"
+    description: "Gestiona guías, seguimiento y avisos comerciales por correo y WhatsApp."
+  - name: "Reportes comerciales"
+    description: "Presenta indicadores, comparativas, segmentos y recomendaciones con IA."
+stacks:
+  - "TypeScript"
+  - "Next.js y React"
+  - "PostgreSQL y Supabase"
+  - "RabbitMQ"
+  - "Lemon Squeezy"
+  - "Kivi"
+  - "FedEx Sandbox"
+  - "Gemini"

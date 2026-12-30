@@ -1,11 +1,8 @@
 name: CI
 
-# CI DISABLED FOR NOW: the automatic triggers are commented out so this workflow never runs on its own.
-# To enable it again, uncomment `push` and `pull_request` and remove `workflow_dispatch` if not needed.
-# `workflow_dispatch` only keeps the file valid for GitHub; it runs only if someone starts it by hand.
 on:
-  # push:
-  # pull_request:
+  push:
+  pull_request:
   workflow_dispatch:
 
 permissions:
